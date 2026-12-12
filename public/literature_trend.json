@@ -1,0 +1,365 @@
+{
+ "schema_version": 1,
+ "measured_on": "2026-12-12",
+ "source": "Europe PMC REST search, hitCount (https://europepmc.org/RestfulWebService)",
+ "meaning": "records whose indexed text mentions the name, per 100,000 records of the same pool and year; mentions, not confirmed uses",
+ "pool": "(SRC:MED OR SRC:PPR)",
+ "incomplete_year": 2026,
+ "reference": {
+  "year": 2017,
+  "label": "2017: 32,755 papers found built on misidentified cells",
+  "citation": "Horbach SPJM, Halffman W. The ghosts of HeLa: How cell line misidentification contaminates the scientific literature. PLoS ONE 2017;12(10):e0186281.",
+  "url": "https://doi.org/10.1371/journal.pone.0186281"
+ },
+ "queries": {
+  "_pool|2008": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2008",
+  "_pool|2009": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2009",
+  "_pool|2010": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2010",
+  "_pool|2011": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2011",
+  "_pool|2012": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2012",
+  "_pool|2013": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2013",
+  "_pool|2014": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2014",
+  "_pool|2015": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2015",
+  "_pool|2016": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2016",
+  "_pool|2017": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2017",
+  "_pool|2018": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2018",
+  "_pool|2019": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2019",
+  "_pool|2020": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2020",
+  "_pool|2021": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2021",
+  "_pool|2022": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2022",
+  "_pool|2023": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2023",
+  "_pool|2024": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2024",
+  "_pool|2025": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2025",
+  "_pool|2026": "(SRC:MED OR SRC:PPR) AND PUB_YEAR:2026",
+  "SMMC-7721|2008": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2008",
+  "SMMC-7721|2009": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2009",
+  "SMMC-7721|2010": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2010",
+  "SMMC-7721|2011": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2011",
+  "SMMC-7721|2012": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2012",
+  "SMMC-7721|2013": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2013",
+  "SMMC-7721|2014": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2014",
+  "SMMC-7721|2015": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2015",
+  "SMMC-7721|2016": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2016",
+  "SMMC-7721|2017": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2017",
+  "SMMC-7721|2018": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2018",
+  "SMMC-7721|2019": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2019",
+  "SMMC-7721|2020": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2020",
+  "SMMC-7721|2021": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2021",
+  "SMMC-7721|2022": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2022",
+  "SMMC-7721|2023": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2023",
+  "SMMC-7721|2024": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2024",
+  "SMMC-7721|2025": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2025",
+  "SMMC-7721|2026": "\"SMMC-7721\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2026",
+  "HL-7702|2008": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2008",
+  "HL-7702|2009": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2009",
+  "HL-7702|2010": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2010",
+  "HL-7702|2011": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2011",
+  "HL-7702|2012": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2012",
+  "HL-7702|2013": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2013",
+  "HL-7702|2014": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2014",
+  "HL-7702|2015": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2015",
+  "HL-7702|2016": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2016",
+  "HL-7702|2017": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2017",
+  "HL-7702|2018": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2018",
+  "HL-7702|2019": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2019",
+  "HL-7702|2020": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2020",
+  "HL-7702|2021": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2021",
+  "HL-7702|2022": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2022",
+  "HL-7702|2023": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2023",
+  "HL-7702|2024": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2024",
+  "HL-7702|2025": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2025",
+  "HL-7702|2026": "\"HL-7702\" AND (SRC:MED OR SRC:PPR) AND PUB_YEAR:2026"
+ },
+ "series": [
+  {
+   "name": "SMMC-7721",
+   "label": "SMMC-7721",
+   "cellosaurus_ac": "CVCL_0534",
+   "iclac_id": "ICLAC-00554",
+   "iclac_table": 1,
+   "claimed_identity": "hepatocellular carcinoma",
+   "actual_identity": "HeLa derivative",
+   "query": "\"SMMC-7721\"",
+   "points": [
+    {
+     "year": 2008,
+     "mentions": 75,
+     "pool": 752265,
+     "per_100k": 9.97,
+     "complete": true
+    },
+    {
+     "year": 2009,
+     "mentions": 86,
+     "pool": 785231,
+     "per_100k": 10.95,
+     "complete": true
+    },
+    {
+     "year": 2010,
+     "mentions": 121,
+     "pool": 824284,
+     "per_100k": 14.68,
+     "complete": true
+    },
+    {
+     "year": 2011,
+     "mentions": 149,
+     "pool": 877263,
+     "per_100k": 16.98,
+     "complete": true
+    },
+    {
+     "year": 2012,
+     "mentions": 179,
+     "pool": 943611,
+     "per_100k": 18.97,
+     "complete": true
+    },
+    {
+     "year": 2013,
+     "mentions": 239,
+     "pool": 997730,
+     "per_100k": 23.95,
+     "complete": true
+    },
+    {
+     "year": 2014,
+     "mentions": 319,
+     "pool": 1046737,
+     "per_100k": 30.48,
+     "complete": true
+    },
+    {
+     "year": 2015,
+     "mentions": 384,
+     "pool": 1093447,
+     "per_100k": 35.12,
+     "complete": true
+    },
+    {
+     "year": 2016,
+     "mentions": 455,
+     "pool": 1124950,
+     "per_100k": 40.45,
+     "complete": true
+    },
+    {
+     "year": 2017,
+     "mentions": 526,
+     "pool": 1144371,
+     "per_100k": 45.96,
+     "complete": true
+    },
+    {
+     "year": 2018,
+     "mentions": 522,
+     "pool": 1204754,
+     "per_100k": 43.33,
+     "complete": true
+    },
+    {
+     "year": 2019,
+     "mentions": 660,
+     "pool": 1279662,
+     "per_100k": 51.58,
+     "complete": true
+    },
+    {
+     "year": 2020,
+     "mentions": 692,
+     "pool": 1532663,
+     "per_100k": 45.15,
+     "complete": true
+    },
+    {
+     "year": 2021,
+     "mentions": 785,
+     "pool": 1713512,
+     "per_100k": 45.81,
+     "complete": true
+    },
+    {
+     "year": 2022,
+     "mentions": 758,
+     "pool": 1724696,
+     "per_100k": 43.95,
+     "complete": true
+    },
+    {
+     "year": 2023,
+     "mentions": 611,
+     "pool": 1673965,
+     "per_100k": 36.5,
+     "complete": true
+    },
+    {
+     "year": 2024,
+     "mentions": 586,
+     "pool": 1720152,
+     "per_100k": 34.07,
+     "complete": true
+    },
+    {
+     "year": 2025,
+     "mentions": 542,
+     "pool": 1858632,
+     "per_100k": 29.16,
+     "complete": true
+    },
+    {
+     "year": 2026,
+     "mentions": 351,
+     "pool": 2016210,
+     "per_100k": 17.41,
+     "complete": false
+    }
+   ]
+  },
+  {
+   "name": "HL-7702",
+   "label": "HL-7702 (also known as L-02)",
+   "cellosaurus_ac": "CVCL_6926",
+   "iclac_id": "ICLAC-00575",
+   "iclac_table": 1,
+   "claimed_identity": "normal fetal liver",
+   "actual_identity": "HeLa derivative",
+   "query": "\"HL-7702\"",
+   "points": [
+    {
+     "year": 2008,
+     "mentions": 10,
+     "pool": 752265,
+     "per_100k": 1.33,
+     "complete": true
+    },
+    {
+     "year": 2009,
+     "mentions": 13,
+     "pool": 785231,
+     "per_100k": 1.66,
+     "complete": true
+    },
+    {
+     "year": 2010,
+     "mentions": 25,
+     "pool": 824284,
+     "per_100k": 3.03,
+     "complete": true
+    },
+    {
+     "year": 2011,
+     "mentions": 12,
+     "pool": 877263,
+     "per_100k": 1.37,
+     "complete": true
+    },
+    {
+     "year": 2012,
+     "mentions": 41,
+     "pool": 943611,
+     "per_100k": 4.35,
+     "complete": true
+    },
+    {
+     "year": 2013,
+     "mentions": 71,
+     "pool": 997730,
+     "per_100k": 7.12,
+     "complete": true
+    },
+    {
+     "year": 2014,
+     "mentions": 70,
+     "pool": 1046737,
+     "per_100k": 6.69,
+     "complete": true
+    },
+    {
+     "year": 2015,
+     "mentions": 90,
+     "pool": 1093447,
+     "per_100k": 8.23,
+     "complete": true
+    },
+    {
+     "year": 2016,
+     "mentions": 114,
+     "pool": 1124950,
+     "per_100k": 10.13,
+     "complete": true
+    },
+    {
+     "year": 2017,
+     "mentions": 111,
+     "pool": 1144371,
+     "per_100k": 9.7,
+     "complete": true
+    },
+    {
+     "year": 2018,
+     "mentions": 143,
+     "pool": 1204754,
+     "per_100k": 11.87,
+     "complete": true
+    },
+    {
+     "year": 2019,
+     "mentions": 203,
+     "pool": 1279662,
+     "per_100k": 15.86,
+     "complete": true
+    },
+    {
+     "year": 2020,
+     "mentions": 207,
+     "pool": 1532663,
+     "per_100k": 13.51,
+     "complete": true
+    },
+    {
+     "year": 2021,
+     "mentions": 255,
+     "pool": 1713512,
+     "per_100k": 14.88,
+     "complete": true
+    },
+    {
+     "year": 2022,
+     "mentions": 276,
+     "pool": 1724696,
+     "per_100k": 16.0,
+     "complete": true
+    },
+    {
+     "year": 2023,
+     "mentions": 218,
+     "pool": 1673965,
+     "per_100k": 13.02,
+     "complete": true
+    },
+    {
+     "year": 2024,
+     "mentions": 198,
+     "pool": 1720152,
+     "per_100k": 11.51,
+     "complete": true
+    },
+    {
+     "year": 2025,
+     "mentions": 196,
+     "pool": 1858632,
+     "per_100k": 10.55,
+     "complete": true
+    },
+    {
+     "year": 2026,
+     "mentions": 133,
+     "pool": 2016210,
+     "per_100k": 6.6,
+     "complete": false
+    }
+   ]
+  }
+ ]
+}

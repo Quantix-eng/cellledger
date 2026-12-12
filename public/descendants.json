@@ -1,0 +1,2907 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-12T23:36:01+00:00",
+ "engine_version": "2.0",
+ "sources": {
+  "citations": "OpenAlex API, works?filter=cites:{id} (https://openalex.org/)",
+  "full_text": "Europe PMC REST fullTextXML, Methods section only (https://europepmc.org/)",
+  "review": "data/descendants_review.csv (human labels)"
+ },
+ "meaning": "papers that cite a published report, and whether their own Methods name the same listed line; a citation is not a transfer of cells",
+ "excluded_from_statistics": true,
+ "limitations": [
+  "Citing a paper is not receiving its cells: two labs can buy the same line independently.",
+  "Only papers with open full text in Europe PMC are read (Methods section only); the others are counted as not read.",
+  "A 'same line' link is a detection by the engine; it is highlighted only after a person confirms it.",
+  "The engine's measured precision comes from the held-out sample, not from citing papers.",
+  "One level only: papers that cite the report, not the papers that cite those.",
+  "OpenAlex citation lists are incomplete and change over time; the retrieval date is given."
+ ],
+ "funnel": {
+  "reports": 67,
+  "reports_with_openalex": 67,
+  "reports_cited": 33,
+  "citing_links": 157,
+  "citing_papers": 157,
+  "citing_papers_with_pmcid": 80,
+  "citing_papers_methods_read": 57,
+  "citing_papers_same_line": 9,
+  "citing_papers_other_line": 0,
+  "same_line_review": {
+   "confirmed": 0,
+   "pending": 9,
+   "unsure": 0
+  },
+  "rejected_by_review": 0
+ },
+ "by_report": {
+  "43127129": {
+   "openalex_id": "https://openalex.org/W7242541232",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SMMC-7721"
+   ],
+   "children": []
+  },
+  "39922188": {
+   "openalex_id": "https://openalex.org/W4407253780",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SK-N-MC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4410561693",
+     "doi": "10.1038/s41392-026-03014-7",
+     "pmcid": "PMC13852246",
+     "title": "Dynamic oncogene activity metabolically reprograms the tryptophan–kynurenine–AHR axis driving immune evasion and tumor progression in Ewing sarcoma",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13852246",
+     "lines": [
+      {
+       "cell_line": "SK-N-MC",
+       "ac": "CVCL_0530",
+       "tier": "CRITICAL_NO_STOCK",
+       "severity": "high",
+       "sentence": "The human cell lines A-673, SK-N-MC, and BJ-5-ta were obtained from the American Type Culture Collection (ATCC).",
+       "match": [
+        28,
+        35
+       ],
+       "section": "Materials and methods > Cell lines and cell culture conditions",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4416510297",
+     "doi": "10.1016/j.omton.2026.201229",
+     "pmcid": "PMC13251664",
+     "title": "Mevalonate pathway activation in Ewing sarcoma reveals a 3D-specific synergy between statins and BCL-xL inhibition",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13251664",
+     "lines": [
+      {
+       "cell_line": "SK-N-MC",
+       "ac": "CVCL_0530",
+       "tier": "CRITICAL_NO_STOCK",
+       "severity": "critical",
+       "sentence": "ES cell lines (TC-71, A673, STA-ET-1, and SK-N-MC) and OS cell lines (STA-OS-1, STA-OS-2, STA-OS-3, STA-OS-5, U2OS, and OS143B) were cultured in RPMI medium (RPMI Medium 1,640 (1×) + GlutaMax, Gibco, Cat. #61870-010) supplemented with 10% fetal calf serum (FCS, Gibco, Cat. #A5256701) and 1% penicillin-streptomycin (PAN Biotech, Cat. #P06-07100) at 37°C in a 5% CO2 atmosphere.",
+       "match": [
+        42,
+        49
+       ],
+       "section": "Materials and methods > 2D cell culture",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7134884162",
+     "doi": "10.1038/s41467-026-70449-5",
+     "pmcid": "PMC13111610",
+     "title": "Proteomic landscape of Ewing sarcoma primary tumors and metastases",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13111610",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4410052665",
+     "doi": "10.1016/j.neo.2025.101171",
+     "pmcid": "PMC12104653",
+     "title": "Establishment of patient-derived 3D in vitro models of sarcomas: literature review and guidelines on behalf of the FORTRESS working group",
+     "year": 2025,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12104653",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7222459208",
+     "doi": "10.1007/978-1-0716-5587-0_17",
+     "pmcid": null,
+     "title": "3D Ewing Sarcoma Modeling for Metabolic Studies",
+     "year": 2026,
+     "type": "book-chapter",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7140464598",
+     "doi": "10.1186/s12943-026-02601-0",
+     "pmcid": "PMC13063561",
+     "title": "Beyond the mouse: 3R-guided alternative animal models transforming cancer research",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13063561",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7222625532",
+     "doi": "10.1007/978-1-0716-5587-0_24",
+     "pmcid": null,
+     "title": "Chorioallantoic Membrane Assay to Assess Primary and Metastatic Tumor Growth in Ewing Sarcoma",
+     "year": 2026,
+     "type": "book-chapter",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7161778402",
+     "doi": "10.3389/fphar.2026.1823211",
+     "pmcid": "PMC13229640",
+     "title": "Glycolysis and glycolytic enzymes in acute myeloid leukemia: Warburg and beyond",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13229640",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7128739755",
+     "doi": "10.1016/j.semcancer.2026.02.001",
+     "pmcid": null,
+     "title": "Intratumor heterogeneity and clonal evolution in sarcomas: Molecular, cellular, and functional drivers of therapy resistance",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7222728820",
+     "doi": "10.1007/978-1-0716-5587-0_4",
+     "pmcid": null,
+     "title": "Untargeted Metabolite Screening of Ewing Sarcoma Cells and Tissues with Liquid Chromatography–Tandem Mass Spectrometry (LC–MS/MS)",
+     "year": 2026,
+     "type": "book-chapter",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4414011186",
+     "doi": "10.1158/1535-7163.mct-25-0428",
+     "pmcid": "PMC12757721",
+     "title": "Advancing Preclinical Biology for Ewing Sarcoma: An International Effort",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12757721",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4410047669",
+     "doi": "10.1158/0008-5472.can-25-1050",
+     "pmcid": null,
+     "title": "Launching SMART 3D Cancer Models",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "42234855": {
+   "openalex_id": "https://openalex.org/W7163384808",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02"
+   ],
+   "children": []
+  },
+  "43017449": {
+   "openalex_id": "https://openalex.org/W7225815893",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HEp-2"
+   ],
+   "children": []
+  },
+  "42847965": {
+   "openalex_id": "https://openalex.org/W7221038338",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Intestine 407"
+   ],
+   "children": []
+  },
+  "42831627": {
+   "openalex_id": "https://openalex.org/W7164195259",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HEp-2"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7214762266",
+     "doi": "10.64898/2026.09.28.26364231",
+     "pmcid": null,
+     "title": "Effectiveness of nirsevimab against hospitalization for RSV bronchiolitis according to RSV lineages",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "42811434": {
+   "openalex_id": "https://openalex.org/W7214889376",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SMMC-7721"
+   ],
+   "children": []
+  },
+  "43005909": {
+   "openalex_id": "https://openalex.org/W7216513110",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02"
+   ],
+   "children": []
+  },
+  "42813778": {
+   "openalex_id": "https://openalex.org/W7214961759",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HEp-2"
+   ],
+   "children": []
+  },
+  "42802248": {
+   "openalex_id": "https://openalex.org/W7214549833",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02"
+   ],
+   "children": []
+  },
+  "42780382": {
+   "openalex_id": "https://openalex.org/W7212030334",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SMMC-7721"
+   ],
+   "children": []
+  },
+  "42770181": {
+   "openalex_id": "https://openalex.org/W7213968139",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SMMC-7721"
+   ],
+   "children": []
+  },
+  "42730198": {
+   "openalex_id": "https://openalex.org/W7204916723",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SMMC-7721"
+   ],
+   "children": []
+  },
+  "42714711": {
+   "openalex_id": "https://openalex.org/W7156324103",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02"
+   ],
+   "children": []
+  },
+  "43040504": {
+   "openalex_id": "https://openalex.org/W7203701505",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02",
+    "MGC-803",
+    "NCI-ADR-RES"
+   ],
+   "children": []
+  },
+  "42653385": {
+   "openalex_id": "https://openalex.org/W7203688964",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HBL-100"
+   ],
+   "children": []
+  },
+  "42655668": {
+   "openalex_id": "https://openalex.org/W7172336209",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "LF-BK"
+   ],
+   "children": []
+  },
+  "42651783": {
+   "openalex_id": "https://openalex.org/W7171922755",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SMMC-7721"
+   ],
+   "children": []
+  },
+  "42479084": {
+   "openalex_id": "https://openalex.org/W7169838908",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Intestine 407"
+   ],
+   "children": []
+  },
+  "42474386": {
+   "openalex_id": "https://openalex.org/W7169798230",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7225190712",
+     "doi": "10.3390/bios16110627",
+     "pmcid": "PMC13800779",
+     "title": "Biosensing Strategies for Bacterial Detection and Antimicrobial Susceptibility Testing: A Narrative Review",
+     "year": 2026,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13800779",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7170036027",
+     "doi": "10.64898/2026.07.21.26358604",
+     "pmcid": null,
+     "title": "Ambient-Temperature Extraction-Free One-Pot CRISPR Detection of Mycobacterium tuberculosis",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "42453304": {
+   "openalex_id": "https://openalex.org/W7166733561",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-118MG",
+    "U-87MG ATCC"
+   ],
+   "children": []
+  },
+  "42345509": {
+   "openalex_id": "https://openalex.org/W7165925596",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HEp-2"
+   ],
+   "children": []
+  },
+  "42349416": {
+   "openalex_id": "https://openalex.org/W7165927370",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435"
+   ],
+   "children": []
+  },
+  "42262467": {
+   "openalex_id": "https://openalex.org/W7163986414",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435S"
+   ],
+   "children": []
+  },
+  "42338891": {
+   "openalex_id": "https://openalex.org/W7163925792",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Intestine 407"
+   ],
+   "children": []
+  },
+  "42196503": {
+   "openalex_id": "https://openalex.org/W7161626914",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Chang Liver"
+   ],
+   "children": []
+  },
+  "42107012": {
+   "openalex_id": "https://openalex.org/W7160781204",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02"
+   ],
+   "children": []
+  },
+  "42129818": {
+   "openalex_id": "https://openalex.org/W7161019137",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HBL-100"
+   ],
+   "children": []
+  },
+  "42199876": {
+   "openalex_id": "https://openalex.org/W7160287816",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "L-02"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7250007943",
+     "doi": "10.1016/j.freeradbiomed.2026.11.058",
+     "pmcid": null,
+     "title": "Improved mitochondrial and endoplasmic reticulum homeostasis: A potential mechanism for enhanced glycolipid metabolism by enzymatically treated Artemisia annua L. in Ctenopharyngodon idella model",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "42042628": {
+   "openalex_id": "https://openalex.org/W7155001388",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435"
+   ],
+   "children": []
+  },
+  "42074214": {
+   "openalex_id": "https://openalex.org/W7154685465",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HBL-100",
+    "WiDr"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7242274409",
+     "doi": "10.1080/10426507.2026.2769281",
+     "pmcid": null,
+     "title": "Biological properties of selenoureas and related molecules",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "PPR1219459": {
+   "openalex_id": "https://openalex.org/W7139086501",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HEp-2"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7167580726",
+     "doi": "10.1016/j.mucimm.2026.100380",
+     "pmcid": null,
+     "title": "Homeostatic and inflammatory functions of pulmonary GM-CSF",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41710776": {
+   "openalex_id": "https://openalex.org/W7129694444",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Chang Liver",
+    "U-87MG ATCC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7172030637",
+     "doi": "10.1007/s43939-026-00880-4",
+     "pmcid": null,
+     "title": "A critical review of green chemistry driven approaches for the sustainable synthesis of graphene-based hybrid nanomaterials for energy, environmental, and biomedical applications",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7214057225",
+     "doi": "10.1016/j.physb.2026.419400",
+     "pmcid": null,
+     "title": "Hierarchical Yb-doped Ni2V2O8 anchored bio-derived rGO for high-performance supercapacitor and overall water splitting applications",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41495638": {
+   "openalex_id": "https://openalex.org/W7118324066",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Intestine 407"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7223457778",
+     "doi": "10.1016/j.onehlt.2026.101629",
+     "pmcid": "PMC13742226",
+     "title": "Antibiotic susceptibility and antagonistic activity of candidate probiotic strains relevant to poultry production: An in vitro screening study",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13742226",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7156357127",
+     "doi": "10.1186/s12866-026-05096-3",
+     "pmcid": "PMC13251302",
+     "title": "Shikimic acid pathway drives the phase-dependent antibacterial activity of Bacillus amyloliquefaciens against Xanthomonas citri subsp. citri",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13251302",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7140082194",
+     "doi": "10.1016/j.aquaculture.2026.743923",
+     "pmcid": null,
+     "title": "A novel antagonist of Vibrio pathogens for aquaculture: Isolation, characterization and probiotic potential of Bacillus safensis ZY-1 from marine sediments",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7160628637",
+     "doi": "10.1007/s11756-026-02213-5",
+     "pmcid": null,
+     "title": "Bacillus safensis as a viable biotechnological tool: current trends and future prospects",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7235430466",
+     "doi": "10.1007/s12223-026-01642-8",
+     "pmcid": null,
+     "title": "Bacillus safensis versus Bacillus pumilus as emerging probiotic candidates: taxonomic reliability, safety, and translational readiness",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7223061929",
+     "doi": "10.21203/rs.3.rs-9888972/v1",
+     "pmcid": null,
+     "title": "Evaluation of Bacillus velezensis SM6 isolated from Solea solea: A score-heat map based approach for the selection of probiotic feed additives",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7211917665",
+     "doi": "10.34133/csbj.0229",
+     "pmcid": "PMC13598324",
+     "title": "Probiogenomics as a Computational Biotechnology Framework: Safety-Gated Genome Analytics for Candidate Probiotic Prioritization and Validation",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13598324",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41382246": {
+   "openalex_id": "https://openalex.org/W4417260268",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HEp-2"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7223045611",
+     "doi": "10.1186/s40360-026-01198-w",
+     "pmcid": "PMC13689355",
+     "title": "When drug repurposing backfires: antagonistic effects of ivermectin on cisplatin therapy in oral cancer",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13689355",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7167470844",
+     "doi": "10.1038/s41598-026-75907-0",
+     "pmcid": null,
+     "title": "Efficacy of nano-formulated Nitazoxanide compared with tablet-derived free Nitazoxanide against human oral squamous cell carcinoma cells",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41440278": {
+   "openalex_id": "https://openalex.org/W4417056905",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4400649273",
+     "doi": "10.1109/imbioc60287.2024.10590498",
+     "pmcid": null,
+     "title": "Developing Magnetic Resonance Reporter Gene Imaging: Essential Magnetosome Proteins Interact in Mammalian Cells",
+     "year": 2024,
+     "type": "conference-paper",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41162461": {
+   "openalex_id": "https://openalex.org/W4415667889",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7148691488",
+     "doi": "10.1038/s41598-026-46828-9",
+     "pmcid": "PMC13194899",
+     "title": "Safety evaluation of a ketamine–dodecyl maltoside combination using angiogenesis and embryonic development models",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13194899",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7125581888",
+     "doi": "10.1007/s11062-025-09989-3",
+     "pmcid": null,
+     "title": "Immunomodulatory effects of anesthetic drugs and their implications in neurodegenerative disease progression",
+     "year": 2024,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41155718": {
+   "openalex_id": "https://openalex.org/W4414427369",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "MDA-MB-435"
+   ],
+   "children": []
+  },
+  "40937376": {
+   "openalex_id": "https://openalex.org/W4413867659",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Huker"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4417436268",
+     "doi": "10.3390/ph18121902",
+     "pmcid": "PMC12735633",
+     "title": "Investigating the Role of Glycolysis in Xuefu Zhuyu Capsule-Promoted Angiogenesis in Endothelial Cells: A Study Based on Network Pharmacology, Molecular Docking, and In Vitro Validation",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12735633",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7128537937",
+     "doi": "10.1016/j.ecoenv.2026.119861",
+     "pmcid": null,
+     "title": "The combined effect of cadmium and 50 Hz magnetic fields exposure at occupational levels on DNA damage in human fetal lung fibroblasts",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40671100": {
+   "openalex_id": "https://openalex.org/W4412477318",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Intestine 407"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7118324066",
+     "doi": "10.1186/s12866-025-04661-6",
+     "pmcid": "PMC12903218",
+     "title": "Antimicrobial effects of Bacillus safensis BS05 cell free supernatant against Campylobacter jejuni and its probiotic evaluation",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12903218",
+     "lines": [
+      {
+       "cell_line": "Intestine 407",
+       "ac": "CVCL_1907",
+       "tier": "CRITICAL_NO_STOCK",
+       "severity": "high",
+       "sentence": "Adherence of B. safensis to INT-407 cells was performed as described previously [23] with minor modifications.",
+       "match": [
+        28,
+        35
+       ],
+       "section": "Materials and methods > Adherence of B. safensis to INT-407 Cells",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7163925792",
+     "doi": "10.3389/fmicb.2026.1854036",
+     "pmcid": "PMC13284076",
+     "title": "Cytoplasmic and nuclear extracellular signal-regulated kinases are necessary for Campylobacter jejuni infection",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13284076",
+     "lines": [
+      {
+       "cell_line": "Intestine 407",
+       "ac": "CVCL_1907",
+       "tier": "CRITICAL_NO_STOCK",
+       "severity": "high",
+       "sentence": "The INT 407 (ATCC CCL-6) cell line was obtained from the American Type Culture Collection (ATCC).",
+       "match": [
+        4,
+        11
+       ],
+       "section": "Materials and methods > Cell culture and reagents",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7163416876",
+     "doi": "10.1186/s12879-026-13545-7",
+     "pmcid": "PMC13455241",
+     "title": "Seasonal fluctuations in fly density and pathogen carriage in urban villages of Pudong New Area, Shanghai",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13455241",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7239429984",
+     "doi": "10.64898/2026.11.23.768638",
+     "pmcid": "PMC13826507",
+     "title": "A cell-based screen identifies host-directed inhibitors and nutrient-conditional antimicrobials against intracellular S. flexneri dissemination",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13826507",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7211977395",
+     "doi": "10.64898/2026.09.04.749441",
+     "pmcid": null,
+     "title": "Campylobacter jejuni Infection Is Associated With Cell-Cycle, Redox, and Metabolic Remodeling of Human Intestinal Epithelial Cells at Single-Cell Resolution",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7159585106",
+     "doi": "10.1016/j.ijmmb.2026.101129",
+     "pmcid": null,
+     "title": "Campylobacteriosis in India: Beyond gastroenteritis",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7211901295",
+     "doi": "10.37609/akya.4312.c18072",
+     "pmcid": null,
+     "title": "Gastrointestinal Sistem Ağrılarında Mikrobiyal Etkenler; Patogenezden Kliniğe",
+     "year": 2026,
+     "type": "book-chapter",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7211903409",
+     "doi": "10.37609/akya.4312",
+     "pmcid": null,
+     "title": "Multidisipliner Yaklaşımlarla Ağrı",
+     "year": 2026,
+     "type": "book",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40644432": {
+   "openalex_id": "https://openalex.org/W4412353594",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Chang Liver"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7221097842",
+     "doi": "10.3390/cancers18203246",
+     "pmcid": "PMC13702399",
+     "title": "Prostate Cancer Research in Ghana: A Scoping Review of Research Direction and Priorities",
+     "year": 2026,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13702399",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40559539": {
+   "openalex_id": "https://openalex.org/W4410808162",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "EPC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7236949623",
+     "doi": null,
+     "pmcid": null,
+     "title": "Viral resistance in Atlantic salmon : insights from viral, cellular and functional studies",
+     "year": 2026,
+     "type": "dissertation",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4417331099",
+     "doi": "10.3390/amh70040047",
+     "pmcid": null,
+     "title": "Pathogens of European Catfish Silurus glanis (L., 1758): A Review Within the One Health Approach",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40302076": {
+   "openalex_id": "https://openalex.org/W4409980225",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HBL-100"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W1756555024",
+     "doi": "10.26538/tjnpr/v10i8.50",
+     "pmcid": null,
+     "title": "Anticancer Potential of Ferula Assa-Foetida Oil: Growth Inhibition, DNA Fragmentation and Oxidative Stress Modulation in SKGT-4 Esophageal Cancer Cells",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7164669650",
+     "doi": "10.1002/bab.70189",
+     "pmcid": null,
+     "title": "Optimization and Characterization of Poly‐γ‐Glutamic Acid Production From a Locally Isolated Bacillus cereus ARM24",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40074934": {
+   "openalex_id": "https://openalex.org/W4408359558",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "KKU-213B",
+    "KKU-213C"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4416333781",
+     "doi": "10.1038/s41598-025-24420-x",
+     "pmcid": "PMC12627850",
+     "title": "Establishment of novel cholangiocarcinoma cell lines with ARID1A deficiency and preclinical validation of synthetic lethality therapies",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12627850",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4417147094",
+     "doi": "10.1186/s13071-025-07183-2",
+     "pmcid": "PMC12801685",
+     "title": "Exploratory study on the role of Clonorchis sinensis infection in promoting cholangiocarcinoma progression",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12801685",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7249746262",
+     "doi": "10.1016/j.phyplu.2026.101069",
+     "pmcid": null,
+     "title": "Integrated transcriptomics and network pharmacology of flavonol responses in cholangiocarcinoma cells highlight quercetin-associated changes in AMPK/mTOR signaling and cell-cycle regulation",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7214945642",
+     "doi": "10.30683/1929-2279.2026.15.27",
+     "pmcid": null,
+     "title": "Landscape of Targetable Genetic Alterations in Advanced Cholangiocarcinoma among Patients in Southeast Asia",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7154740548",
+     "doi": "10.4236/jbm.2026.144016",
+     "pmcid": null,
+     "title": "Research Progress on the Correlation and Predictive Value of Multimodal Ultrasound Imaging Features with Immunohistochemical Subtypes of Intrahepatic Cholangiocarcinoma",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4417359635",
+     "doi": "10.1038/s41598-025-27748-6",
+     "pmcid": "PMC12708731",
+     "title": "Multiscale tumor characterization in histopathology via self-distilled transformers and topology-aware visual encoding",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12708731",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4411322791",
+     "doi": "10.1016/j.biopha.2025.118273",
+     "pmcid": null,
+     "title": "Synergistic suppression of cholangiocarcinoma cells via DNA damage response and cell cycle arrest by dual targeting PARP and ATM in DNA damage repair pathway",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "39868540": {
+   "openalex_id": "https://openalex.org/W4406840299",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "Intestine 407"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4415472383",
+     "doi": "10.1038/s42003-025-08989-7",
+     "pmcid": "PMC12549904",
+     "title": "An uncharacterized small protein MicN mediates the transcriptional reprogramming of Salmonella through regulating the RpoS-RNA polymerase interaction",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12549904",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7108210661",
+     "doi": "10.1016/j.isci.2025.114322",
+     "pmcid": "PMC12799797",
+     "title": "Genome-wide regulon of NtrC reveals genetic regulation under nitrogen limitation in Methylomonas sp. DH-1",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12799797",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4416594508",
+     "doi": "10.1128/msystems.00950-25",
+     "pmcid": "PMC12710356",
+     "title": "Unveiling the landscape of prokaryotic global regulators through deep protein language models",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12710356",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4403863363",
+     "doi": "10.1371/journal.pgen.1011464",
+     "pmcid": "PMC11548764",
+     "title": "Unveiling the novel regulatory roles of RpoD-family sigma factors in Salmonella Typhimurium heat shock response through systems biology approaches",
+     "year": 2024,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC11548764",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7161122780",
+     "doi": "10.1016/j.copbio.2026.103505",
+     "pmcid": null,
+     "title": "Decoding bacterial transcriptional regulatory networks through integrated multi-omics datasets for artificial intelligence-driven design of programmable biological systems",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7202267107",
+     "doi": "10.1007/s12257-026-00314-1",
+     "pmcid": null,
+     "title": "Elucidation of the RpoD and RpoS sigmulons in Klebsiella pneumoniae MGH 78578 reveals distinct growth phase-specific gene regulation",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4415973769",
+     "doi": "10.1016/j.tibtech.2025.10.009",
+     "pmcid": null,
+     "title": "Integrated Tn-seq and MAGE-assisted rapid genome engineering targeting in Escherichia coli",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4415385797",
+     "doi": "10.7841/ksbbj.2025.40.3.214",
+     "pmcid": null,
+     "title": "Systems and Synthetic Biology Approaches for Optimizing Microbial Cell Factories",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4404224823",
+     "doi": "10.1007/s12275-024-00181-6",
+     "pmcid": null,
+     "title": "An Optimized Method for Reconstruction of Transcriptional Regulatory Networks in Bacteria Using ChIP-exo and RNA-seq Datasets",
+     "year": 2024,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "43164718": {
+   "openalex_id": "https://openalex.org/W4402299321",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-87MG ATCC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7161536396",
+     "doi": "10.3390/ijms27104445",
+     "pmcid": "PMC13206932",
+     "title": "Betulin–Amino Acid Molecular Hybrids: Synthesis, Structure and Pharmacological Potential",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13206932",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7131219704",
+     "doi": "10.1007/s10571-026-01696-9",
+     "pmcid": "PMC12992856",
+     "title": "D-serine: A Multitalented Neuromodulator in Brain Function, Systemic Homeostasis, and Disease",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12992856",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7202182779",
+     "doi": "10.1021/acs.biochem.6c00353",
+     "pmcid": null,
+     "title": "Serine: From Metabolic Intermediate to Signaling Entity",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7127402265",
+     "doi": "10.1016/j.biosystems.2026.105713",
+     "pmcid": null,
+     "title": "Why are the most lethal pathogens the simplest? Lack of D-amino acid usage, coherent fractal morphology, and Hz-level biological oscillations prevalent in beneficial pathogens",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4415541718",
+     "doi": "10.1016/j.bbapap.2025.141107",
+     "pmcid": null,
+     "title": "Multifunctionality analysis of serine hydroxymethyltransferases from human and Escherichia coli",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "43169480": {
+   "openalex_id": "https://openalex.org/W7241610797",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-87MG ATCC"
+   ],
+   "children": []
+  },
+  "43130006": {
+   "openalex_id": "https://openalex.org/W4410157521",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-937"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4410976820",
+     "doi": "10.7554/elife.107383",
+     "pmcid": "PMC12133148",
+     "title": "Immobilizing bacteria to prevent infections",
+     "year": 2025,
+     "type": "editorial",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12133148",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "42851861": {
+   "openalex_id": "https://openalex.org/W7214211343",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": []
+  },
+  "43053102": {
+   "openalex_id": "https://openalex.org/W7204113746",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": []
+  },
+  "42651798": {
+   "openalex_id": "https://openalex.org/W7201858111",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": []
+  },
+  "42438567": {
+   "openalex_id": "https://openalex.org/W7168097127",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": []
+  },
+  "42367260": {
+   "openalex_id": "https://openalex.org/W7161686084",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": []
+  },
+  "42218186": {
+   "openalex_id": "https://openalex.org/W7162860021",
+   "published_year": "2026",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": []
+  },
+  "41439468": {
+   "openalex_id": "https://openalex.org/W7117132993",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-87MG ATCC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7222980871",
+     "doi": "10.3390/ijms27209253",
+     "pmcid": "PMC13705087",
+     "title": "Progesterone Receptor Expression in Different Regions of Glioblastoma Multiforme and in an In Vitro Model",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13705087",
+     "lines": [
+      {
+       "cell_line": "U-87MG ATCC",
+       "ac": "CVCL_0022",
+       "tier": "ACTIONABLE_REPLACEMENT",
+       "severity": "medium",
+       "sentence": "The study used an in vitro model based on the human glioblastoma cell line U87, also known as U-87 MG (European Collection of Authenticated Cell Cultures, ECACC, Salisbury, UK), to assess the effect of tumor microenvironmental conditions on the expression of the receptor examined.",
+       "match": [
+        75,
+        78
+       ],
+       "section": "4. Materials and Methods > 4.1. In Vitro Model: Cell Culture",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7140430648",
+     "doi": "10.1016/j.biopha.2026.119230",
+     "pmcid": null,
+     "title": "The trophoblastic theory of cancer: Progesterone-dependent immune tolerance and modulation by synthetic and natural antagonists",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "41003814": {
+   "openalex_id": "https://openalex.org/W4414544949",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7225319139",
+     "doi": "10.1007/s00280-026-04969-8",
+     "pmcid": "PMC13739968",
+     "title": "A phase 1 study of 4’-thio-2’-deoxycytidine in patients with solid tumors",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13739968",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7156309079",
+     "doi": "10.2147/bctt.s599533",
+     "pmcid": "PMC13135340",
+     "title": "Clinical Relevance of USP44 Expression and DNA Methylation Status in Breast Cancer Cell Lines, Tumor Tissues, and Circulating Tumor DNA",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13135340",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7244141129",
+     "doi": "10.1002/9781394423316.ch03",
+     "pmcid": null,
+     "title": "Metabolic Reprogramming in Drug‐resistant Cancer Cells",
+     "year": 2026,
+     "type": "book-chapter",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7153290449",
+     "doi": "10.1002/mog2.70065",
+     "pmcid": null,
+     "title": "Oxidative Stress and DNA Epigenetic Modifications in Cancer: Mechanisms and Targeted Therapeutics",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40925600": {
+   "openalex_id": "https://openalex.org/W4414084799",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-87MG ATCC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7169128978",
+     "doi": "10.1158/2767-9764.crc-26-0275",
+     "pmcid": "PMC13430001",
+     "title": "Targeting the NAD+ Salvage Pathway Blocks Metabolic Recovery and Enhances β-Lapachone Toxicity in NQO1-Expressing Glioblastoma Cells",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13430001",
+     "lines": [
+      {
+       "cell_line": "U-87MG ATCC",
+       "ac": "CVCL_0022",
+       "tier": "ACTIONABLE_REPLACEMENT",
+       "severity": "medium",
+       "sentence": "The U87 cell line was purchased from ATCC (cat. #HTB-14) and maintained in high-glucose DMEM (Gibco, cat. #11965) supplemented with 10% (v/v) fetal bovine serum (Gibco, cat. #10437028) and 1× antibiotic-antimycotic solution (Corning, cat. #30-004-Cl) and used up to passage 15.",
+       "match": [
+        4,
+        7
+       ],
+       "section": "Materials and Methods > Cell culture",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7221078924",
+     "doi": "10.1016/j.hoc.2026.09.002",
+     "pmcid": null,
+     "title": "Purine Metabolism as a Therapeutic Target in Glioblastoma",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40564997": {
+   "openalex_id": "https://openalex.org/W4411186427",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "U-87MG ATCC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7163824497",
+     "doi": "10.1038/s41598-026-56920-9",
+     "pmcid": "PMC13486710",
+     "title": "Overexpression of miR-219 as a potential therapeutic strategy of glioblastoma cells in vitro",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13486710",
+     "lines": [
+      {
+       "cell_line": "U-87MG ATCC",
+       "ac": "CVCL_0022",
+       "tier": "ACTIONABLE_REPLACEMENT",
+       "severity": "medium",
+       "sentence": "Human GBM cell lines U87 MG U87-MG (ATCC® HTB-14TM) and LN229 (ATCC® CRL-2611TM), obtained from the American Type Culture Collection (ATCC, Manassas, VA, USA), were cultured in Dulbecco’s Modified Eagle’s Medium (DMEM) (Capricorn Scientific, Ebsdorfergrund, Germany) supplemented with 10% fetal bovine serum (FBS) (Capricorn Scientific, Ebsdorfergrund, Germany) and 1% penicillin-streptomycin (Capricorn Scientific, Ebsdorfergrund, Germany).",
+       "match": [
+        21,
+        27
+       ],
+       "section": "Methods > Cell culture",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7162797420",
+     "doi": "10.21037/tcr-2026-1-0235",
+     "pmcid": "PMC13265223",
+     "title": "Targeting EHMT2 inhibition in glioblastoma: effects on tumor progression and STAT3 signaling",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13265223",
+     "lines": [
+      {
+       "cell_line": "U-87MG ATCC",
+       "ac": "CVCL_0022",
+       "tier": "ACTIONABLE_REPLACEMENT",
+       "severity": "medium",
+       "sentence": "GBM cell lines U87 and SHG140 were obtained from Cell Bank of the Chinese Academy of Sciences and Typical Culture Collection Center.",
+       "match": [
+        15,
+        18
+       ],
+       "section": "Methods > Cell culture",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7160242206",
+     "doi": "10.3390/cancers18091479",
+     "pmcid": "PMC13162599",
+     "title": "Tumor-Suppressive microRNA Therapy Inhibits Growth of Glioblastoma Multiforme Xenografts",
+     "year": 2026,
+     "type": "article",
+     "group": "same_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13162599",
+     "lines": [
+      {
+       "cell_line": "U-87MG ATCC",
+       "ac": "CVCL_0022",
+       "tier": "ACTIONABLE_REPLACEMENT",
+       "severity": "medium",
+       "sentence": "The human glioblastoma multiforme cell lines U87, LN229, U373, and U118 were obtained from ATCC.",
+       "match": [
+        45,
+        48
+       ],
+       "section": "2. Materials and Methods > 2.1. Cell Lines and Cell Culture",
+       "review": "pending"
+      }
+     ],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7168165344",
+     "doi": "10.3390/ijms27146238",
+     "pmcid": "PMC13409905",
+     "title": "Evaluating KRAS-Associated Responses to Sulfasalazine and 5-Fluorouracil in Colorectal Cancer Using Integrated 2D and PEGDA Microwell-Based 3D Tumor Models",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13409905",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7143289387",
+     "doi": "10.1109/ojemb.2026.3678868",
+     "pmcid": "PMC13175594",
+     "title": "MicroRNA-873 Suppresses Viability and Invasion of Colorectal Cancer Through KRAS/MAPK Signaling and Sensitizes Tumor Spheroids to 5-Fluorouracil in a 3D Microwell Model",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13175594",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7239770922",
+     "doi": "10.31557/apjcc.2026.11.6.803",
+     "pmcid": null,
+     "title": "Breast Cancer–Targeted Doxorubicin Therapy via Folate-Conjugated Nanoliposomal Carriers",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7217342299",
+     "doi": "10.31557/apjcn.2593.20260629",
+     "pmcid": null,
+     "title": "Nursing Interventions for Managing Chemotherapy-Induced Toxicities in Cancer Patients: A Comprehensive Review",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7223084259",
+     "doi": "10.3389/fnins.2026.1901494",
+     "pmcid": "PMC13732461",
+     "title": "Three-dimensional in vitro models for assessing temozolomide sensitivity in glioblastoma",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13732461",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7204962706",
+     "doi": "10.3390/ncrna12050034",
+     "pmcid": "PMC13600176",
+     "title": "microRNAs as Regulators of the Immune Response and Their Potential Therapeutic Applications in Cancer",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13600176",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40261012": {
+   "openalex_id": "https://openalex.org/W4409669327",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BJAB"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7214665723",
+     "doi": "10.1128/jvi.00745-26",
+     "pmcid": "PMC13712791",
+     "title": "Development of rhesus macaque enteroids and enteroid-derived cell lines for enteric calicivirus infections",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13712791",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7225786500",
+     "doi": "10.1016/j.virol.2026.111143",
+     "pmcid": null,
+     "title": "Advances in norovirus research: Leveraging host transcriptomes to uncover infection mechanisms",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7128536280",
+     "doi": "10.1016/j.lwt.2026.119136",
+     "pmcid": null,
+     "title": "Interactions between human norovirus virus-like particles and bacteria: Impact on thermal resistance",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "39885910": {
+   "openalex_id": "https://openalex.org/W4406700755",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7117967339",
+     "doi": "10.1007/978-3-032-08530-6_3",
+     "pmcid": null,
+     "title": "Mapping Non-Coding Epimutations in Breast Cancer: Advancing Epigenetics Towards Precision Medicine",
+     "year": 2026,
+     "type": "book-chapter",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7117355149",
+     "doi": "10.1007/s12032-025-03218-x",
+     "pmcid": null,
+     "title": "Investigation of the possible effects of LncRNA CYTOR on the molecular mechanisms of metastasis and Hippo signaling pathways in Triple-negative and Cisplatin-resistant breast cancer cell lines",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40342587": {
+   "openalex_id": "https://openalex.org/W4410267809",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "BT-20"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W4416988062",
+     "doi": "10.1177/20417314251394126",
+     "pmcid": "PMC12681588",
+     "title": "Cell surface engineering for inhibition of breast cancer cell motility through modulation of mechanotransduction and focal adhesion dynamics",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12681588",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7154096338",
+     "doi": "10.1186/s41065-026-00668-9",
+     "pmcid": "PMC13188776",
+     "title": "Cellular plasticity and heterogeneity underlying therapy resistance in 3D cervical cancer models",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13188776",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4416944367",
+     "doi": "10.3390/cancers17233830",
+     "pmcid": "PMC12691298",
+     "title": "Epigenetic and Transcriptional Reprogramming in 3D Culture Models in Breast Cancer",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12691298",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40930249": {
+   "openalex_id": "https://openalex.org/W4414153059",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "SSP-25"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7163399895",
+     "doi": "10.1016/j.jlr.2026.101074",
+     "pmcid": "PMC13329503",
+     "title": "Characterizing ex vivo models for studying lipid metabolism in triple negative breast cancer",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13329503",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7131867951",
+     "doi": "10.1016/j.cell.2026.01.028",
+     "pmcid": "PMC13045649",
+     "title": "Citrate clearance is a major function of aconitase 2 in the canonical TCA cycle",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13045649",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7118798757",
+     "doi": "10.1038/s41556-025-01853-0",
+     "pmcid": "PMC12904796",
+     "title": "p53 increases phospholipid headgroup scavenging in senescence",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12904796",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4414583762",
+     "doi": "10.1016/j.toxrep.2025.102133",
+     "pmcid": "PMC12517105",
+     "title": "Building a predictive model for polycyclic aromatic hydrocarbon dosimetry in organotypically cultured human bronchial epithelial cells using benzo[a]pyrene",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12517105",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7225272139",
+     "doi": "10.64898/2026.11.02.762606",
+     "pmcid": null,
+     "title": "Adaptation of breast cancer cells to serum-free defined medium reveals changes in proliferation, adhesion, and lipid metabolism",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7134855251",
+     "doi": "10.3389/ftox.2026.1776815",
+     "pmcid": "PMC13008496",
+     "title": "Exploring ethical, sustainable and effective foetal bovine serum alternatives for in vitro mammalian cell culture",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13008496",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7223208859",
+     "doi": "10.64898/2026.10.22.760464",
+     "pmcid": null,
+     "title": "Kaposi sarcoma herpesvirus vFLIP induces lipid droplet formation in Tert-immortalized microvascular endothelial cells via NF-κB activation",
+     "year": 2026,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7171385761",
+     "doi": "10.3390/organoids5030022",
+     "pmcid": null,
+     "title": "Modeling Context-Dependent Tumor Metabolism in 3D Systems: Implications for Functional Precision Oncology",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7140277843",
+     "doi": "10.14573/altex.2512111",
+     "pmcid": null,
+     "title": "Multiparametric evaluation of different FBS-free replacement media for widely used human cancer cell lines",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40212951": {
+   "openalex_id": "https://openalex.org/W4408371141",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [
+    "HKC"
+   ],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7160179935",
+     "doi": "10.1186/s12938-026-01557-y",
+     "pmcid": "PMC13289385",
+     "title": "A review of recent advances in exosome-mediated drug delivery for regenerative therapy and immunomodulation",
+     "year": 2026,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13289385",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7151543023",
+     "doi": "10.1002/advs.202521913",
+     "pmcid": "PMC13159167",
+     "title": "Beyond Extracellular Vesicle (EV) Hype: Practical Solutions and Remaining Hurdles in EV Research, Manufacturing, and Clinical Translation",
+     "year": 2026,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13159167",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7143516731",
+     "doi": "10.20517/evcna.2025.158",
+     "pmcid": "PMC13074295",
+     "title": "Extracellular vesicle therapeutics in Alzheimer’s disease: mechanisms, progress, and prospects",
+     "year": 2026,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13074295",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7237166955",
+     "doi": "10.1111/wrr.70236",
+     "pmcid": "PMC13785692",
+     "title": "Oral Progenitor Cell Line‐Derived Small Extracellular Vesicles for Preferential Control of Mesenchymal Cell Function During Wound Healing",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13785692",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7171677141",
+     "doi": "10.2174/0109298673506816260713102723",
+     "pmcid": "PMC13820882",
+     "title": "Therapeutic Exosomes: From Molecular Biology to Clinical Translation",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13820882",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4410719107",
+     "doi": "10.1186/s12935-025-03827-6",
+     "pmcid": "PMC12105286",
+     "title": "Transforming bone cancer treatment: a comprehensive review of green-synthesized metal nanoparticles",
+     "year": 2025,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12105286",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7160902382",
+     "doi": "10.1016/j.jddst.2026.108440",
+     "pmcid": null,
+     "title": "Cancer's nano-messengers: The mechanistic universe and therapeutic rewriting of tumor-derived exosomes",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7171451895",
+     "doi": "10.20517/microstructures.2026.03",
+     "pmcid": null,
+     "title": "Diagnostic and therapeutic applications of melanoma-derived exosomes in nanomedicine",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7213290771",
+     "doi": "10.1016/j.jddst.2026.108949",
+     "pmcid": null,
+     "title": "Exosome-mimetic nanoparticles versus natural exosomes as drug delivery vehicles: The identity crisis of biomimetic therapeutics - addressing the scientific gaps in production, cargo fidelity, and clinical translation",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7225037479",
+     "doi": "10.1016/j.biopha.2026.120022",
+     "pmcid": null,
+     "title": "Mesenchymal stem cell-derived exosomes as nanocarriers for curcumin: from fundamental research to clinical translation",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7250270405",
+     "doi": "10.1007/s00403-026-05068-7",
+     "pmcid": null,
+     "title": "Mesenchymal stem cells for treating skin injury: potentials, mechanisms and applications",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7166553019",
+     "doi": "10.1002/jev2.70332",
+     "pmcid": "PMC13314385",
+     "title": "Regulatory Challenges and Opportunities for Cell‐Derived Extracellular Vesicles in Pharmaceutical Development: A European and Global Perspective",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13314385",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7214352345",
+     "doi": "10.3389/fimmu.2026.1872590",
+     "pmcid": "PMC13651770",
+     "title": "Translating umbilical cord blood extracellular vesicles into a novel therapy for postpartum alopecia: a mechanistic and preclinical review",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13651770",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7235349114",
+     "doi": "10.1016/j.jtos.2026.11.005",
+     "pmcid": null,
+     "title": "Umbilical cord and cord blood-derived therapies in the treatment of ocular surface diseases: a scoping review of factors, mechanisms of action, and clinical applicability",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4410291484",
+     "doi": "10.1016/j.jddst.2025.107033",
+     "pmcid": null,
+     "title": "Recent advances in targeted therapy on cancers by nanoparticles encapsulated in exosomes: a comprehensive review",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4416666300",
+     "doi": "10.1016/j.reth.2025.101045",
+     "pmcid": "PMC12702032",
+     "title": "Smart integrated biomaterial systems for precision and optimized delivery of MSCs and their exosomes: Transforming wound healing and organ regeneration",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12702032",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "40217097": {
+   "openalex_id": "https://openalex.org/W4409351278",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7119111409",
+     "doi": "10.3389/fimmu.2025.1730622",
+     "pmcid": "PMC12816377",
+     "title": "Decoding HSP90AA1-driven inflammatory signaling in the uveal melanoma microenvironment: an integrated analysis at single-cell resolution",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12816377",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7213876834",
+     "doi": "10.1111/jcmm.71307",
+     "pmcid": "PMC13592546",
+     "title": "In Vitro Effects of Anaesthetic Compounds on a Panel of Solid Tumour Cell Lines—An Exploratory Study",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13592546",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4411223081",
+     "doi": "10.1007/s10555-025-10268-0",
+     "pmcid": "PMC12159095",
+     "title": "Opioid use and the risk of cancer incidence and mortality: a systematic review",
+     "year": 2025,
+     "type": "review",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12159095",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4416204985",
+     "doi": "10.1016/j.eclinm.2025.103439",
+     "pmcid": "PMC12675014",
+     "title": "Regular use of pharmaceutical opioids and subsequent risk of cancer: a prospective cohort study and Mendelian randomization analysis",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12675014",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7124880060",
+     "doi": "10.1111/bph.70335",
+     "pmcid": null,
+     "title": "Opioids in breast cancer: Between analgesia and modulation of tumour progression",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7172528487",
+     "doi": "10.1007/s44178-026-00280-x",
+     "pmcid": null,
+     "title": "Perioperative stress–inflammation–immunosuppression axis and tumor progression: mechanistic integration and anesthetic management strategies",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "39882260": {
+   "openalex_id": "https://openalex.org/W4406406250",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7129230391",
+     "doi": "10.21203/rs.3.rs-8810710/v1",
+     "pmcid": "PMC12934909",
+     "title": "Mechanism of action of two potent LRRC8/VRAC channel inhibitors",
+     "year": 2026,
+     "type": "preprint",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12934909",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4414386469",
+     "doi": "10.3390/s25185903",
+     "pmcid": "PMC12473246",
+     "title": "An Improved Ratiometric FRET Biosensor with Higher Affinity for Extracellular ATP",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12473246",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4411474616",
+     "doi": "10.1182/blood.2024026667",
+     "pmcid": "PMC12755129",
+     "title": "LRRC8 complexes are ATP release channels that regulate platelet activation and arterial thrombosis",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12755129",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W3195599863",
+     "doi": "10.3390/life11080851",
+     "pmcid": "PMC8401269",
+     "title": "Sphingosine-1-Phosphate Induces ATP Release via Volume-Regulated Anion Channels in Breast Cell Lines",
+     "year": 2021,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC8401269",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7241622264",
+     "doi": "10.37134/jsml.vol14.4.9.2026",
+     "pmcid": null,
+     "title": "Inhibitory Effects of Hypericum perforatum Extract on Cell Volume Regulation and Volume-Sensitive Anion Channels",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7162809003",
+     "doi": "10.1016/j.neuropharm.2026.111048",
+     "pmcid": null,
+     "title": "Purinergic signaling and cancer neuroscience",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4411682584",
+     "doi": "10.1016/j.bbrc.2025.152256",
+     "pmcid": null,
+     "title": "Characterization of Mg-independent and Mg-dependent Ecto-ATPase activities in luminal a breast cancer MCF-7 cells",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "39875472": {
+   "openalex_id": "https://openalex.org/W4406902024",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7161244836",
+     "doi": "10.1002/jev2.70298",
+     "pmcid": "PMC13178796",
+     "title": "Role of Collection Media on the Biological Activity of Extracellular Vesicles From hTERT‐Immortalised Mesenchymal Stromal Cells",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13178796",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4416292157",
+     "doi": "10.1186/s13287-025-04775-8",
+     "pmcid": "PMC12625642",
+     "title": "Immortalized human hair follicle-derived mesenchymal-like stromal cells for the long-term production of scalable Immunomodulatory and regenerative secretome",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12625642",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4415918528",
+     "doi": "10.1186/s13287-025-04743-2",
+     "pmcid": "PMC12590667",
+     "title": "Stable production of immortalized hPC-MSC-derived extracellular vesicles: integrated cargo analysis and functional validation",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12590667",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7128443804",
+     "doi": "10.3390/ijms27041688",
+     "pmcid": "PMC12940780",
+     "title": "Characterization, Preconditioning, Safety, and Other Issues of MSC-Derived EVs and Secretome",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12940780",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7211963003",
+     "doi": "10.61189/613778qfrssl",
+     "pmcid": null,
+     "title": "Engineered exosomes in dermatology: Design strategies, functional advantages, and therapeutic translation",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7161035019",
+     "doi": "10.1515/ntrev-2025-0305",
+     "pmcid": null,
+     "title": "From cellular debris to intelligent therapeutics: recent advances and emerging paradigms in extracellular vesicle-based nanomedicine, highlighting technological improvements and clinical prospects",
+     "year": 2026,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4408736101",
+     "doi": "10.1016/j.ymthe.2025.03.028",
+     "pmcid": "PMC12266032",
+     "title": "AAT-MSC-EVs: Novel implications for suppressing ferroptosis, fibrosis and pain associated with chronic pancreatitis",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "full text unavailable",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12266032",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4414421184",
+     "doi": "10.1080/17460751.2025.2561454",
+     "pmcid": "PMC12517468",
+     "title": "Stem cell-derived extracellular vesicles as a therapeutic for avascular necrosis: current status and future prospects",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "full text unavailable",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12517468",
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  },
+  "39940891": {
+   "openalex_id": "https://openalex.org/W4406913957",
+   "published_year": "2025",
+   "status": "ok",
+   "note": null,
+   "flagged_lines": [],
+   "children": [
+    {
+     "openalex_id": "https://openalex.org/W7225230622",
+     "doi": "10.3390/ijms27219883",
+     "pmcid": "PMC13764052",
+     "title": "Comparison of Sonidegib and Vismodegib Efficiency in Drug-Sensitive and Resistant Ovarian Cancer Cell Lines—2D and 3D Model Study",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13764052",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7167016143",
+     "doi": "10.3390/molecules31132331",
+     "pmcid": "PMC13362974",
+     "title": "Vismodegib Exerts a Pleotropic Effect on Topotecan-Resistant and Sensitive Ovarian Cancer Cell Lines in 2D and 3D Cell Culture Models",
+     "year": 2026,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13362974",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4411371269",
+     "doi": "10.3390/ijms26125800",
+     "pmcid": "PMC12193395",
+     "title": "Elacridar Inhibits BCRP Protein Activity in 2D and 3D Cell Culture Models of Ovarian Cancer and Re-Sensitizes Cells to Cytotoxic Drugs",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12193395",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4417370475",
+     "doi": "10.3390/ijms262412105",
+     "pmcid": "PMC12733000",
+     "title": "Elacridar Reverses P-gp-Mediated Drug Resistance in Ovarian Cancer Cells in 2D and 3D Culture Models",
+     "year": 2025,
+     "type": "article",
+     "group": "no_listed_line",
+     "reason": null,
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12733000",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7166695298",
+     "doi": "10.1016/j.ijpharm.2026.127142",
+     "pmcid": null,
+     "title": "Approaches for enhancing bioavailability of macromolecular drugs",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7143304771",
+     "doi": "10.3390/ijms27073122",
+     "pmcid": "PMC13073993",
+     "title": "Mechanisms Underlying Cancer Chemoresistance: A Starting Point to Identify New Anticancer Strategies",
+     "year": 2026,
+     "type": "editorial",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13073993",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7118195762",
+     "doi": "10.1016/j.cclet.2026.112362",
+     "pmcid": null,
+     "title": "Oral anticancer drug delivery: Strategies for improving bioavailability",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7124445057",
+     "doi": "10.1016/j.pharmr.2026.100118",
+     "pmcid": null,
+     "title": "Pharmacological modulation of the blood-brain barrier: Mechanisms, therapeutic strategies, and emerging technologies",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7163424351",
+     "doi": "10.3390/pharmaceutics18060674",
+     "pmcid": "PMC13304802",
+     "title": "Polymeric Nano Drug Delivery Systems for Overcoming Tumor Microenvironment-Mediated Drug Resistance",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC13304802",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7123358427",
+     "doi": "10.1016/j.ejphar.2026.178546",
+     "pmcid": null,
+     "title": "Research progress on the mechanisms of action, pharmacological activities and clinical application of P-glycoprotein inhibitors",
+     "year": 2026,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4409525505",
+     "doi": "10.3892/mmr.2025.13541",
+     "pmcid": "PMC12056544",
+     "title": "Anticancer effects of salvianolic acid A through multiple signaling pathways (Review)",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12056544",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4414283141",
+     "doi": "10.1016/j.drup.2025.101310",
+     "pmcid": null,
+     "title": "Beyond the boundary: The emerging roles of ATP-binding cassette transporters in multidrug resistance (MDR) and therapeutic targeting in cancer",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7216589969",
+     "doi": null,
+     "pmcid": null,
+     "title": "Breaking Barriers: Next-Generation Strategies For Enhancing Solubility And Permeability Of Poorly Bioavailable Drugs",
+     "year": 2025,
+     "type": "article",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W7140948084",
+     "doi": "10.17639/12094",
+     "pmcid": null,
+     "title": "Overcoming doxorubicin resistance in triple-negative breast cancer with novel mPEG-PCL-DOX nanoparticles",
+     "year": 2025,
+     "type": "dissertation",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4417086619",
+     "doi": "10.1016/j.ijpharm.2025.126459",
+     "pmcid": null,
+     "title": "Prodrug strategy: molecular design for improving oral drug absorption",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4415299565",
+     "doi": "10.3390/cancers17203354",
+     "pmcid": "PMC12563661",
+     "title": "Repurposing the Tyrosine Kinase Inhibitors Targeting FGFR and VEGFR Pathways for Cancer Therapy: A Comprehensive Review",
+     "year": 2025,
+     "type": "review",
+     "group": "not_read",
+     "reason": "no Methods section found",
+     "europepmc_url": "https://europepmc.org/article/PMC/PMC12563661",
+     "lines": [],
+     "other_lines": []
+    },
+    {
+     "openalex_id": "https://openalex.org/W4413553676",
+     "doi": "10.2139/ssrn.5400470",
+     "pmcid": null,
+     "title": "Self-Assembled Nano-Polysaccharide from Vinegar-Baked Radix Bupleuri: Structural Characterization and Synergistic Enhancement of Chemotherapy in Hepatocellular Carcinoma",
+     "year": 2025,
+     "type": "preprint",
+     "group": "not_read",
+     "reason": "no full text in Europe PMC",
+     "europepmc_url": null,
+     "lines": [],
+     "other_lines": []
+    }
+   ]
+  }
+ }
+}
