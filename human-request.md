@@ -106,3 +106,21 @@ Passe maintenant directement à la suite !
 - **Pourquoi.** La précision du détecteur n'est pas encore mesurée (A2). Un e-mail à un auteur pour un faux positif engage la réputation du projet. Cas réel vu pendant les tests : SK-N-MC est classée Table 1 parce qu'elle était décrite comme un neuroblastome alors qu'il s'agit d'un sarcome d'Ewing, et le preprint PPR1064649 l'utilise justement comme lignée d'Ewing. L'e-mail cite désormais la note Cellosaurus et prévoit ce cas, mais le relecteur doit pouvoir trancher avant d'envoyer.
 - **Recommandation.** Rester en mode test jusqu'à la fin de A2, puis passer en réel, relire chaque cas avant d'envoyer et écarter les faux positifs avec « Dismiss ».
 - **RGPD (à valider par toi).** Chaque e-mail dit qui écrit et pourquoi, précise que c'est un message unique et propose de répondre pour ne plus être contacté. L'adresse n'est conservée que dans la base privée, pour l'historique des envois. Il faut un processus pour honorer les demandes de désinscription (aujourd'hui : « Dismiss » avec la raison « other »).
+
+## D1. Vérification de l'audit à la demande sur Vercel (premier déploiement)
+
+- [ ] Priorité A (critère « ça marche » : les juges testent l'URL publique). Durée : 20 min.
+- **Quoi.**
+  1. Créer le projet Vercel (aucun n'existe sur le compte au 2026-12-12), relié au dépôt, `Root Directory` = `.`.
+  2. Ajouter Upstash Redis (voir C2) : **obligatoire** pour l'audit. Sans lui, `/api/audit` répond 503 (les quotas et les rapports ne peuvent pas être gardés).
+  3. Variables Vercel : `ENGINE_SECRET` (`openssl rand -base64 32`), et idéalement `OPENALEX_API_KEY` (facultatif).
+  4. Après le déploiement, sur l'URL publique : coller `10.3389/fimmu.2026.1838349`, vérifier qu'un rapport s'affiche (SMMC-7721), puis envoyer un PDF.
+- **Pourquoi.** Non vérifié par un agent : la fonction Python `api/engine.py` à côté de Next.js (la doc Vercel décrit le format du handler, pas ce mélange précis), la limite de durée réelle du projet (`maxDuration` 60 s demandé dans `vercel.json`, selon le plan), et les URL de déploiement protégées par l'authentification Vercel (l'appel interne vers `/api/engine` y échoue ; en production publique il passe).
+- **Si `/api/engine` répond 404 ou 401.** Dis-le moi : plan B = définir `ENGINE_URL` vers un déploiement Python séparé (le même fichier `api/engine.py`).
+- **Débloque.** Le bouton de la page d'accueil sur le site public.
+
+## D2. Décision : les rapports « On request » dans l'admin
+
+- [ ] Décision humaine, priorité B.
+- **Quoi.** Aujourd'hui `/admin` ne liste que les études du scan (`public/reports.json`). Les rapports ajoutés par les visiteurs (badge « On request », non relus) apparaissent sur l'accueil et `/dashboard` mais pas dans `/admin` : on ne peut donc ni les relire ni écrire à leurs auteurs.
+- **Question.** Faut-il les ajouter à `/admin` (onglet « To contact ») pour la relecture humaine avant tout e-mail ?

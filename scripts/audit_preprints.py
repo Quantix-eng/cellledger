@@ -291,19 +291,49 @@ def rec_meta(r, selection):
             "license": r.get("license"), "selection": selection}
 
 
-def fetch_one(meta, matcher):
-    if not meta.get("ft_id"):
-        return {**meta, "status": "no_fulltext_id", "blocks": [], "whole_text_hits": {}}
+def rec_from_xml(meta, xml, matcher):
+    """JATS XML (Europe PMC or NCBI PMC, same format) -> record with Methods blocks."""
     try:
-        xml = http_get(f"{EPMC}/{meta['ft_id']}/fullTextXML", retries=2, timeout=60)
         root = ET.fromstring(xml)
-    except ApiError as e:
-        return {**meta, "status": f"fulltext_unavailable_{e.status}", "blocks": [], "whole_text_hits": {}}
     except ET.ParseError:
         return {**meta, "status": "xml_parse_error", "blocks": [], "whole_text_hits": {}}
     blocks, status = extract_methods(root)
     return {**meta, "status": status, "blocks": blocks,
             "whole_text_hits": whole_text_hits(body_text_blocks(root), matcher)}
+
+
+def fetch_one(meta, matcher):
+    if not meta.get("ft_id"):
+        return {**meta, "status": "no_fulltext_id", "blocks": [], "whole_text_hits": {}}
+    try:
+        xml = http_get(f"{EPMC}/{meta['ft_id']}/fullTextXML", retries=2, timeout=60)
+    except ApiError as e:
+        return {**meta, "status": f"fulltext_unavailable_{e.status}", "blocks": [], "whole_text_hits": {}}
+    return rec_from_xml(meta, xml, matcher)
+
+
+# NCBI E-utilities serve the same PMC JATS XML in under a second where Europe PMC took 20-66 s or failed
+# (measured 2026-12-12). Used only by the on-demand web audit, as the first try for journal articles with a
+# PMCID. The offline scan still reads Europe PMC only.
+NCBI_EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+
+
+def fetch_one_fast(meta, matcher):
+    """NCBI PMC first (PMCID known), Europe PMC otherwise or when NCBI has no usable body."""
+    pmcid = meta.get("pmcid")
+    if pmcid and re.fullmatch(r"PMC\d{1,9}", pmcid):
+        try:
+            xml = http_get(NCBI_EFETCH, {"db": "pmc", "id": pmcid, "rettype": "xml", "retmode": "xml", "tool": "cellledger"},
+                           retries=2, timeout=15)
+            rec = rec_from_xml(meta, xml, matcher)
+            if rec["status"] == "ok":
+                rec["fulltext_source"] = "NCBI PMC"
+                return rec
+        except ApiError:
+            pass  # fall back to Europe PMC below
+    rec = fetch_one(meta, matcher)
+    rec["fulltext_source"] = "Europe PMC"
+    return rec
 
 
 JOURNALS = "SRC:MED AND OPEN_ACCESS:Y AND HAS_FT:Y"

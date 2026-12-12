@@ -79,6 +79,7 @@ export const report = z.object({
   // checks run by a visitor on the site: "on_demand" (DOI / PMID / link, text fetched by the server) and
   // "on_demand_pdf" (Methods text read in the visitor's browser: not verifiable, kept private).
   origin: z.enum(["scan", "on_demand", "on_demand_pdf"]).nullish(),
+  fulltext_source: z.string().nullish(), // where an on-demand report got the text: "NCBI PMC" | "Europe PMC"
   added_at: z.string().nullish(), // ISO time the on-demand report was added to the database
   stats: z.object({ sentences: z.number(), str_claims: z.number(), engine: z.string() }).partial(),
   openalex: openalex.nullish(),

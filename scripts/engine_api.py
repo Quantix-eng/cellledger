@@ -78,7 +78,7 @@ def audit_paper(kind, value):
         raise ap.ApiError(400, "Missing or invalid identifier.")
     ap.set_deadline(FETCH_BUDGET_S)
     meta = ap.resolve_record(**{kind: value})
-    rec = ap.fetch_one(meta, matcher())
+    rec = ap.fetch_one_fast(meta, matcher())
     status = rec["status"]
     if status == "no_methods_section" or status == "no_body":
         raise ap.ApiError(422, "The full text has no readable Methods section. Upload the PDF instead.")
@@ -88,6 +88,7 @@ def audit_paper(kind, value):
         raise ap.ApiError(422, "No open full text is available for this paper. Upload the PDF instead.")
     rep = ap.build_report(rec, matcher())
     rep["doc_type"] = rec.get("doc_type")
+    rep["fulltext_source"] = rec.get("fulltext_source")
     # OpenAlex gets what is left of the budget; it never fails the audit (status "unavailable" instead)
     ap.set_deadline(max(4, TOTAL_BUDGET_S - FETCH_BUDGET_S))
     rep["openalex"] = ap.openalex_attention(rep.get("doi"), rep.get("pmid"), rep.get("pmcid"))

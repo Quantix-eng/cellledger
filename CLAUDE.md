@@ -236,6 +236,19 @@ Decided by the user on 2026-12-12. Override any earlier wording in this file for
 - Sending is OFF by default. `MAIL_ENABLED=1` is required to send at all (`lib/mail/policy.ts`). Until a sender domain is verified in Resend, it must stay unset: no e-mail, not even a test one, leaves the site. Without `MAIL_LIVE=1`, enabled sends go to `delivered@resend.dev` and the study stays "To contact". The public "Contacted" status (home page, revalidated every 5 min and after each send) appears only after a real send.
 - Exception to the "about 10 s" rule: `api/admin/contact/[id]` sets `maxDuration = 60`. Europe PMC full text took 10 to 40 s per paper when measured on 2026-12-12. It reads one XML file, never runs a scan, and caches the result for 30 days. Check the real limit of the Vercel project after deploying (`vercel inspect <url> --json`).
 
+### 12.2 On-demand audit (built 2026-12-12)
+
+Decided by the user on 2026-12-12 (4 questions). The check bar on `/` now works end to end.
+
+- **Engine:** the Python detector v2, unchanged. `scripts/engine_api.py` (`run(payload)`) is the single entry point; `api/engine.py` is the Vercel Python function (secret header `ENGINE_SECRET`, not public); locally `lib/audits/engine.ts` runs the same file in a child process. No TypeScript port.
+- **Route:** `POST /api/audit` (`app/api/audit/route.ts`), body `{input}` (link, DOI, PMID, PMCID, PPR id) or `{pdf: {title, blocks}}`. Same-site only, JSON only, 1 MB cap, 4xx JSON for every bad input. Links are never fetched: only the identifier is read, and only from doi.org, bioRxiv, medRxiv, PubMed, PMC, Europe PMC links (`lib/parse-input.ts`, re-run on the server).
+- **Flow:** known paper (scan or earlier check) -> open it, no quota. Else quota (10 new analyses per hour per visitor, 300 per day for the site, `lib/audits/store.ts`) -> one analysis per paper at a time (lock) -> engine -> report validated with zod -> stored.
+- **Storage:** same store as the admin contacts (Upstash Redis; local file `data/raw/cellledger_audits.local.json` in dev). Redis is required on Vercel: without it `/api/audit` answers 503 (quotas cannot be kept). `public/reports.json` is never written.
+- **Publication:** a DOI/PMID/link report is added to the public ledger (home, `/dashboard`) with the badge "On request, not human-reviewed" (`origin: "on_demand"`). Statistics and `meta.honesty` still describe the offline scan only. A PDF report is private (`origin: "on_demand_pdf"`): random id `pdf_...`, never listed, `noindex`, deleted after 30 days, because its text cannot be checked against the paper. Only the Methods text leaves the browser.
+- **Full text:** NCBI PMC E-utilities first (same PMC JATS XML, about 1 s), Europe PMC if NCBI has no usable text. Europe PMC alone took 20 to 66 s or failed (500) on 2026-12-12. The offline scan is unchanged (Europe PMC only). Cite NCBI PMC where sources are listed.
+- **Time budget:** `api/engine.py` and the route have `maxDuration` 60 (`vercel.json`); the engine stops starting requests after 54 s.
+- **Not done:** `/admin` still lists only scan studies (open question D2 in `human-request.md`). The Python function next to Next.js on Vercel is untested until the first deployment (D1).
+
 Open points (not decided yet):
 
 - Whether `/dashboard` is public or behind the admin login.

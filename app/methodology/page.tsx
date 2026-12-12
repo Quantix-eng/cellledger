@@ -198,7 +198,9 @@ export default function Methodology() {
           </li>
           <li>
             Full text: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a> REST API (open-access journal
-            articles, bioRxiv and medRxiv preprints). Citation exposure:{" "}
+            articles, bioRxiv and medRxiv preprints). For a paper checked on request, the full text of a journal article is
+            read first from <a className="link" href="https://pmc.ncbi.nlm.nih.gov/tools/developers/">NCBI PMC</a> (E-utilities,
+            same PMC XML, much faster) and from Europe PMC if NCBI has no usable text. Citation exposure:{" "}
             <a className="link" href={SOURCES.openalex.url}>OpenAlex</a> <code>cited_by_count</code> of each paper, a
             dated snapshot of {OPENALEX_LABEL}. Recent papers have had little time to be cited.
             {r.state === "ok" && (() => {
