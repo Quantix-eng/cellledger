@@ -1,0 +1,142 @@
+{
+ "schema_version": 1,
+ "computed_at": "2026-12-12T22:18:16Z",
+ "engine_version": "2.0",
+ "source": "data/validation_sample_50.csv (held-out papers only, rules frozen in commit 9ff0f42)",
+ "labelling": {
+  "labellers": [
+   "LM"
+  ],
+  "rows": 50,
+  "caveats": [
+   "One labeller, a team member, who saw the automatic output (not blind).",
+   "Some rows were judged from the detected sentence when the full text was not reachable (noted in human_notes).",
+   "The question asked is 'does the paper use the named line as experimental material', not 'was the stock really contaminated'."
+  ]
+ },
+ "detection_precision": {
+  "all_detections_A1_A2": {
+   "k": 35,
+   "n": 38,
+   "rate": 0.9211,
+   "wilson95": [
+    0.792,
+    0.9728
+   ],
+   "false_positives": 3,
+   "false_positives_per_100": 7.9
+  },
+  "general_sample_A1": {
+   "k": 21,
+   "n": 24,
+   "rate": 0.875,
+   "wilson95": [
+    0.69,
+    0.9566
+   ],
+   "false_positives": 3,
+   "false_positives_per_100": 12.5
+  },
+  "targeted_search_A2": {
+   "k": 14,
+   "n": 14,
+   "rate": 1.0,
+   "wilson95": [
+    0.7847,
+    1.0
+   ],
+   "false_positives": 0,
+   "false_positives_per_100": 0.0
+  },
+  "unsure_excluded": 0
+ },
+ "str_contradiction_precision": {
+  "k": 1,
+  "n": 2,
+  "rate": 0.5,
+  "wilson95": [
+   0.0945,
+   0.9055
+  ]
+ },
+ "misses": {
+  "B_name_outside_methods_not_flagged": {
+   "k": 1,
+   "n": 8,
+   "rate": 0.125,
+   "wilson95": [
+    0.0224,
+    0.4709
+   ]
+  },
+  "C_no_hit_control": {
+   "k": 0,
+   "n": 4,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.4899
+   ]
+  },
+  "recall_note": "Recall is not measured: B and C are small miss checks, not a random sample of all real uses."
+ },
+ "general_sample_confirmed": {
+  "denominator": 256,
+  "denominator_note": "general-sample papers with a readable Methods section",
+  "a1_is_census_of_general_detections": true,
+  "any_problematic_line_used": {
+   "k": 21,
+   "n": 256,
+   "rate": 0.082,
+   "wilson95": [
+    0.0543,
+    0.1221
+   ],
+   "papers_per_confirmed_case": 12.2
+  },
+  "table1_line_used": {
+   "k": 8,
+   "n": 256,
+   "rate": 0.0312,
+   "wilson95": [
+    0.0159,
+    0.0604
+   ],
+   "papers_per_confirmed_case": 32.0
+  }
+ },
+ "false_positives": [
+  {
+   "sample_id": "8",
+   "stratum": "A1_general_detection",
+   "line": "U-87MG Uppsala",
+   "matched": "U87",
+   "evidence": "cell_noun",
+   "note": "U87 = jeu de données DepMap, test seulement, pas de matériel expérimental. Validé LM."
+  },
+  {
+   "sample_id": "13",
+   "stratum": "A1_general_detection",
+   "line": "BT-20",
+   "matched": "BT20",
+   "evidence": "list_intro",
+   "note": "BT20 = jeu de données de validation croisée informatique. Validé LM."
+  },
+  {
+   "sample_id": "17",
+   "stratum": "A1_general_detection",
+   "line": "BGC-823;BEL-7402;WRL 68",
+   "matched": "BGC-823",
+   "evidence": "list",
+   "note": "Article méta-recherche sur les lignées mal identifiées : BEL-7402, BGC-823, etc. sont cités comme objets d'étude, pas comme matériel."
+  }
+ ],
+ "false_negatives": [
+  {
+   "sample_id": "40",
+   "stratum": "B_name_outside_methods_not_flagged",
+   "line": "U-937",
+   "note": "U-937 fait partie du panel de 9 lignées AML caractérisées par les auteurs. Flag non déclenché : faux négatif du système."
+  }
+ ]
+}

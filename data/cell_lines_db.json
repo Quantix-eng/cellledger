@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema_version": 2,
-  "generated_at": "2026-12-12T22:12:21+00:00",
+  "generated_at": "2026-12-12T22:18:47+00:00",
   "sources": [
    {
     "name": "Cellosaurus",
@@ -59,11 +59,11 @@
   },
   "counts": {
    "terms_in_obo": 169026,
-   "entries": 1183,
+   "entries": 1182,
    "by_tier": {
     "ACTIONABLE_REPLACEMENT": 48,
     "CRITICAL_NO_STOCK": 559,
-    "CELLOSAURUS_CONTAMINATED": 576
+    "CELLOSAURUS_CONTAMINATED": 575
    },
    "iclac_table1_rows": 560,
    "iclac_table2_rows": 48,
@@ -71,8 +71,17 @@
    "iclac_acs_missing_from_obo": [
     "CVCL_X507"
    ],
+   "iclac_ac_corrections": [
+    {
+     "iclac_id": "ICLAC-00535",
+     "table": "table2",
+     "from": "CVCL_GP63",
+     "to": "CVCL_0022",
+     "reason": "ICLAC gives the authentic Uppsala original (CVCL_GP63) in both AC columns; the misidentified stock in circulation is U-87MG ATCC (CVCL_0022), flagged by Cellosaurus with the same ICLAC id"
+    }
+   ],
    "entries_with_homonym_flag": 82,
-   "entries_with_strict_alias": 152,
+   "entries_with_strict_alias": 151,
    "entries_via_parent_line": 387
   },
   "attribution": "Contains data from Cellosaurus (CC BY 4.0, https://www.cellosaurus.org/), changes made. ICLAC classification from the Register v14, cited above."
@@ -404,103 +413,103 @@
      "mode": "normal",
      "reason": "",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U-87 MG",
      "mode": "normal",
      "reason": "",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U87 MG",
      "mode": "strict",
      "reason": "short name (5 characters or fewer)",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U-87-MG",
      "mode": "normal",
      "reason": "",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U87-MG",
      "mode": "normal",
      "reason": "",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U87MG",
      "mode": "strict",
      "reason": "short name (5 characters or fewer)",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U-87",
      "mode": "strict",
      "reason": "short name (5 characters or fewer)",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "U87",
      "mode": "strict",
      "reason": "short name (5 characters or fewer)",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "87 MG",
      "mode": "strict",
      "reason": "short name (5 characters or fewer)",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     },
     {
      "text": "87MG",
      "mode": "strict",
      "reason": "short name (5 characters or fewer)",
      "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
+     "shared_outside_db": [
       "CVCL_GP63"
-     ]
+     ],
+     "shared_inside_db": []
     }
    ],
-   "tier": "CELLOSAURUS_CONTAMINATED",
+   "tier": "ACTIONABLE_REPLACEMENT",
    "cellosaurus_status": "Misidentified",
    "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
    "evidence_pubmed": [
@@ -508,9 +517,21 @@
    ],
    "via_parent_line": false,
    "iclac_id": "ICLAC-00535",
-   "iclac_table": null,
+   "iclac_table": 2,
    "authentic_stock": [],
-   "iclac_facts": null,
+   "iclac_facts": {
+    "claimed_species": "Human",
+    "claimed_cell_type": "Glioblastoma",
+    "contaminating_line": "Unknown, referred to as U-87 MG ATCC",
+    "contaminating_ac": [],
+    "actual_species": "Human",
+    "actual_cell_type": "Unknown, believed to be glioblastoma",
+    "reported_by": "Allen et al, 2016",
+    "reference_pubmed": [
+     "27582061"
+    ],
+    "reference_doi": []
+   },
    "species": [
     {
      "taxid": 9606,
@@ -69616,215 +69637,6 @@
      "discontinued": false
     }
    ]
-  },
-  {
-   "ac": "CVCL_GP63",
-   "pubmed_refs_in_cellosaurus": 6,
-   "name": "U-87MG Uppsala",
-   "aliases": [
-    "U-87MG Uppsala",
-    "U-87MG",
-    "U-87 MG",
-    "U87 MG",
-    "U-87-MG",
-    "U87-MG",
-    "U87MG",
-    "U-87",
-    "U87",
-    "87 MG",
-    "87MG"
-   ],
-   "strict_aliases": [
-    "U87"
-   ],
-   "shared_aliases": {
-    "U-87MG": [
-     "CVCL_0022"
-    ],
-    "U-87 MG": [
-     "CVCL_0022"
-    ],
-    "U87 MG": [
-     "CVCL_0022"
-    ],
-    "U-87-MG": [
-     "CVCL_0022"
-    ],
-    "U87-MG": [
-     "CVCL_0022"
-    ],
-    "U87MG": [
-     "CVCL_0022"
-    ],
-    "U-87": [
-     "CVCL_0022"
-    ],
-    "U87": [
-     "CVCL_0022"
-    ],
-    "87 MG": [
-     "CVCL_0022"
-    ],
-    "87MG": [
-     "CVCL_0022"
-    ]
-   },
-   "disambiguation": null,
-   "homonym": false,
-   "misspellings": [],
-   "match_aliases": [
-    {
-     "text": "U-87MG Uppsala",
-     "mode": "normal",
-     "reason": "",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": []
-    },
-    {
-     "text": "U-87MG",
-     "mode": "normal",
-     "reason": "",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U-87 MG",
-     "mode": "normal",
-     "reason": "",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U87 MG",
-     "mode": "strict",
-     "reason": "short name (5 characters or fewer)",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U-87-MG",
-     "mode": "normal",
-     "reason": "",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U87-MG",
-     "mode": "normal",
-     "reason": "",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U87MG",
-     "mode": "strict",
-     "reason": "short name (5 characters or fewer)",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U-87",
-     "mode": "strict",
-     "reason": "short name (5 characters or fewer)",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "U87",
-     "mode": "strict",
-     "reason": "short name (5 characters or fewer)",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "87 MG",
-     "mode": "strict",
-     "reason": "short name (5 characters or fewer)",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    },
-    {
-     "text": "87MG",
-     "mode": "strict",
-     "reason": "short name (5 characters or fewer)",
-     "misspelling": false,
-     "shared_outside_db": [],
-     "shared_inside_db": [
-      "CVCL_0022"
-     ]
-    }
-   ],
-   "tier": "ACTIONABLE_REPLACEMENT",
-   "cellosaurus_status": null,
-   "cellosaurus_evidence": null,
-   "evidence_pubmed": [],
-   "via_parent_line": false,
-   "iclac_id": "ICLAC-00535",
-   "iclac_table": 2,
-   "authentic_stock": [],
-   "iclac_facts": {
-    "claimed_species": "Human",
-    "claimed_cell_type": "Glioblastoma",
-    "contaminating_line": "Unknown, referred to as U-87 MG ATCC",
-    "contaminating_ac": [
-     "CVCL_GP63"
-    ],
-    "actual_species": "Human",
-    "actual_cell_type": "Unknown, believed to be glioblastoma",
-    "reported_by": "Allen et al, 2016",
-    "reference_pubmed": [
-     "27582061"
-    ],
-    "reference_doi": []
-   },
-   "species": [
-    {
-     "taxid": 9606,
-     "label": "Homo sapiens (Human)"
-    }
-   ],
-   "sex": "Female",
-   "disease": [
-    {
-     "source": "NCIt",
-     "id": "C3058",
-     "label": "Glioblastoma"
-    },
-    {
-     "source": "ORDO",
-     "id": "Orphanet_360",
-     "label": "Glioblastoma"
-    }
-   ],
-   "catalogue": []
   },
   {
    "ac": "CVCL_GP71",

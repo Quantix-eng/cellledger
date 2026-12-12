@@ -36,6 +36,7 @@ TUNING_PATH = ROOT / "data" / "raw" / "tuning_cache.jsonl"      # papers used to
 LIT_PATH = ROOT / "data" / "literature_counts.json"
 REPORTS_PATH = ROOT / "public" / "reports.json"
 SAMPLE_PATH = ROOT / "data" / "validation_sample_50.csv"
+METRICS_PATH = ROOT / "data" / "validation_metrics.json"  # written by scripts/evaluate_validation.py
 OPENALEX_CACHE_PATH = ROOT / "data" / "raw" / "openalex_cache.jsonl"  # gitignored, 24 h TTL
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 UA = "CellLedger-hackathon/0.1 (open research tool)"  # generic on purpose, no personal contact
@@ -448,7 +449,8 @@ def cmd_scan(a):
                           "Details: docs/INCIDENT_01_FAUX_POSITIFS.md",
             "coverage": "Europe PMC holds full text for only about 7% of bioRxiv/medRxiv preprints, 1-2 months late; "
                         "journal articles are the main source.",
-            "precision_recall": "Not measured yet: pending human labels on data/validation_sample_50.csv.",
+            "precision_recall": (json.loads(METRICS_PATH.read_text(encoding="utf-8")) if METRICS_PATH.exists()
+                                 else "Not measured yet: pending human labels on data/validation_sample_50.csv."),
         },
         "limitations": [
             "Only the Methods section is scanned; lines named only in Results, figure legends or supplements are missed.",
@@ -540,6 +542,12 @@ def write_sample(recs, reports, seed):
     A1 general-sample detections, A2 targeted-search detections (unseen papers, biased to the searched names),
     B general papers where a listed name appears outside Methods but nothing was flagged (recall check),
     C general papers with no hit at all (control)."""
+    if SAMPLE_PATH.exists():
+        with SAMPLE_PATH.open(encoding="utf-8-sig") as fh:
+            labelled = any((row.get("labeller") or "").strip() for row in csv.DictReader(fh))
+        if labelled:
+            print(f"[sample] {SAMPLE_PATH.name} already holds human labels: not overwritten")
+            return
     rnd = random.Random(seed)
     by_id = {slug(r): r for r in recs}
     ok = [r for r in reports if r["methods_status"] == "ok"]

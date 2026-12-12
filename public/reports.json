@@ -2,7 +2,7 @@
  "meta": {
   "schema_version": 1,
   "engine_version": "2.0",
-  "generated_at": "2026-12-12T20:16:40+00:00",
+  "generated_at": "2026-12-12T22:19:06+00:00",
   "key_phrase": "After the headlines",
   "subtitle": "Open-Access Biomedical Literature & Cell-Line Integrity Watch",
   "database": {
@@ -20,16 +20,17 @@
      "version": "14",
      "url": "https://iclac.org/databases/cross-contaminations/",
      "citation": "Capes-Davis A et al. (2010) Check your cultures! A list of cross-contaminated or misidentified cell lines. Int J Cancer 127(1):1-8. PMID 20143388",
-     "note": "Raw file is not redistributed. Only the table membership (1/2), the registration ID and catalogue references of authentic stocks are carried here."
+     "license": "CC BY-NC-ND 4.0",
+     "note": "Raw file is not redistributed. Carried here: the table membership (1/2), the registration ID, catalogue references of authentic stocks, and the factual columns (claimed and actual species and cell type, contaminating line, reported by, reference PubMed IDs). The Notes column is not carried: read it on the register."
     }
    ],
    "counts": {
     "terms_in_obo": 169026,
-    "entries": 1183,
+    "entries": 1182,
     "by_tier": {
      "ACTIONABLE_REPLACEMENT": 48,
      "CRITICAL_NO_STOCK": 559,
-     "CELLOSAURUS_CONTAMINATED": 576
+     "CELLOSAURUS_CONTAMINATED": 575
     },
     "iclac_table1_rows": 560,
     "iclac_table2_rows": 48,
@@ -37,8 +38,17 @@
     "iclac_acs_missing_from_obo": [
      "CVCL_X507"
     ],
+    "iclac_ac_corrections": [
+     {
+      "iclac_id": "ICLAC-00535",
+      "table": "table2",
+      "from": "CVCL_GP63",
+      "to": "CVCL_0022",
+      "reason": "ICLAC gives the authentic Uppsala original (CVCL_GP63) in both AC columns; the misidentified stock in circulation is U-87MG ATCC (CVCL_0022), flagged by Cellosaurus with the same ICLAC id"
+     }
+    ],
     "entries_with_homonym_flag": 82,
-    "entries_with_strict_alias": 152,
+    "entries_with_strict_alias": 151,
     "entries_via_parent_line": 387
    },
    "attribution": "Contains data from Cellosaurus (CC BY 4.0, https://www.cellosaurus.org/), changes made. ICLAC classification from the Register v14, cited above."
@@ -60,17 +70,17 @@
     "tuning|preprint|ok": 403
    },
    "heldout_severity": {
-    "medium": 17,
+    "medium": 18,
     "none": 283,
     "critical": 3,
     "high": 43,
-    "low": 3,
+    "low": 2,
     "info": 1
    },
    "heldout_flagged_by_tier": {
-    "ACTIONABLE_REPLACEMENT": 19,
+    "ACTIONABLE_REPLACEMENT": 20,
     "CRITICAL_NO_STOCK": 52,
-    "CELLOSAURUS_CONTAMINATED": 3
+    "CELLOSAURUS_CONTAMINATED": 2
    },
    "heldout_candidates_rejected_by_rule": {
     "case_or_spelling": 12749,
@@ -84,7 +94,7 @@
     "name_continues (e.g. HEK 293T)": 3
    },
    "most_flagged_lines": {
-    "U-87MG Uppsala": 11,
+    "U-87MG ATCC": 12,
     "BT-20": 10,
     "L-02": 7,
     "HEp-2": 6,
@@ -149,7 +159,148 @@
   "honesty": {
    "incident_1": "Engine v1 flagged 122 of 403 papers (30%), mostly false positives such as 'horse serum', 'HEK 293T' read as the ICLAC line HEK, '[19]' read as JHU-019, 'T1' time points and 'GmbH & Co.'. Rules were rewritten (engine v2), frozen, and evaluated on new papers. Details: docs/INCIDENT_01_FAUX_POSITIFS.md",
    "coverage": "Europe PMC holds full text for only about 7% of bioRxiv/medRxiv preprints, 1-2 months late; journal articles are the main source.",
-   "precision_recall": "Not measured yet: pending human labels on data/validation_sample_50.csv."
+   "precision_recall": {
+    "schema_version": 1,
+    "computed_at": "2026-12-12T22:18:16Z",
+    "engine_version": "2.0",
+    "source": "data/validation_sample_50.csv (held-out papers only, rules frozen in commit 9ff0f42)",
+    "labelling": {
+     "labellers": [
+      "LM"
+     ],
+     "rows": 50,
+     "caveats": [
+      "One labeller, a team member, who saw the automatic output (not blind).",
+      "Some rows were judged from the detected sentence when the full text was not reachable (noted in human_notes).",
+      "The question asked is 'does the paper use the named line as experimental material', not 'was the stock really contaminated'."
+     ]
+    },
+    "detection_precision": {
+     "all_detections_A1_A2": {
+      "k": 35,
+      "n": 38,
+      "rate": 0.9211,
+      "wilson95": [
+       0.792,
+       0.9728
+      ],
+      "false_positives": 3,
+      "false_positives_per_100": 7.9
+     },
+     "general_sample_A1": {
+      "k": 21,
+      "n": 24,
+      "rate": 0.875,
+      "wilson95": [
+       0.69,
+       0.9566
+      ],
+      "false_positives": 3,
+      "false_positives_per_100": 12.5
+     },
+     "targeted_search_A2": {
+      "k": 14,
+      "n": 14,
+      "rate": 1.0,
+      "wilson95": [
+       0.7847,
+       1.0
+      ],
+      "false_positives": 0,
+      "false_positives_per_100": 0.0
+     },
+     "unsure_excluded": 0
+    },
+    "str_contradiction_precision": {
+     "k": 1,
+     "n": 2,
+     "rate": 0.5,
+     "wilson95": [
+      0.0945,
+      0.9055
+     ]
+    },
+    "misses": {
+     "B_name_outside_methods_not_flagged": {
+      "k": 1,
+      "n": 8,
+      "rate": 0.125,
+      "wilson95": [
+       0.0224,
+       0.4709
+      ]
+     },
+     "C_no_hit_control": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "recall_note": "Recall is not measured: B and C are small miss checks, not a random sample of all real uses."
+    },
+    "general_sample_confirmed": {
+     "denominator": 256,
+     "denominator_note": "general-sample papers with a readable Methods section",
+     "a1_is_census_of_general_detections": true,
+     "any_problematic_line_used": {
+      "k": 21,
+      "n": 256,
+      "rate": 0.082,
+      "wilson95": [
+       0.0543,
+       0.1221
+      ],
+      "papers_per_confirmed_case": 12.2
+     },
+     "table1_line_used": {
+      "k": 8,
+      "n": 256,
+      "rate": 0.0312,
+      "wilson95": [
+       0.0159,
+       0.0604
+      ],
+      "papers_per_confirmed_case": 32.0
+     }
+    },
+    "false_positives": [
+     {
+      "sample_id": "8",
+      "stratum": "A1_general_detection",
+      "line": "U-87MG Uppsala",
+      "matched": "U87",
+      "evidence": "cell_noun",
+      "note": "U87 = jeu de données DepMap, test seulement, pas de matériel expérimental. Validé LM."
+     },
+     {
+      "sample_id": "13",
+      "stratum": "A1_general_detection",
+      "line": "BT-20",
+      "matched": "BT20",
+      "evidence": "list_intro",
+      "note": "BT20 = jeu de données de validation croisée informatique. Validé LM."
+     },
+     {
+      "sample_id": "17",
+      "stratum": "A1_general_detection",
+      "line": "BGC-823;BEL-7402;WRL 68",
+      "matched": "BGC-823",
+      "evidence": "list",
+      "note": "Article méta-recherche sur les lignées mal identifiées : BEL-7402, BGC-823, etc. sont cités comme objets d'étude, pas comme matériel."
+     }
+    ],
+    "false_negatives": [
+     {
+      "sample_id": "40",
+      "stratum": "B_name_outside_methods_not_flagged",
+      "line": "U-937",
+      "note": "U-937 fait partie du panel de 9 lignées AML caractérisées par les auteurs. Flag non déclenché : faux négatif du système."
+     }
+    ]
+   }
   },
   "limitations": [
    "Only the Methods section is scanned; lines named only in Results, figure legends or supplements are missed.",
@@ -207,21 +358,21 @@
      ]
     },
     "table2_line": {
-     "papers": 13,
-     "papers_scanned_per_detection": 19.7,
-     "rate": 0.0508,
+     "papers": 14,
+     "papers_scanned_per_detection": 18.3,
+     "rate": 0.0547,
      "wilson95": [
-      0.0299,
-      0.0849
+      0.0329,
+      0.0897
      ]
     },
     "cellosaurus_only_line": {
-     "papers": 3,
-     "papers_scanned_per_detection": 85.3,
-     "rate": 0.0117,
+     "papers": 2,
+     "papers_scanned_per_detection": 128.0,
+     "rate": 0.0078,
      "wilson95": [
-      0.004,
-      0.0339
+      0.0021,
+      0.028
      ]
     },
     "impossible_str_claim": {
@@ -2705,26 +2856,15 @@
      "shared_with_other_lines": []
     },
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -2762,13 +2902,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -3977,26 +4132,15 @@
      "shared_with_other_lines": []
     },
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -4046,13 +4190,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -4673,22 +4832,11 @@
      "shared_with_other_lines": []
     },
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "info",
      "confidence": "high",
      "flags": [
@@ -4715,13 +4863,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -6405,6 +6568,126 @@
    }
   },
   {
+   "id": "43164718",
+   "europepmc_id": "43164718",
+   "doi": "10.7554/elife.108562",
+   "pmid": "43164718",
+   "pmcid": "PMC13855077",
+   "title": "d-Serine suppresses one-carbon metabolism by competing with mitochondrial l-serine transport.",
+   "server": null,
+   "date": "2026-12-10",
+   "url": "https://doi.org/10.7554/elife.108562",
+   "selection": "general",
+   "methods_status": "ok",
+   "severity": "medium",
+   "findings": [
+    {
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
+     "tier": "ACTIONABLE_REPLACEMENT",
+     "iclac_id": "ICLAC-00535",
+     "candidates": [],
+     "severity": "medium",
+     "confidence": "high",
+     "flags": [
+      "ACTIONABLE_REPLACEMENT"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "list_intro",
+      "rrid",
+      "source"
+     ],
+     "mentions": 4,
+     "evidence": [
+      {
+       "sentence": "Cell line (human, male) | U-87MG | ATCC | HTB-14RRID:CVCL_0022",
+       "match": [
+        48,
+        62
+       ],
+       "matched_text": "RRID:CVCL_0022",
+       "alias": "U-87MG ATCC",
+       "section": "Materials and methods",
+       "evidence_type": "rrid",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "Cell line (human, male) | U-87MG | ATCC | HTB-14RRID:CVCL_0022",
+       "match": [
+        26,
+        32
+       ],
+       "matched_text": "U-87MG",
+       "alias": "U-87MG",
+       "section": "Materials and methods",
+       "evidence_type": "rrid",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "Neuro2a (CCL-131) and U87 (HTB-14) cell lines were obtained from ATCC.",
+       "match": [
+        22,
+        25
+       ],
+       "matched_text": "U87",
+       "alias": "U87",
+       "section": "Materials and methods > Cell lines",
+       "evidence_type": "source",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Misidentified",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
+     "authentic_stock": [],
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 191,
+    "str_claims": 2,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 70,
+     "name_has_prefix (e.g. CHO K1)": 2,
+     "lab_vocabulary_stoplist": 2,
+     "no_cell_line_evidence": 2,
+     "species_contradiction": 2
+    }
+   },
+   "dataset": "heldout",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 5,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W4402299321",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-12T20:15:47+00:00",
+    "status": "ok"
+   }
+  },
+  {
    "id": "43169480",
    "europepmc_id": "43169480",
    "doi": "10.21769/bioprotoc.5915",
@@ -6419,26 +6702,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -6462,13 +6734,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -7229,26 +7516,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -7300,13 +7576,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -7689,26 +7980,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -7732,13 +8012,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -7777,26 +8072,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -7820,13 +8104,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -7866,26 +8165,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -7936,13 +8224,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -7983,26 +8286,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "medium",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -8026,13 +8318,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -8157,26 +8464,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -8228,13 +8524,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -8422,26 +8733,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -8492,13 +8792,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -8537,26 +8852,15 @@
    "severity": "medium",
    "findings": [
     {
-     "cell_line": "U-87MG Uppsala",
-     "ac": "CVCL_GP63",
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
      "tier": "ACTIONABLE_REPLACEMENT",
      "iclac_id": "ICLAC-00535",
-     "candidates": [
-      {
-       "ac": "CVCL_GP63",
-       "name": "U-87MG Uppsala",
-       "tier": "ACTIONABLE_REPLACEMENT"
-      },
-      {
-       "ac": "CVCL_0022",
-       "name": "U-87MG ATCC",
-       "tier": "CELLOSAURUS_CONTAMINATED"
-      }
-     ],
+     "candidates": [],
      "severity": "medium",
      "confidence": "high",
      "flags": [
-      "MULTIPLE_DB_CANDIDATES",
+      "HOMONYM_VERIFY_ID",
       "ACTIONABLE_REPLACEMENT"
      ],
      "needs_verification": true,
@@ -8606,13 +8910,28 @@
       }
      ],
      "str_claim": null,
-     "cellosaurus_status": null,
+     "cellosaurus_status": "Misidentified",
      "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
      "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
     }
    ],
    "stats": {
@@ -9121,111 +9440,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W4410267809",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:47+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "43164718",
-   "europepmc_id": "43164718",
-   "doi": "10.7554/elife.108562",
-   "pmid": "43164718",
-   "pmcid": "PMC13855077",
-   "title": "d-Serine suppresses one-carbon metabolism by competing with mitochondrial l-serine transport.",
-   "server": null,
-   "date": "2026-12-10",
-   "url": "https://doi.org/10.7554/elife.108562",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "low",
-   "findings": [
-    {
-     "cell_line": "U-87MG ATCC",
-     "ac": "CVCL_0022",
-     "tier": "CELLOSAURUS_CONTAMINATED",
-     "iclac_id": "ICLAC-00535",
-     "candidates": [],
-     "severity": "low",
-     "confidence": "high",
-     "flags": [
-      "CELLOSAURUS_CONTAMINATED"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "rrid"
-     ],
-     "mentions": 2,
-     "evidence": [
-      {
-       "sentence": "Cell line (human, male) | U-87MG | ATCC | HTB-14RRID:CVCL_0022",
-       "match": [
-        48,
-        62
-       ],
-       "matched_text": "RRID:CVCL_0022",
-       "alias": "U-87MG ATCC",
-       "section": "Materials and methods",
-       "evidence_type": "rrid",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Cell line (human, male) | U-87MG | ATCC | HTB-14RRID:CVCL_0022",
-       "match": [
-        26,
-        32
-       ],
-       "matched_text": "U-87MG",
-       "alias": "U-87MG",
-       "section": "Materials and methods",
-       "evidence_type": "rrid",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
-     "evidence_pubmed": [
-      "27582061"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-14",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89081402",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 191,
-    "str_claims": 2,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 70,
-     "name_has_prefix (e.g. CHO K1)": 2,
-     "lab_vocabulary_stoplist": 2,
-     "no_cell_line_evidence": 2,
-     "species_contradiction": 2
-    }
-   },
-   "dataset": "heldout",
-   "doc_type": "journal_article",
-   "openalex": {
-    "cited_by_count": 5,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4402299321",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:47+00:00",
     "status": "ok"

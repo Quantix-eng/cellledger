@@ -125,6 +125,37 @@ def load_iclac(path):
     return tables
 
 
+# Join-key corrections, one per ICLAC row, each checked against the file before it is applied.
+# ICLAC-00535: the register names the line "U-87 MG (U-87 MG Uppsala)" and puts CVCL_GP63 in BOTH AC columns.
+# CVCL_GP63 is the authentic Uppsala original (no Cellosaurus problematic flag). The stock in circulation is
+# U-87MG ATCC (CVCL_0022, ATCC HTB-14), which Cellosaurus flags "Misidentified" with this same ICLAC id and
+# describes as "not the original glioblastoma cell line established in 1968 at the University of Uppsala".
+# Without the fix the Table 2 tier sits on the authentic line and the misidentified stock falls to tier 3.
+ICLAC_AC_CORRECTIONS = {
+    "ICLAC-00535": {"table": "table2", "from": "CVCL_GP63", "to": "CVCL_0022",
+                    "reason": "ICLAC gives the authentic Uppsala original (CVCL_GP63) in both AC columns; the "
+                              "misidentified stock in circulation is U-87MG ATCC (CVCL_0022), flagged by "
+                              "Cellosaurus with the same ICLAC id"},
+}
+
+
+def apply_ac_corrections(t1, t2):
+    tabs = {"table1": t1, "table2": t2}
+    done = []
+    for rid, fx in ICLAC_AC_CORRECTIONS.items():
+        tab = tabs[fx["table"]]
+        rec = tab.get(fx["from"])
+        if not rec or rec["iclac_id"] != rid or fx["to"] in tab:
+            sys.exit(f"AC correction {rid} no longer matches the ICLAC file. Stop and check it by hand.")
+        del tab[fx["from"]]
+        rec["acs"] = [fx["to"]]
+        if rec.get("facts") and rec["facts"].get("contaminating_ac") == [fx["from"]]:
+            rec["facts"]["contaminating_ac"] = []  # pointed at the authentic line, not at a contaminant
+        tab[fx["to"]] = rec
+        done.append({"iclac_id": rid, **fx})
+    return done
+
+
 # ----------------------------------------------------------------------------- OBO
 def norm_key(s):
     return re.sub(r"[\s\-_]", "", s).lower()
@@ -227,6 +258,7 @@ def main():
     iclac = load_iclac(a.iclac)
     words = load_words()
     t1, t2, t3 = ({ac: r for r in iclac[k] for ac in r["acs"]} for k in ("table1", "table2", "table3"))
+    applied_fixes = apply_ac_corrections(t1, t2)
     # an AC in Table 3 only is dropped; one in T1/T2 wins over T3
     withdrawn_only = {ac for ac in t3 if ac not in t1 and ac not in t2}
 
@@ -386,6 +418,7 @@ def main():
             "iclac_table2_rows": len(iclac["table2"]),
             "iclac_table3_rows": len(iclac["table3"]),
             "iclac_acs_missing_from_obo": missing_acs,
+            "iclac_ac_corrections": applied_fixes,
             "entries_with_homonym_flag": sum(e["homonym"] for e in entries),
             "entries_with_strict_alias": sum(bool(e["strict_aliases"]) for e in entries),
             "entries_via_parent_line": sum(e["via_parent_line"] for e in entries),
