@@ -75,7 +75,7 @@ def http_get(url, params=None, retries=3, timeout=40, as_json=False):
 
 # ----------------------------------------------------------------------------- database + engine
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from detector import (Detector, analyse_blocks, max_sev, norm_text, split_sentences,  # noqa: E402
+from detector import (Detector, analyse_blocks, max_sev, norm_text, split_sentences, tier_base,  # noqa: E402
                       SEVERITY_ORDER, ENGINE_VERSION)
 
 Matcher = Detector  # backwards-compatible name
@@ -393,6 +393,54 @@ def build_report(rec, matcher, with_openalex=False):
     return rep
 
 
+HUMAN_USE = "human_label_uses_problematic_line (yes/no/unsure)"
+HUMAN_STR = "human_label_str_claim_contradiction (yes/no/na)"
+
+
+def load_human_review():
+    """Human labels from data/validation_sample_50.csv, keyed by Europe PMC id. Never written by an agent."""
+    if not SAMPLE_PATH.exists():
+        return {}
+    with SAMPLE_PATH.open(encoding="utf-8-sig") as fh:
+        rows = [r for r in csv.DictReader(fh) if (r.get("labeller") or "").strip()]
+    return {r["europepmc_id"]: {"use": (r.get(HUMAN_USE) or "").strip().lower(),
+                                "str": (r.get(HUMAN_STR) or "").strip().lower(),
+                                "sample_id": r["sample_id"]} for r in rows}
+
+
+def apply_human_review(reports, review):
+    """Publication filter, applied AFTER the frozen engine (its rules and the statistics are unchanged):
+    - a detection a human labelled 'no' (the named line is not experimental material) is not published;
+    - an IMPOSSIBLE_STR_CLAIM a human labelled 'no' (not a contradiction) is removed from that finding,
+      and the finding falls back to its tier severity (the engine's own rule without an STR claim).
+    Returns the reports to publish and a log of what changed, published in meta.human_review."""
+    out, excluded, str_removed = [], [], []
+    for r in reports:
+        h = review.get(r["europepmc_id"])
+        detected = r["severity"] not in ("none", "info")
+        if h and detected and h["use"] == "no":
+            excluded.append({"id": r["id"], "sample_id": h["sample_id"],
+                             "reason": "human reviewer: the named line is not used as experimental material"})
+            continue
+        if h and h["str"] == "no":
+            for f in r["findings"]:
+                if "IMPOSSIBLE_STR_CLAIM" not in f["flags"]:
+                    continue
+                f["flags"] = [x for x in f["flags"] if x != "IMPOSSIBLE_STR_CLAIM"]
+                f["str_claim"] = None
+                sev = tier_base(f["tier"])
+                if "LOW_CONFIDENCE" in f["flags"]:  # same downgrade as the detector
+                    sev = SEVERITY_ORDER[max(2, SEVERITY_ORDER.index(sev) - 1)]
+                f["severity"] = sev
+                str_removed.append({"id": r["id"], "sample_id": h["sample_id"], "cell_line": f["cell_line"],
+                                    "reason": "human reviewer: the STR sentence is not a contradiction"})
+            r["findings"].sort(key=lambda x: -SEVERITY_ORDER.index(x["severity"]))
+            r["severity"] = max_sev(r["findings"])
+        out.append(r)
+    return out, {"source": "data/validation_sample_50.csv (human labels, held-out papers)",
+                 "excluded_false_positives": excluded, "str_flag_removed": str_removed}
+
+
 def cmd_scan(a):
     db = load_db()
     matcher = Matcher(db)
@@ -415,7 +463,7 @@ def cmd_scan(a):
     status = collections.Counter((r["dataset"], r["doc_type"], r["methods_status"]) for r in reports_all)
     sev_count = collections.Counter(r["severity"] for r in held)
     tier_count = collections.Counter(f["tier"] for r in held for f in r["findings"] if f["severity"] != "info")
-    name_count = collections.Counter(f["cell_line"] for r in reports_all for f in r["findings"] if f["severity"] != "info")
+    name_count = collections.Counter(f["cell_line"] for r in held for f in r["findings"] if f["severity"] != "info")
     rejected = collections.Counter()
     for r in held:
         rejected.update(r["stats"].get("candidates_rejected", {}))
@@ -429,8 +477,8 @@ def cmd_scan(a):
         "scan": {
             "source": "Europe PMC REST: open-access journal articles (SRC:MED, full text) and bioRxiv/medRxiv "
                       "preprints (SRC:PPR, full text), first published 2025-01-01 to today",
-            "datasets": {"tuning": "papers used to design the rules (Incident 1); shown in the ledger, "
-                                   "excluded from every statistic",
+            "datasets": {"tuning": "papers used to design the rules (Incident 1); not published in the ledger "
+                                   "and excluded from every statistic",
                          "heldout": "papers fetched after the rules were frozen (commit 9ff0f42); statistics and "
                                     "the validation sample come only from here"},
             "sampling": "general = per calendar month, the first N Europe PMC results (default relevance ranking) for "
@@ -465,9 +513,13 @@ def cmd_scan(a):
             "The general sample takes Europe PMC's top-ranked results per month, not a uniform random sample.",
         ],
     }
-    keep = [r for r in reports_all if r["severity"] != "none"]
+    # Only held-out papers are published (tuning papers shaped the rules). Statistics above use the raw
+    # engine output; the human review below only decides what the public ledger shows.
+    publishable, human_review = apply_human_review(json.loads(json.dumps(held)), load_human_review())
+    meta["human_review"] = human_review
+    keep = [r for r in publishable if r["severity"] != "none"]
     keep.sort(key=lambda r: (SEVERITY_ORDER.index(r["severity"]), r["date"] or ""), reverse=True)
-    clean = [r for r in held if r["severity"] == "none" and r["methods_status"] == "ok"
+    clean = [r for r in publishable if r["severity"] == "none" and r["methods_status"] == "ok"
              and r["selection"] == "general"][:3]
     published = keep + clean
     if a.no_openalex:

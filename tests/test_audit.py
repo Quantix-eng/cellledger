@@ -216,5 +216,33 @@ class OpenAlex(unittest.TestCase):
         self.assertEqual(len(self.calls), n)
 
 
+class HumanReview(unittest.TestCase):
+    """Publication filter: human labels decide what the public ledger shows, never the engine rules."""
+
+    @staticmethod
+    def rep(eid, tier="CRITICAL_NO_STOCK", sev="critical", flags=("IMPOSSIBLE_STR_CLAIM",)):
+        f = {"cell_line": "L-02", "tier": tier, "severity": sev, "flags": [*flags, tier], "str_claim": {"x": 1}}
+        return {"id": eid, "europepmc_id": eid, "severity": sev, "findings": [f]}
+
+    def test_false_positive_not_published(self):
+        out, log = ap.apply_human_review([self.rep("A")], {"A": {"use": "no", "str": "na", "sample_id": "1"}})
+        self.assertEqual(out, [])
+        self.assertEqual(log["excluded_false_positives"][0]["id"], "A")
+
+    def test_str_flag_removed_and_severity_back_to_tier(self):
+        out, log = ap.apply_human_review([self.rep("B")], {"B": {"use": "yes", "str": "no", "sample_id": "2"}})
+        f = out[0]["findings"][0]
+        self.assertNotIn("IMPOSSIBLE_STR_CLAIM", f["flags"])
+        self.assertIsNone(f["str_claim"])
+        self.assertEqual((f["severity"], out[0]["severity"]), ("high", "high"))
+        self.assertEqual(len(log["str_flag_removed"]), 1)
+
+    def test_unreviewed_and_confirmed_untouched(self):
+        reps = [self.rep("C"), self.rep("D")]
+        out, log = ap.apply_human_review(reps, {"D": {"use": "yes", "str": "yes", "sample_id": "3"}})
+        self.assertEqual([r["severity"] for r in out], ["critical", "critical"])
+        self.assertEqual(log["excluded_false_positives"] + log["str_flag_removed"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

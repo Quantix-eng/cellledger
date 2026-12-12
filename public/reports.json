@@ -2,7 +2,7 @@
  "meta": {
   "schema_version": 1,
   "engine_version": "2.0",
-  "generated_at": "2026-12-12T22:41:37+00:00",
+  "generated_at": "2026-12-12T22:47:39+00:00",
   "key_phrase": "After the headlines",
   "subtitle": "Open-Access Biomedical Literature & Cell-Line Integrity Watch",
   "database": {
@@ -56,7 +56,7 @@
   "scan": {
    "source": "Europe PMC REST: open-access journal articles (SRC:MED, full text) and bioRxiv/medRxiv preprints (SRC:PPR, full text), first published 2025-01-01 to today",
    "datasets": {
-    "tuning": "papers used to design the rules (Incident 1); shown in the ledger, excluded from every statistic",
+    "tuning": "papers used to design the rules (Incident 1); not published in the ledger and excluded from every statistic",
     "heldout": "papers fetched after the rules were frozen (commit 9ff0f42); statistics and the validation sample come only from here"
    },
    "sampling": "general = per calendar month, the first N Europe PMC results (default relevance ranking) for papers mentioning cell lines or cell culture; targeted = search by line name, used for the ledger and demos only, never for statistics",
@@ -94,21 +94,21 @@
     "name_continues (e.g. HEK 293T)": 3
    },
    "most_flagged_lines": {
-    "U-87MG ATCC": 12,
     "BT-20": 10,
+    "U-87MG ATCC": 8,
     "L-02": 7,
     "HEp-2": 6,
     "MDA-MB-435": 6,
     "SMMC-7721": 6,
     "Intestine 407": 6,
-    "SK-N-MC": 4,
     "HBL-100": 4,
-    "U-937": 3,
     "Chang Liver": 3,
-    "BJAB": 2,
-    "MDA-MB-435S": 2,
-    "NCI-H157": 1,
-    "J82": 1
+    "SK-N-MC": 1,
+    "KKU-213B": 1,
+    "KKU-213C": 1,
+    "HKC": 1,
+    "BJAB": 1,
+    "EPC": 1
    }
   },
   "literature_counts": {
@@ -311,11 +311,39 @@
    "Citation exposure is the OpenAlex cited_by_count of the paper itself, a dated snapshot of bibliographic attention, not confirmed reuse. Papers from 2025-2026 have had little time to be cited; OpenAlex may count a preprint and its journal version as two works.",
    "The general sample takes Europe PMC's top-ranked results per month, not a uniform random sample."
   ],
+  "human_review": {
+   "source": "data/validation_sample_50.csv (human labels, held-out papers)",
+   "excluded_false_positives": [
+    {
+     "id": "40640915",
+     "sample_id": "17",
+     "reason": "human reviewer: the named line is not used as experimental material"
+    },
+    {
+     "id": "41262332",
+     "sample_id": "8",
+     "reason": "human reviewer: the named line is not used as experimental material"
+    },
+    {
+     "id": "PPR1289515",
+     "sample_id": "13",
+     "reason": "human reviewer: the named line is not used as experimental material"
+    }
+   ],
+   "str_flag_removed": [
+    {
+     "id": "42107012",
+     "sample_id": "34",
+     "cell_line": "L-02",
+     "reason": "human reviewer: the STR sentence is not a contradiction"
+    }
+   ]
+  },
   "openalex": {
    "source": "OpenAlex API, works/{doi|pmid|pmcid}, field cited_by_count",
    "label": "bibliographic attention, not confirmed reuse",
    "status": {
-    "ok": 87
+    "ok": 67
    },
    "retrieved_at": "2026-12-12T20:15:48+00:00"
   },
@@ -480,116 +508,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W7242541232",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:40+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "42107012",
-   "europepmc_id": "42107012",
-   "doi": "10.1080/15548627.2026.2672162",
-   "pmid": "42107012",
-   "pmcid": "PMC13502023",
-   "title": "Liver-originated selective autophagy of BTD by alectinib underlies concurrent hepatotoxicity and dermatotoxicity.",
-   "server": null,
-   "date": "2026-05-13",
-   "url": "https://doi.org/10.1080/15548627.2026.2672162",
-   "selection": "targeted:HL-7702",
-   "methods_status": "ok",
-   "severity": "critical",
-   "findings": [
-    {
-     "cell_line": "L-02",
-     "ac": "CVCL_6926",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00575",
-     "candidates": [],
-     "severity": "critical",
-     "confidence": "high",
-     "flags": [
-      "IMPOSSIBLE_STR_CLAIM",
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun",
-      "source"
-     ],
-     "mentions": 13,
-     "evidence": [
-      {
-       "sentence": "Culture conditions comprised RPMI-1640 (Gibco, 318,000) for HL-7702 and HK-2 cells; specialized medium (Procell Life Science, CM-0833) for THLE-2 cells; and DMEM (Gibco, 128,000) for BEAS-2, HeLa, HaCaT, HEK293T, CCC-HEH-2, and HepG2 cells.",
-       "match": [
-        60,
-        67
-       ],
-       "matched_text": "HL-7702",
-       "alias": "HL-7702",
-       "section": "Materials and methods > Cell culture and treatment",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Due to the absence of validated short tandem repeat profiles for early-passage HL-7702 samples, we confirmed the hepatic identity of the HL-7702 cells in our laboratory by assessing the expression of key liver-related metabolic enzymes.",
-       "match": [
-        137,
-        144
-       ],
-       "matched_text": "HL-7702",
-       "alias": "HL-7702",
-       "section": "Materials and methods > Cell culture and treatment",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Protein level analysis revealed significantly higher expression of CYP3A4 and POR in HL-7702 cells compared to HeLa cells.",
-       "match": [
-        85,
-        92
-       ],
-       "matched_text": "HL-7702",
-       "alias": "HL-7702",
-       "section": "Materials and methods > Cell culture and treatment",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": {
-      "sentence": "Due to the absence of validated short tandem repeat profiles for early-passage HL-7702 samples, we confirmed the hepatic identity of the HL-7702 cells in our laboratory by assessing the expression of key liver-related metabolic enzymes.",
-      "scope": "local"
-     },
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a HeLa derivative (PubMed=26116706). Originally thought to originate from a normal fetal liver.",
-     "evidence_pubmed": [
-      "26116706"
-     ],
-     "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 208,
-    "str_claims": 1,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "no_cell_line_evidence": 11,
-     "case_or_spelling": 52,
-     "name_has_prefix (e.g. CHO K1)": 1
-    }
-   },
-   "dataset": "heldout",
-   "doc_type": "journal_article",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7160781204",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:40+00:00",
     "status": "ok"
@@ -2287,86 +2205,6 @@
    }
   },
   {
-   "id": "PPR1291090",
-   "europepmc_id": "PPR1291090",
-   "doi": "10.64898/2026.08.02.742234",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Targeting AXL Overcomes Adaptive Resistance to KRAS Inhibition in KRAS-Driven Cancer",
-   "server": "bioRxiv",
-   "date": "2026-08-04",
-   "url": "https://doi.org/10.64898/2026.08.02.742234",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "NCI-H157",
-     "ac": "CVCL_0463",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00412",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "medium",
-     "flags": [
-      "HOMONYM_VERIFY_ID",
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": true,
-     "evidence_types": [
-      "list_intro"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "Murine tumor cell lines and the human PDAC (HPAF-II) and NSCLC (SW1573, Calu-1, A549, H23, H157 and H1792) cell lines were maintained and propagated in DMEM/10% FBS/1% Penicillin-Streptomycin.",
-       "match": [
-        91,
-        95
-       ],
-       "matched_text": "H157",
-       "alias": "H157",
-       "section": "Methods > Cell Culture",
-       "evidence_type": "list_intro",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "NCI-H157 and NCI-H1264 have been shown to be identical.",
-     "evidence_pubmed": [],
-     "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": [
-      "CVCL_2458"
-     ]
-    }
-   ],
-   "stats": {
-    "sentences": 105,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 34,
-     "species_contradiction": 1,
-     "letter_digit_code_without_source (e.g. T1, R1)": 1
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 1,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7172432321",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:41+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "42655668",
    "europepmc_id": "42655668",
    "doi": "10.3390/v18080850",
@@ -3514,6 +3352,112 @@
     "openalex_id": "https://openalex.org/W7161626914",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:42+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "42107012",
+   "europepmc_id": "42107012",
+   "doi": "10.1080/15548627.2026.2672162",
+   "pmid": "42107012",
+   "pmcid": "PMC13502023",
+   "title": "Liver-originated selective autophagy of BTD by alectinib underlies concurrent hepatotoxicity and dermatotoxicity.",
+   "server": null,
+   "date": "2026-05-13",
+   "url": "https://doi.org/10.1080/15548627.2026.2672162",
+   "selection": "targeted:HL-7702",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "L-02",
+     "ac": "CVCL_6926",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00575",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun",
+      "source"
+     ],
+     "mentions": 13,
+     "evidence": [
+      {
+       "sentence": "Culture conditions comprised RPMI-1640 (Gibco, 318,000) for HL-7702 and HK-2 cells; specialized medium (Procell Life Science, CM-0833) for THLE-2 cells; and DMEM (Gibco, 128,000) for BEAS-2, HeLa, HaCaT, HEK293T, CCC-HEH-2, and HepG2 cells.",
+       "match": [
+        60,
+        67
+       ],
+       "matched_text": "HL-7702",
+       "alias": "HL-7702",
+       "section": "Materials and methods > Cell culture and treatment",
+       "evidence_type": "source",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "Due to the absence of validated short tandem repeat profiles for early-passage HL-7702 samples, we confirmed the hepatic identity of the HL-7702 cells in our laboratory by assessing the expression of key liver-related metabolic enzymes.",
+       "match": [
+        137,
+        144
+       ],
+       "matched_text": "HL-7702",
+       "alias": "HL-7702",
+       "section": "Materials and methods > Cell culture and treatment",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "Protein level analysis revealed significantly higher expression of CYP3A4 and POR in HL-7702 cells compared to HeLa cells.",
+       "match": [
+        85,
+        92
+       ],
+       "matched_text": "HL-7702",
+       "alias": "HL-7702",
+       "section": "Materials and methods > Cell culture and treatment",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Contaminated",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "Shown to be a HeLa derivative (PubMed=26116706). Originally thought to originate from a normal fetal liver.",
+     "evidence_pubmed": [
+      "26116706"
+     ],
+     "authentic_stock": [],
+     "catalogue": [],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 208,
+    "str_claims": 1,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "no_cell_line_evidence": 11,
+     "case_or_spelling": 52,
+     "name_has_prefix (e.g. CHO K1)": 1
+    }
+   },
+   "dataset": "heldout",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 0,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W7160781204",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-12T20:15:40+00:00",
     "status": "ok"
    }
   },
@@ -4910,128 +4854,6 @@
    }
   },
   {
-   "id": "PPR1064649",
-   "europepmc_id": "PPR1064649",
-   "doi": "10.1101/2025.08.07.669049",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Targeting CXADR-mediated AKT signaling suppresses tumorigenesis and enhances chemotherapy efficacy in Ewing sarcoma",
-   "server": "bioRxiv",
-   "date": "2025-08-10",
-   "url": "https://doi.org/10.1101/2025.08.07.669049",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "SK-N-MC",
-     "ac": "CVCL_0530",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00267",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "high",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun",
-      "list",
-      "rrid"
-     ],
-     "mentions": 7,
-     "evidence": [
-      {
-       "sentence": "Human EwS cell lines MHH-ES-1 (RRID:CVCL_1411) and SK-N-MC (RRID: CVCL_0530) were provided by the German Collection of Microorganisms and Cell cultures (DSMZ).",
-       "match": [
-        60,
-        75
-       ],
-       "matched_text": "RRID: CVCL_0530",
-       "alias": "SK-N-MC",
-       "section": "Methods > Provenience of cell lines and cell culture conditions",
-       "evidence_type": "rrid",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Human EwS cell lines MHH-ES-1 (RRID:CVCL_1411) and SK-N-MC (RRID: CVCL_0530) were provided by the German Collection of Microorganisms and Cell cultures (DSMZ).",
-       "match": [
-        51,
-        58
-       ],
-       "matched_text": "SK-N-MC",
-       "alias": "SK-N-MC",
-       "section": "Methods > Provenience of cell lines and cell culture conditions",
-       "evidence_type": "rrid",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "MHH-ES-1 and SK-N-MC EwS cells were infected with the respective lentiviruses and selected with 0.4 μg/mL (SK-N-MC) or 0.5 μg/mL (MHH-ES-1) Puromycin (Invivogen, San Diego, USA).",
-       "match": [
-        13,
-        20
-       ],
-       "matched_text": "SK-N-MC",
-       "alias": "SK-N-MC",
-       "section": "Methods > Generation of DOX-inducible shRNA constructs",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misclassified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Originally thought to be a neuroblastoma cell line but shown to be from an Askin tumor (PubMed=20143388).",
-     "evidence_pubmed": [
-      "20143388"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-10",
-       "discontinued": false
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-203",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "90022302",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 131,
-    "str_claims": 1,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 75,
-     "no_cell_line_evidence": 2
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7164986989",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:43+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "40671100",
    "europepmc_id": "40671100",
    "doi": "10.1186/s12964-025-02348-z",
@@ -5146,315 +4968,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W4412477318",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:43+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "40640915",
-   "europepmc_id": "40640915",
-   "doi": "10.1186/s41073-025-00170-2",
-   "pmid": "40640915",
-   "pmcid": "PMC12247328",
-   "title": "Misidentified cell lines: failures of peer review, varying journal responses to misidentification inquiries, and strategies for safeguarding biomedical research.",
-   "server": null,
-   "date": "2025-07-11",
-   "url": "https://doi.org/10.1186/s41073-025-00170-2",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "BGC-823",
-     "ac": "CVCL_3360",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00570",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "medium",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list"
-     ],
-     "mentions": 3,
-     "evidence": [
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        190,
-        197
-       ],
-       "matched_text": "BGC-823",
-       "alias": "BGC-823",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        213,
-        219
-       ],
-       "matched_text": "BGC823",
-       "alias": "BGC-823",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "Search terms included (i) “QGY-7703 or QGY”, (ii) “BGC-823 or BGC823”, (iii) “BEL-7402 or BEL7402”, (iv) “WRL-68 or WRL68”, and (v)\"L02 cells\"or\"LO2 cells\"or HL-7702 or HL7702 or Liver-02 or\"Human Liver-7702\".",
-       "match": [
-        62,
-        68
-       ],
-       "matched_text": "BGC823",
-       "alias": "BGC-823",
-       "section": "Methods > Literature search",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a HeLa derivative (CCRID; PubMed=26116706; PubMed=28851942). Originally thought to be a gastric adenocarcinoma.",
-     "evidence_pubmed": [
-      "26116706",
-      "28851942"
-     ],
-     "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
-    },
-    {
-     "cell_line": "BEL-7402",
-     "ac": "CVCL_5492",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00549",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "medium",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list"
-     ],
-     "mentions": 3,
-     "evidence": [
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        222,
-        230
-       ],
-       "matched_text": "BEL-7402",
-       "alias": "BEL-7402",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        246,
-        253
-       ],
-       "matched_text": "BEL7402",
-       "alias": "BEL-7402",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "Search terms included (i) “QGY-7703 or QGY”, (ii) “BGC-823 or BGC823”, (iii) “BEL-7402 or BEL7402”, (iv) “WRL-68 or WRL68”, and (v)\"L02 cells\"or\"LO2 cells\"or HL-7702 or HL7702 or Liver-02 or\"Human Liver-7702\".",
-       "match": [
-        90,
-        97
-       ],
-       "matched_text": "BEL7402",
-       "alias": "BEL-7402",
-       "section": "Methods > Literature search",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a HeLa derivative (PubMed=28807831). Originally thought to originate from a 53 year old male patient with a hepatocellular carcinoma.",
-     "evidence_pubmed": [
-      "28807831"
-     ],
-     "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
-    },
-    {
-     "cell_line": "WRL 68",
-     "ac": "CVCL_0581",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00351",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "medium",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list"
-     ],
-     "mentions": 2,
-     "evidence": [
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        339,
-        345
-       ],
-       "matched_text": "WRL 68",
-       "alias": "WRL 68",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "Search terms included (i) “QGY-7703 or QGY”, (ii) “BGC-823 or BGC823”, (iii) “BEL-7402 or BEL7402”, (iv) “WRL-68 or WRL68”, and (v)\"L02 cells\"or\"LO2 cells\"or HL-7702 or HL7702 or Liver-02 or\"Human Liver-7702\".",
-       "match": [
-        116,
-        121
-       ],
-       "matched_text": "WRL68",
-       "alias": "WRL-68",
-       "section": "Methods > Literature search",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a HeLa derivative (PubMed=20143388). Originally thought to be a hepatic fetal epithelial cell line.",
-     "evidence_pubmed": [
-      "20143388"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "CL-48",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89121403",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    },
-    {
-     "cell_line": "L-02",
-     "ac": "CVCL_6926",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00575",
-     "candidates": [],
-     "severity": "info",
-     "confidence": "medium",
-     "flags": [
-      "FALSE_POSITIVE_AVOIDED"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun",
-      "list"
-     ],
-     "mentions": 5,
-     "evidence": [
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        286,
-        293
-       ],
-       "matched_text": "HL-7702",
-       "alias": "HL-7702",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        295,
-        301
-       ],
-       "matched_text": "HL7702",
-       "alias": "HL-7702",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      },
-      {
-       "sentence": "The search yielded a large number of cells from which the following HeLa contaminated or HeLa derived cells were selected for further investigation: QGY-7703 (also known as QGY7703 or QGY), BGC-823 (also known as BGC823), BEL-7402 (also known as BEL7402), L-02 (also known as L02, LO2, HL-7702, HL7702, Liver-02, or Human Liver-7702), and WRL 68 (also known as WRL-86 or WRL68).",
-       "match": [
-        303,
-        311
-       ],
-       "matched_text": "Liver-02",
-       "alias": "Liver-02",
-       "section": "Methods > Selection of misidentified cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": true
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a HeLa derivative (PubMed=26116706). Originally thought to originate from a normal fetal liver.",
-     "evidence_pubmed": [
-      "26116706"
-     ],
-     "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 10,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 8,
-     "no_cell_line_evidence": 15,
-     "letter_digit_code_without_source (e.g. T1, R1)": 2
-    }
-   },
-   "dataset": "heldout",
-   "doc_type": "journal_article",
-   "openalex": {
-    "cited_by_count": 12,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4412170459",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:43+00:00",
     "status": "ok"
@@ -5590,323 +5103,6 @@
    }
   },
   {
-   "id": "PPR1045627",
-   "europepmc_id": "PPR1045627",
-   "doi": "10.1101/2025.06.27.661947",
-   "pmid": null,
-   "pmcid": null,
-   "title": "cIAP1 inhibitor of apoptosis is a tumor suppressor in Ewing sarcoma",
-   "server": "bioRxiv",
-   "date": "2025-07-02",
-   "url": "https://doi.org/10.1101/2025.06.27.661947",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "SK-N-MC",
-     "ac": "CVCL_0530",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00267",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "high",
-     "flags": [
-      "IMPOSSIBLE_STR_CLAIM",
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun",
-      "list",
-      "source"
-     ],
-     "mentions": 6,
-     "evidence": [
-      {
-       "sentence": "Human EwS SK-N-MC (CVCL_0530) and TC-71 (CVCL_2213) cell lines were provided by the German Collection of Microorganism and Cell Cultures (DSMZ).",
-       "match": [
-        10,
-        17
-       ],
-       "matched_text": "SK-N-MC",
-       "alias": "SK-N-MC",
-       "section": "Material and Methods > Provenience of cell lines and cell culture conditions",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "As suitable models, we chose SK-N-MC and TC-71 cells as they exhibited the lowest baseline cIAP1 expression among these cell lines and proceeded with cloning as described in (15).",
-       "match": [
-        29,
-        36
-       ],
-       "matched_text": "SK-N-MC",
-       "alias": "SK-N-MC",
-       "section": "Material and Methods > cIAP1 overexpression experiments",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Lentiviral particles were generated in HEK293T cells and used for transduction of SK-N-MC and TC-71 EwS cells using polybrene (8 μg/mL).",
-       "match": [
-        82,
-        89
-       ],
-       "matched_text": "SK-N-MC",
-       "alias": "SK-N-MC",
-       "section": "Material and Methods > cIAP1 overexpression experiments",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": {
-      "sentence": "Cell lines were routinely tested for Mycoplasma contamination by nested PCR, and cell line identity was regularly verified by STR-profiling.",
-      "scope": "paper_wide"
-     },
-     "cellosaurus_status": "Misclassified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Originally thought to be a neuroblastoma cell line but shown to be from an Askin tumor (PubMed=20143388).",
-     "evidence_pubmed": [
-      "20143388"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-10",
-       "discontinued": false
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-203",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "90022302",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 87,
-    "str_claims": 1,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 46,
-     "no_cell_line_evidence": 2
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 3,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7133198015",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:44+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1037501",
-   "europepmc_id": "PPR1037501",
-   "doi": "10.1101/2025.06.11.659050",
-   "pmid": null,
-   "pmcid": null,
-   "title": "A robust platform for recombinant production of animal venom toxin modulators of ion channels",
-   "server": "bioRxiv",
-   "date": "2025-06-17",
-   "url": "https://doi.org/10.1101/2025.06.11.659050",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "TE 671",
-     "ac": "CVCL_1756",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00101",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "high",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "A modified version of the CN21 cell line, derived from TE671 cells (Merck, a human rhabdomyosarcoma cell line), which endogenously express nAChRs (Bencherif and Lukas, 1991; Beeson et al., 1996), was maintained in adherent culture at 37°C, 8% CO2, in high-glucose DMEM (Sigma-Aldrich) supplemented with 10% foetal calf serum (FCS, Gibco) and 1% penicillin-streptomycin-amphotericin B solution (Lonza).",
-       "match": [
-        55,
-        60
-       ],
-       "matched_text": "TE671",
-       "alias": "TE-671",
-       "section": "Methods > Bivalent and Monovalent nAChR Toxin Function: Ca2+ Flux Assay",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a RD derivative (PubMed=2650908; PubMed=2739733; PubMed=2911385; PubMed=20143388). Originally thought to originate from a 6 year old female patient with a medulloblastoma.",
-     "evidence_pubmed": [
-      "20143388",
-      "2650908",
-      "2739733",
-      "2911385"
-     ],
-     "authentic_stock": [],
-     "catalogue": [],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 124,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 77
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4411367123",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:44+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1031040",
-   "europepmc_id": "PPR1031040",
-   "doi": "10.1101/2025.06.02.657402",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Regulation of reticular adhesions by KANK2 and talin2 in two melanoma cell lines",
-   "server": "bioRxiv",
-   "date": "2025-06-03",
-   "url": "https://doi.org/10.1101/2025.06.02.657402",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "MDA-MB-435S",
-     "ac": "CVCL_0622",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00565",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "high",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun",
-      "list_intro",
-      "source"
-     ],
-     "mentions": 3,
-     "evidence": [
-      {
-       "sentence": "The human melanoma cell lines MDA-MB-435S and RPMI-7951 were obtained from the American Type Culture Collection (ATCC).",
-       "match": [
-        30,
-        41
-       ],
-       "matched_text": "MDA-MB-435S",
-       "alias": "MDA-MB-435S",
-       "section": "Materials and methods > Cell Cultures",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "For transient siRNA transfection experiments, cells (MDA-MB-435S, 4 × 104, 4 × 105 or 1.7 × 106; RPMI-7951, 3.7 × 104, 5 × 105 or 1 × 106) were plated in 24-well, 6-well cell culture plates or 10 cm diameter Petri dishes to achieve 60-80% confluence after 24 hours.",
-       "match": [
-        53,
-        64
-       ],
-       "matched_text": "MDA-MB-435S",
-       "alias": "MDA-MB-435S",
-       "section": "Materials and methods > Transient siRNA Transfection",
-       "evidence_type": "list_intro",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "IACs were isolated from cells cultivated in 10 cm diameter Petri dishes for 48 hours post-transfection for MDA-MB-435S cells or 72 hours post-transfection for RPMI-7951, with or without CytoD treatment, as described previously (Loncaric et al., 2023, Paradzik et al., 2020, Jones et al., 2015).",
-       "match": [
-        107,
-        118
-       ],
-       "matched_text": "MDA-MB-435S",
-       "alias": "MDA-MB-435S",
-       "section": "Materials and methods > Isolation of IACs",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": true,
-     "cellosaurus_evidence": "Parent cell line (MDA-MB-435) has been shown to be a M14 derivative.",
-     "evidence_pubmed": [],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-129",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 48,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 22,
-     "lab_vocabulary_stoplist": 5,
-     "no_cell_line_evidence": 1
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 1,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4411035997",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:44+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "40559539",
    "europepmc_id": "40559539",
    "doi": "10.3390/pathogens14060531",
@@ -5992,125 +5188,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W4410808162",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:44+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1025613",
-   "europepmc_id": "PPR1025613",
-   "doi": "10.1101/2025.05.24.655949",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Phosphorylation enables allosteric control of a viral condensate",
-   "server": "bioRxiv",
-   "date": "2025-05-24",
-   "url": "https://doi.org/10.1101/2025.05.24.655949",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "MA-104",
-     "ac": "CVCL_3845",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00077",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "high",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun",
-      "source"
-     ],
-     "mentions": 12,
-     "evidence": [
-      {
-       "sentence": "African green monkey foetal kidney MA104 cells (ATCC CRL-2378.1), which are susceptible to rotavirus (RV) infection (simian SA11 strain G3P[2]), were used for virus propagation.",
-       "match": [
-        35,
-        40
-       ],
-       "matched_text": "MA104",
-       "alias": "MA-104",
-       "section": "Methods > Cells and Viruses",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "For imaging experiments, a derivative MA104 cell line stably expressing NSP5-eGFP (NSP5-eGFP-MA104) was used (Papa et al., 2020).",
-       "match": [
-        38,
-        43
-       ],
-       "matched_text": "MA104",
-       "alias": "MA-104",
-       "section": "Methods > Cells and Viruses",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Both wild-type MA104 and NSP5-eGFP-MA104 cells were cultured as monolayers in Dulbecco’s Modified Eagle Medium (DMEM, Gibco), supplemented with 10% fetal bovine serum (FBS; Sigma-Aldrich), 1% penicillin-streptomycin (Gibco), 1% GlutaMAX (Gibco), and 1% MEM non-essential amino acids (NEAA; Gibco).",
-       "match": [
-        15,
-        20
-       ],
-       "matched_text": "MA104",
-       "alias": "MA-104",
-       "section": "Methods > Cells and Viruses",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Originally thought to be of Rhesus macaque origin but found to be from African Green monkey (PubMed=4043530; PubMed=20143388) and more precisely from Chlorocebus pygerythrus (PubMed=34737324).",
-     "evidence_pubmed": [
-      "20143388",
-      "34737324",
-      "4043530"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ECACC",
-       "id": "85102918",
-       "discontinued": false
-      },
-      {
-       "bank": "RIKEN",
-       "id": "RCB0994",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 179,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 87,
-     "lab_vocabulary_stoplist": 1,
-     "no_cell_line_evidence": 1
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 6,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7162394362",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:44+00:00",
     "status": "ok"
@@ -6216,100 +5293,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W4409980225",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:44+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR994573",
-   "europepmc_id": "PPR994573",
-   "doi": "10.1101/2025.03.23.644666",
-   "pmid": null,
-   "pmcid": null,
-   "title": "De novo design of miniprotein agonists and antagonists targeting G protein-coupled receptors",
-   "server": "bioRxiv",
-   "date": "2025-03-23",
-   "url": "https://doi.org/10.1101/2025.03.23.644666",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "high",
-   "findings": [
-    {
-     "cell_line": "SK-N-MC",
-     "ac": "CVCL_0530",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00267",
-     "candidates": [],
-     "severity": "high",
-     "confidence": "high",
-     "flags": [
-      "CRITICAL_NO_STOCK"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "source"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "HEK293T (ATCC) and SK-N-MC (ATCC) cells were cultured in Dulbecco’s modified Eagle’s medium (DMEM, Gibco, Cat. no: 12800-017) containing 10% (v/v) FBS (Gibco, Cat. no: 10270-106) and penicillin (100 U/mL)-streptomycin (500 U/mL) (Gibco, Cat. no: 15140122) at 37 °C under 5% CO2.",
-       "match": [
-        19,
-        26
-       ],
-       "matched_text": "SK-N-MC",
-       "alias": "SK-N-MC",
-       "section": "Methods > Cell culture",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misclassified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Originally thought to be a neuroblastoma cell line but shown to be from an Askin tumor (PubMed=20143388).",
-     "evidence_pubmed": [
-      "20143388"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-10",
-       "discontinued": false
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-203",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "90022302",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 180,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 106,
-     "abbreviation_defined_in_paper": 3
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 45,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7162024183",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:44+00:00",
     "status": "ok"
@@ -7202,92 +6185,6 @@
    }
   },
   {
-   "id": "PPR1289515",
-   "europepmc_id": "PPR1289515",
-   "doi": "10.64898/2026.07.30.741759",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Deep Mechanistic Models reveal pathway-extrinsic drivers of mammary MAPK signalling heterogeneity",
-   "server": "bioRxiv",
-   "date": "2026-07-31",
-   "url": "https://doi.org/10.64898/2026.07.30.741759",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "BT-20",
-     "ac": "CVCL_0178",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00104",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list_intro"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "For each configuration, models were trained with 10 random seeds, and generalisation was assessed by leave-one-out cross-validation (LOOCV) over the five cell lines with the highest deviation from the mean (BT20, HCC1500, HCC2185, MCF7, UACC3199), with the remaining cell lines used for training.",
-       "match": [
-        207,
-        211
-       ],
-       "matched_text": "BT20",
-       "alias": "BT20",
-       "section": "Material and Methods > Hyperparameter tuning",
-       "evidence_type": "list_intro",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": null,
-     "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
-     "authentic_stock": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-19"
-      }
-     ],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-19",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 99,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 31
-    }
-   },
-   "dataset": "heldout",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 1,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7172043603",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:45+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "42438567",
    "europepmc_id": "42438567",
    "doi": "10.1002/ccs3.70094",
@@ -7502,128 +6399,6 @@
    }
   },
   {
-   "id": "PPR1256115",
-   "europepmc_id": "PPR1256115",
-   "doi": "10.64898/2026.06.17.732811",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Organisational principles of long non-coding RNAs revealed by exon deletion",
-   "server": "bioRxiv",
-   "date": "2026-06-19",
-   "url": "https://doi.org/10.64898/2026.06.17.732811",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-87MG ATCC",
-     "ac": "CVCL_0022",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00535",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "high",
-     "flags": [
-      "HOMONYM_VERIFY_ID",
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": true,
-     "evidence_types": [
-      "cell_noun",
-      "list",
-      "source"
-     ],
-     "mentions": 8,
-     "evidence": [
-      {
-       "sentence": "With this library, we screened four well-studied human cell lines: HEK293T (non-cancerous), HeLa (cervical cancer), MCF7 (breast cancer) and U87MG (glioblastoma).",
-       "match": [
-        141,
-        146
-       ],
-       "matched_text": "U87MG",
-       "alias": "U-87MG",
-       "section": "A high-throughput dual CRISPR deletion method to identify functional lncRNA exons",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      },
-      {
-       "sentence": "HEK293T and HeLa had a higher number of both total and cell line specific hits compared to MCF7 and U87MG.",
-       "match": [
-        100,
-        105
-       ],
-       "matched_text": "U87MG",
-       "alias": "U-87MG",
-       "section": "A high-throughput dual CRISPR deletion method to identify functional lncRNA exons",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      },
-      {
-       "sentence": "The U87MG cell line with male epithelial morphology was obtained from the American Type Culture Collection (ATCC HTB-14).",
-       "match": [
-        4,
-        9
-       ],
-       "matched_text": "U87MG",
-       "alias": "U-87MG",
-       "section": "Materials & Methods > Cell culture",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
-     "evidence_pubmed": [
-      "27582061"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-14",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89081402",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": [
-      "CVCL_GP63"
-     ]
-    }
-   ],
-   "stats": {
-    "sentences": 140,
-    "str_claims": 1,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 82,
-     "abbreviation_defined_in_paper": 1,
-     "no_cell_line_evidence": 3,
-     "letter_digit_code_without_source (e.g. T1, R1)": 1
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7165373600",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:45+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "42218186",
    "europepmc_id": "42218186",
    "doi": "10.1038/s41598-026-51789-0",
@@ -7738,326 +6513,6 @@
    }
   },
   {
-   "id": "PPR1268604",
-   "europepmc_id": "PPR1268604",
-   "doi": "10.64898/2026.02.13.26346202",
-   "pmid": null,
-   "pmcid": null,
-   "title": "A DEFINITIVE TCRBETA1/ TCRBETA2 ANTIBODY PAIR FOR DETERMINING T-CELL MONOTYPIA AS A SURROGATE FOR CLONALITY IN LYMPHOMA DIAGNOSIS IN FORMALIN FIXED PARAFFIN EMBEDDED MATERIAL",
-   "server": "medRxiv",
-   "date": "2026-02-17",
-   "url": "https://doi.org/10.64898/2026.02.13.26346202",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "HPB-ALL",
-     "ac": "CVCL_1820",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00290",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "Jurkat (TCRβ1-expressing), CEM, MOLT-4, and HPB-ALL (TCRβ2-expressing)[10], and Daudi (B-cell; TCRβ1/β2-negative) immortalized lymphoid cell lines were used for Western blot analysis, as previously described[1].",
-       "match": [
-        44,
-        51
-       ],
-       "matched_text": "HPB-ALL",
-       "alias": "HPB-ALL",
-       "section": "Materials and Methods > Cell culture, Western blotting and the immunostaining of immortal T- and B-cell lines",
-       "evidence_type": "list",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": null,
-     "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
-     "authentic_stock": [
-      {
-       "bank": "DSMZ",
-       "id": "ACC-483"
-      },
-      {
-       "bank": "RIKEN",
-       "id": "RCB1935"
-      }
-     ],
-     "catalogue": [
-      {
-       "bank": "DSMZ",
-       "id": "ACC-483",
-       "discontinued": false
-      },
-      {
-       "bank": "RIKEN",
-       "id": "RCB1935",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 38,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 13
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 2,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7159609878",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:45+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1225056",
-   "europepmc_id": "PPR1225056",
-   "doi": "10.64898/2026.02.03.702377",
-   "pmid": null,
-   "pmcid": null,
-   "title": "LIMK Inhibition and Metformin Block Mitochondrial Transfer Overcoming Macrophage Driven Therapy Resistance in Acute Myeloid Leukaemia",
-   "server": "bioRxiv",
-   "date": "2026-02-05",
-   "url": "https://doi.org/10.64898/2026.02.03.702377",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-937",
-     "ac": "CVCL_0007",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00168",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list_intro"
-     ],
-     "mentions": 2,
-     "evidence": [
-      {
-       "sentence": "Human AML cell lines U937, THP-1, and KG1a (ATCC) were cultured in complete RPMI 1640 (cRPMI, Gibco) with 10% v/v FBS (20% for KG1a), 1% v/v penicillin/streptomycin, and 1% v/v L-glutamine (Invitrogen).",
-       "match": [
-        21,
-        25
-       ],
-       "matched_text": "U937",
-       "alias": "U937",
-       "section": "Methods > Cell lines and Primary cells",
-       "evidence_type": "list_intro",
-       "confidence": "medium",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Leukemic cells (KG-1a, THP-1, U937) were added at 10,000 cells per well and co-cultured for 48 hours.",
-       "match": [
-        30,
-        34
-       ],
-       "matched_text": "U937",
-       "alias": "U937",
-       "section": "Methods > Imaging TNTs",
-       "evidence_type": "list_intro",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Partially contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Some ATCC stocks were cross-contaminated by K-562 initially (PubMed=7759961). The problem was corrected and subsequent stocks have been confirmed to carry only U-937.",
-     "evidence_pubmed": [
-      "7759961"
-     ],
-     "authentic_stock": [
-      {
-       "bank": "ATCC",
-       "id": "CRL-1593.2"
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-5"
-      },
-      {
-       "bank": "ECACC",
-       "id": "85011440"
-      },
-      {
-       "bank": "JCRB",
-       "id": "JCRB9021"
-      }
-     ],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "CRL-1593.2",
-       "discontinued": false
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-5",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "85011440",
-       "discontinued": false
-      },
-      {
-       "bank": "JCRB",
-       "id": "IFO50038",
-       "discontinued": false
-      },
-      {
-       "bank": "JCRB",
-       "id": "JCRB9021",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 50,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 15
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7128061141",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1228622",
-   "europepmc_id": "PPR1228622",
-   "doi": "10.64898/2026.01.07.698260",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Efficient in vitro refactoring and biosynthetic gene cluster amplification for the overproduction and accelerated discovery of anticancer thioamitides",
-   "server": "bioRxiv",
-   "date": "2026-01-08",
-   "url": "https://doi.org/10.64898/2026.01.07.698260",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-87MG ATCC",
-     "ac": "CVCL_0022",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00535",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "high",
-     "flags": [
-      "HOMONYM_VERIFY_ID",
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": true,
-     "evidence_types": [
-      "list_intro"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "For maintenance purposes, glioblastoma cells (U87-MG and T98G) were cultured in DMEM high-glucose, lung cancer cells (A549 and H460) in RPM I1640, and breast cancer cells (MDA-MB-231 and T47D) in DMEM-F12.",
-       "match": [
-        46,
-        52
-       ],
-       "matched_text": "U87-MG",
-       "alias": "U-87MG",
-       "section": "Materials and Methods > Cell cultures",
-       "evidence_type": "list_intro",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
-     "evidence_pubmed": [
-      "27582061"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-14",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89081402",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": [
-      "CVCL_GP63"
-     ]
-    }
-   ],
-   "stats": {
-    "sentences": 132,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 68,
-     "lab_vocabulary_stoplist": 1
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7119484813",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "41439468",
    "europepmc_id": "41439468",
    "doi": "10.1080/15384047.2025.2603095",
@@ -8145,219 +6600,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W7117132993",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1232581",
-   "europepmc_id": "PPR1232581",
-   "doi": "10.64898/2025.12.03.691809",
-   "pmid": null,
-   "pmcid": null,
-   "title": "Filopodome proteomics identifies CCT8 as a MYO10 interactor critical for filopodia functions",
-   "server": "bioRxiv",
-   "date": "2025-12-05",
-   "url": "https://doi.org/10.64898/2025.12.03.691809",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-87MG ATCC",
-     "ac": "CVCL_0022",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00535",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "high",
-     "flags": [
-      "HOMONYM_VERIFY_ID",
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": true,
-     "evidence_types": [
-      "cell_noun",
-      "source"
-     ],
-     "mentions": 8,
-     "evidence": [
-      {
-       "sentence": "U-87 MG glioblastoma cells were cultured in MEM (Minimum Essential Medium; Gibco, A4192201) with 10% FBS (Biowest, S1860).",
-       "match": [
-        0,
-        7
-       ],
-       "matched_text": "U-87 MG",
-       "alias": "U-87MG",
-       "section": "Methods > Cells",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "MDA-MB-231 and U-87 MG cells were provided by ATCC (HTB-26 and HTB-14).",
-       "match": [
-        15,
-        22
-       ],
-       "matched_text": "U-87 MG",
-       "alias": "U-87MG",
-       "section": "Methods > Cells",
-       "evidence_type": "source",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "U-2 OS and U-87 MG cells were transfected with the indicated plasmids using Lipofectamine 3000 and the P3000 Enhancer Reagent (Thermo Fisher Scientific, L3000001), following the manufacturer’s instructions.",
-       "match": [
-        11,
-        18
-       ],
-       "matched_text": "U-87 MG",
-       "alias": "U-87MG",
-       "section": "Methods > Plasmid transfection and siRNA-mediated gene silencing",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
-     "evidence_pubmed": [
-      "27582061"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-14",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89081402",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": [
-      "CVCL_GP63"
-     ]
-    }
-   ],
-   "stats": {
-    "sentences": 176,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "reagent_or_non_cell_context": 1,
-     "case_or_spelling": 49,
-     "lab_vocabulary_stoplist": 2,
-     "no_cell_line_evidence": 1
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 3,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7204898152",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "41262332",
-   "europepmc_id": "41262332",
-   "doi": "10.3389/fbinf.2025.1681811",
-   "pmid": "41262332",
-   "pmcid": "PMC12623408",
-   "title": "Cellf-deception: human microglia clone 3 (HMC3) cells exhibit more astrocyte-like than microglia-like gene expression.",
-   "server": null,
-   "date": "2025-11-04",
-   "url": "https://doi.org/10.3389/fbinf.2025.1681811",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-87MG ATCC",
-     "ac": "CVCL_0022",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00535",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "HOMONYM_VERIFY_ID",
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": true,
-     "evidence_types": [
-      "cell_noun"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "Note “ACH-000075” or the U87 cell line is part of the DepMap dataset, but it was withheld from training and used only for testing.",
-       "match": [
-        25,
-        28
-       ],
-       "matched_text": "U87",
-       "alias": "U87",
-       "section": "Materials and Methods > Primary cell-line RF classifier",
-       "evidence_type": "cell_noun",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
-     "evidence_pubmed": [
-      "27582061"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-14",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89081402",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": [
-      "CVCL_GP63"
-     ]
-    }
-   ],
-   "stats": {
-    "sentences": 73,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 39,
-     "no_cell_line_evidence": 1
-    }
-   },
-   "dataset": "heldout",
-   "doc_type": "journal_article",
-   "openalex": {
-    "cited_by_count": 5,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4415839048",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:46+00:00",
     "status": "ok"
@@ -8570,155 +6812,6 @@
    }
   },
   {
-   "id": "PPR1048065",
-   "europepmc_id": "PPR1048065",
-   "doi": "10.1101/2025.07.04.663186",
-   "pmid": null,
-   "pmcid": null,
-   "title": "MYO1F interactome reveals the SH3-domain linked CASS complex at podosomes and the phagocytic cup",
-   "server": "bioRxiv",
-   "date": "2025-07-07",
-   "url": "https://doi.org/10.1101/2025.07.04.663186",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-937",
-     "ac": "CVCL_0007",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00168",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun"
-     ],
-     "mentions": 3,
-     "evidence": [
-      {
-       "sentence": "U937 cells were maintained in RPMI-1640 (Sigma) supplemented with 10% FBS, 2 mM L-glutamine, 100 U/ml penicillin and 100 μg/ml streptomycin.",
-       "match": [
-        0,
-        4
-       ],
-       "matched_text": "U937",
-       "alias": "U937",
-       "section": "Material and Methods > Cell Culture",
-       "evidence_type": "cell_noun",
-       "confidence": "medium",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Stable RPE and U937 cell lines were generated using the Phoenix retroviral expression system with the pLXIN retroviral packaging vector.",
-       "match": [
-        15,
-        19
-       ],
-       "matched_text": "U937",
-       "alias": "U937",
-       "section": "Material and Methods > Cell Culture",
-       "evidence_type": "cell_noun",
-       "confidence": "medium",
-       "criticism_context": false
-      },
-      {
-       "sentence": "RPE cells (3x150mm dishes at 50% confluency) or U937 cells (approximately 4x107 cells) were supplemented with 50μM biotin in growth media and incubated for 24h.",
-       "match": [
-        48,
-        52
-       ],
-       "matched_text": "U937",
-       "alias": "U937",
-       "section": "Material and Methods > BioID purification and sample processing",
-       "evidence_type": "cell_noun",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Partially contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Some ATCC stocks were cross-contaminated by K-562 initially (PubMed=7759961). The problem was corrected and subsequent stocks have been confirmed to carry only U-937.",
-     "evidence_pubmed": [
-      "7759961"
-     ],
-     "authentic_stock": [
-      {
-       "bank": "ATCC",
-       "id": "CRL-1593.2"
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-5"
-      },
-      {
-       "bank": "ECACC",
-       "id": "85011440"
-      },
-      {
-       "bank": "JCRB",
-       "id": "JCRB9021"
-      }
-     ],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "CRL-1593.2",
-       "discontinued": false
-      },
-      {
-       "bank": "DSMZ",
-       "id": "ACC-5",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "85011440",
-       "discontinued": false
-      },
-      {
-       "bank": "JCRB",
-       "id": "IFO50038",
-       "discontinued": false
-      },
-      {
-       "bank": "JCRB",
-       "id": "JCRB9021",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 91,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "no_cell_line_evidence": 1,
-     "abbreviation_defined_in_paper": 1,
-     "case_or_spelling": 38,
-     "lab_vocabulary_stoplist": 2
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 5,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4416094335",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "40564997",
    "europepmc_id": "40564997",
    "doi": "10.3390/ijms26125533",
@@ -8838,126 +6931,6 @@
    }
   },
   {
-   "id": "PPR1027364",
-   "europepmc_id": "PPR1027364",
-   "doi": "10.1101/2025.05.28.656646",
-   "pmid": null,
-   "pmcid": null,
-   "title": "The penetrant chordoid glioma PRKCA mutation is an oncogenic gain-of-function kinase inactivation eliciting early onset chondrosarcoma in mice",
-   "server": "bioRxiv",
-   "date": "2025-05-29",
-   "url": "https://doi.org/10.1101/2025.05.28.656646",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "U-87MG ATCC",
-     "ac": "CVCL_0022",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00535",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "high",
-     "flags": [
-      "HOMONYM_VERIFY_ID",
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": true,
-     "evidence_types": [
-      "cell_noun"
-     ],
-     "mentions": 4,
-     "evidence": [
-      {
-       "sentence": "After being untreated or treatment with 500nM PMA for 4h or 24h, U87MG cells were solubilised in 20 mM Tris, pH8, 130 mM NaCl, 1% Triton X-100 supplemented with protease inhibitors for 15 min at 4°C. the cells were scraped and put in an Eppendorf and centrifuged at 16,000g for 10 min at 4°C.",
-       "match": [
-        65,
-        70
-       ],
-       "matched_text": "U87MG",
-       "alias": "U-87MG",
-       "section": "Materials and Methods > Fractionation assays",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "To generate stable polyclonal cell lines expressing Myc-PKCα for the RNAseq experiments, U87MG cells were plated in a 6-well plate at 300,000 cells per well and transfected 24h later with pBABE puro-Myc-PKCα WT or mutants.",
-       "match": [
-        89,
-        94
-       ],
-       "matched_text": "U87MG",
-       "alias": "U-87MG",
-       "section": "Materials and Methods > Stable Cell lines",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      },
-      {
-       "sentence": "U87MG cells expressing transiently GFP-PKCα or Myc-PKCα WT and mutants were treated with 500nM PMA for various durations up to 24h.",
-       "match": [
-        0,
-        5
-       ],
-       "matched_text": "U87MG",
-       "alias": "U-87MG",
-       "section": "Materials and Methods > PMA-induced PKCα degradation experiments",
-       "evidence_type": "cell_noun",
-       "confidence": "high",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Misidentified",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
-     "evidence_pubmed": [
-      "27582061"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-14",
-       "discontinued": false
-      },
-      {
-       "bank": "ECACC",
-       "id": "89081402",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": [
-      "CVCL_GP63"
-     ]
-    }
-   ],
-   "stats": {
-    "sentences": 150,
-    "str_claims": 1,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 88,
-     "species_contradiction": 3,
-     "no_cell_line_evidence": 3,
-     "reagent_or_non_cell_context": 2
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 2,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4415885219",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
    "id": "40261012",
    "europepmc_id": "40261012",
    "doi": "10.1128/jvi.00143-25",
@@ -9064,182 +7037,6 @@
     "openalex_id": "https://openalex.org/W4409669327",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR1001684",
-   "europepmc_id": "PPR1001684",
-   "doi": "10.1101/2025.04.07.646548",
-   "pmid": null,
-   "pmcid": null,
-   "title": "IFI16 senses and protects stalled replication forks",
-   "server": "bioRxiv",
-   "date": "2025-04-09",
-   "url": "https://doi.org/10.1101/2025.04.07.646548",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "J82",
-     "ac": "CVCL_0359",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00105",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "cell_noun"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "A375 melanoma cells, and T24 and J82 bladder cancer cells were grown in MEM (Gibco) containing 10 % FBS (Gibco).",
-       "match": [
-        33,
-        36
-       ],
-       "matched_text": "J82",
-       "alias": "J82",
-       "section": "Materials and Methods > Cell culture and CRISPR-Cas9 cell line generation",
-       "evidence_type": "cell_noun",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": null,
-     "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "ATCC",
-       "id": "HTB-1",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 101,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 40
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 5,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W7119515625",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:46+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR983949",
-   "europepmc_id": "PPR983949",
-   "doi": "10.1101/2025.02.24.639899",
-   "pmid": null,
-   "pmcid": null,
-   "title": "DuoHexaBody-CD37 induces direct cytotoxic signaling in diffuse large B-cell lymphoma",
-   "server": "bioRxiv",
-   "date": "2025-02-28",
-   "url": "https://doi.org/10.1101/2025.02.24.639899",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "medium",
-   "findings": [
-    {
-     "cell_line": "BJAB",
-     "ac": "CVCL_5711",
-     "tier": "ACTIONABLE_REPLACEMENT",
-     "iclac_id": "ICLAC-00031",
-     "candidates": [],
-     "severity": "medium",
-     "confidence": "medium",
-     "flags": [
-      "ACTIONABLE_REPLACEMENT"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list",
-      "list_intro"
-     ],
-     "mentions": 2,
-     "evidence": [
-      {
-       "sentence": "Lymphoma cell lines (GCB-DLBCL: Oci-Ly8, Oci-Ly7; ABC-DLBC: HBL-1, U2932; B-ALL: NALM6, and Burkitt: BJAB, DAUDI) were obtained from DSMZ, ATCC, Blanca Scheijen (Dept.",
-       "match": [
-        101,
-        105
-       ],
-       "matched_text": "BJAB",
-       "alias": "BJAB",
-       "section": "Material and Methods > Cell culture",
-       "evidence_type": "list",
-       "confidence": "low",
-       "criticism_context": false
-      },
-      {
-       "sentence": "Briefly, 100,000 lymphoma cells (HBL-1, Oci-Ly7, U2932, BJAB or DAUDI) were treated with 5mg/ml of anti-CD20 Rituximab (Mab Thera®) or DuoHexaBody-CD37 in RPMI/0.2%BSA for 15min at RT in a 96-wells plate.",
-       "match": [
-        56,
-        60
-       ],
-       "matched_text": "BJAB",
-       "alias": "BJAB",
-       "section": "Material and Methods > Target binding analysis",
-       "evidence_type": "list_intro",
-       "confidence": "medium",
-       "criticism_context": false
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": null,
-     "via_parent_line": false,
-     "cellosaurus_evidence": null,
-     "evidence_pubmed": [],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "DSMZ",
-       "id": "ACC-757",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 57,
-    "str_claims": 1,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 18
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 0,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4408057206",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:47+00:00",
     "status": "ok"
    }
   },
@@ -9731,90 +7528,6 @@
     "label": "bibliographic attention, not confirmed reuse",
     "source": "OpenAlex",
     "openalex_id": "https://openalex.org/W4409351278",
-    "matched_by": "doi",
-    "retrieved_at": "2026-12-12T20:15:47+00:00",
-    "status": "ok"
-   }
-  },
-  {
-   "id": "PPR971350",
-   "europepmc_id": "PPR971350",
-   "doi": "10.1101/2025.01.28.634673",
-   "pmid": null,
-   "pmcid": null,
-   "title": "DeepSynBa: Actionable Drug Combination Prediction with Complete Dose-Response Profiles",
-   "server": "bioRxiv",
-   "date": "2025-01-29",
-   "url": "https://doi.org/10.1101/2025.01.28.634673",
-   "selection": "general",
-   "methods_status": "ok",
-   "severity": "info",
-   "findings": [
-    {
-     "cell_line": "KPL-1",
-     "ac": "CVCL_2094",
-     "tier": "CRITICAL_NO_STOCK",
-     "iclac_id": "ICLAC-00325",
-     "candidates": [],
-     "severity": "info",
-     "confidence": "medium",
-     "flags": [
-      "FALSE_POSITIVE_AVOIDED"
-     ],
-     "needs_verification": false,
-     "evidence_types": [
-      "list_intro"
-     ],
-     "mentions": 1,
-     "evidence": [
-      {
-       "sentence": "In this study, ten cell lines (CAOV3, COLO320DM, DLD1, EFM192B, KPL1, LNCAP, MSTO, NCIH460, SKMEL30, ZR751) are excluded due to missing gene expression profiles in the DepMap database, and two drugs (L778123 and Oxaliplatin) are excluded due to unavailable molecular structure representations.",
-       "match": [
-        64,
-        68
-       ],
-       "matched_text": "KPL1",
-       "alias": "KPL1",
-       "section": "Methods > Dataset and Processing",
-       "evidence_type": "list_intro",
-       "confidence": "medium",
-       "criticism_context": true
-      }
-     ],
-     "str_claim": null,
-     "cellosaurus_status": "Contaminated",
-     "via_parent_line": false,
-     "cellosaurus_evidence": "Shown to be a MCF-7 derivative (PubMed=18304946; PubMed=20143388).",
-     "evidence_pubmed": [
-      "18304946",
-      "20143388"
-     ],
-     "authentic_stock": [],
-     "catalogue": [
-      {
-       "bank": "DSMZ",
-       "id": "ACC-317",
-       "discontinued": false
-      }
-     ],
-     "shared_with_other_lines": []
-    }
-   ],
-   "stats": {
-    "sentences": 62,
-    "str_claims": 0,
-    "engine": "2.0",
-    "candidates_rejected": {
-     "case_or_spelling": 38
-    }
-   },
-   "dataset": "tuning",
-   "doc_type": "preprint",
-   "openalex": {
-    "cited_by_count": 4,
-    "label": "bibliographic attention, not confirmed reuse",
-    "source": "OpenAlex",
-    "openalex_id": "https://openalex.org/W4406924190",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:47+00:00",
     "status": "ok"
