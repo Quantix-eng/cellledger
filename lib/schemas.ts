@@ -89,6 +89,47 @@ const source = z.object({
   note: z.string().nullish(),
 });
 
+// Measured on held-out papers by a person (scripts/evaluate_validation.py -> data/validation_metrics.json).
+// Rates are fractions (0-1); wilson95 is [low, high] on the same scale, null when n is 0.
+const measure = z.object({
+  k: z.number(),
+  n: z.number(),
+  rate: z.number().nullable(),
+  wilson95: z.tuple([z.number(), z.number()]).nullable(),
+}).loose();
+const precision = measure.extend({
+  false_positives: z.number().nullish(),
+  false_positives_per_100: z.number().nullish(),
+});
+const confirmed = measure.extend({ papers_per_confirmed_case: z.number().nullish() });
+export const validationMetrics = z.object({
+  computed_at: z.string(),
+  labelling: z.object({
+    labellers: z.array(z.string()),
+    rows: z.number(),
+    caveats: z.array(z.string()),
+  }).loose(),
+  detection_precision: z.object({
+    all_detections_A1_A2: precision,
+    general_sample_A1: precision,
+    targeted_search_A2: precision,
+    unsure_excluded: z.number(),
+  }).loose(),
+  str_contradiction_precision: measure,
+  misses: z.object({
+    B_name_outside_methods_not_flagged: measure,
+    C_no_hit_control: measure,
+    recall_note: z.string(),
+  }).loose(),
+  general_sample_confirmed: z.object({
+    denominator: z.number(),
+    denominator_note: z.string(),
+    any_problematic_line_used: confirmed,
+    table1_line_used: confirmed,
+  }).loose(),
+}).loose();
+export type ValidationMetrics = z.infer<typeof validationMetrics>;
+
 export const reportsFile = z.object({
   meta: z.object({
     schema_version: z.literal(SCHEMA_VERSION),
@@ -112,6 +153,10 @@ export const reportsFile = z.object({
       severity: z.record(z.string(), z.number()).nullish(),
       papers_by_dataset_type_status: z.record(z.string(), z.number()).nullish(),
     }).loose(),
+    // Written by the scan. A string means "not measured yet"; the object is the human-labelled result.
+    honesty: z.object({
+      precision_recall: z.union([z.string(), validationMetrics]),
+    }).loose().nullish(),
     limitations: z.array(z.string()),
     demo_candidates: z.record(z.string(), z.string().nullable()),
   }).loose(),
