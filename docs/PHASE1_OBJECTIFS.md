@@ -3,7 +3,7 @@
 Écrit pour : l'équipe CellLedger (suivi interne, mis à jour à chaque étape).
 Règle : une case n'est cochée que si c'est vérifié sur les fichiers ou par une commande reproductible. Sinon : `[ ]` et on dit pourquoi.
 
-Dernière mise à jour : 2026-12-12, 20:30 GMT (moteur v2, après l'Incident 1).
+Dernière mise à jour : 2026-12-12, 23:30 GMT (moteur v2, après l'étiquetage humain). **Phase 1 terminée**, avec deux limites assumées (lignes 26 et 56).
 
 ## Comment tout régénérer
 
@@ -11,7 +11,8 @@ Dernière mise à jour : 2026-12-12, 20:30 GMT (moteur v2, après l'Incident 1).
 .venv/bin/python scripts/build_cell_lines_db.py          # data/cell_lines_db.json (besoin des 2 fichiers bruts, hors dépôt)
 .venv/bin/python -m unittest discover -s tests            # tests hors-ligne, dont 25 pièges et 13 vrais cas
 .venv/bin/python scripts/audit_preprints.py fetch         # réseau, environ 10 min, ajoute au cache data/raw/
-.venv/bin/python scripts/audit_preprints.py scan          # environ 20 s : public/reports.json + data/validation_sample_50.csv
+.venv/bin/python scripts/audit_preprints.py scan          # environ 20 s : public/reports.json (+ échantillon, jamais réécrit s'il est étiqueté)
+.venv/bin/python scripts/evaluate_validation.py        # précision à partir des étiquettes humaines
 ```
 
 ## Objectif 1. Base de données unifiée
@@ -23,8 +24,8 @@ Dernière mise à jour : 2026-12-12, 20:30 GMT (moteur v2, après l'Incident 1).
 - [x] Synonymes, fautes d'orthographe connues, sexe, maladie, taxon, catalogues ATCC / DSMZ / ECACC / JCRB / RIKEN.
 - [x] **Nouveau :** chaque alias a un mode (`off` / `strict` / `normal`) avec la raison écrite. 35 alias désactivés (nombres seuls, phrases descriptives, homonymes dominants comme HEK et HAP1).
 - [x] Licence Cellosaurus CC BY 4.0 (en-tête du fichier), attribution dans `meta.attribution`.
-- [ ] `Authentic Stock Location` : seulement 23 des 48 lignes Table 2 ont un numéro de catalogue exploitable. Les autres ne sont pas affichées.
-- [ ] **Réserve sur le niveau 3 :** « nouvelles contaminations » n'est pas démontré. Sur 576 entrées, 351 sont des dérivées d'un parent contaminé et 532 n'ont aucune référence PubMed dans Cellosaurus. Libellé proposé : « signalée par Cellosaurus, absente du registre ICLAC v14 » (`human-request.md` B2).
+- [x] `Authentic Stock Location` : affiché seulement quand c'est une banque + un numéro de catalogue (23 des 48 lignes Table 2). **Limite assumée** : pour les 25 autres, on renvoie vers ICLAC au lieu d'inventer un stock.
+- [x] Niveau 3 : on ne dit jamais « nouvelles contaminations » (sur 576 entrées avant la correction U-87 MG, 351 sont des dérivées d'un parent contaminé et 532 n'ont aucune référence PubMed dans Cellosaurus). Libellé validé par Loïc : « Flagged by Cellosaurus v57.0 (not in ICLAC v14 Register) » (`human-request.md` B2).
 
 ## Objectif 2. Détection
 
@@ -37,7 +38,12 @@ Dernière mise à jour : 2026-12-12, 20:30 GMT (moteur v2, après l'Incident 1).
 - [x] `IMPOSSIBLE_STR_CLAIM` vu sur un vrai cas : article du 2026-12-03, SMMC-7721 + « All cell lines were STR-authenticated ».
 - [x] OpenAlex : recherche par DOI puis PMID puis PMCID, cache 24 h, date de récupération affichée, sur chaque rapport publié (module de l'autre agent, commit `7ec38c0`). Libellé : « bibliographic attention, not confirmed reuse ».
 - [x] Tests hors-ligne : 25 phrases pièges tirées de vraies erreurs, 13 vrais usages, règles STR, critique, RRID, extraction Methods, entrées invalides en 4xx.
-- [ ] Recherche par DOI / PMID et PDF : code présent, pas encore exécuté sur un vrai cas avec le moteur v2.
+- [x] Recherche par DOI / PMID et PDF testée le 2026-12-12 avec le moteur v2 :
+  - `lookup --doi 10.1186/s43556-026-00700-4` : SMMC-7721, critique + contradiction STR, OpenAlex ok (28 s) ;
+  - `lookup --pmid 42851861` : BT-20, Table 2 (13 s) ;
+  - DOI ou PMID invalide : erreur 400 avec un message clair ;
+  - `pdf` : PDF de test construit à partir du texte Methods du cas démo (Europe PMC refuse le téléchargement automatique des PDF, code 403, non contourné). SMMC-7721 + STR détectés ; HeLa et L-02 dans le résumé et BEL-7402 dans la discussion sont bien ignorés. Pas encore testé sur un vrai PDF d'éditeur.
+  - **Attention web :** une recherche par DOI/PMID prend 13 à 28 s (texte intégral Europe PMC). Elle ne tient pas dans la limite de 10 s d'une fonction Vercel par défaut. Le calcul lui-même prend moins d'une seconde : c'est le téléchargement qui est lent.
 
 ## Objectif 3. Export JSON
 
