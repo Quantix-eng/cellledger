@@ -74,7 +74,12 @@ export const report = z.object({
   methods_status: z.string(),
   severity,
   findings: z.array(finding),
-  doc_type: z.string().nullish(), // "journal_article" | "preprint"
+  doc_type: z.string().nullish(), // "journal_article" | "preprint" | "uploaded_pdf"
+  // Where the report comes from. Absent = the offline scan (human review applies). The two others are
+  // checks run by a visitor on the site: "on_demand" (DOI / PMID / link, text fetched by the server) and
+  // "on_demand_pdf" (Methods text read in the visitor's browser: not verifiable, kept private).
+  origin: z.enum(["scan", "on_demand", "on_demand_pdf"]).nullish(),
+  added_at: z.string().nullish(), // ISO time the on-demand report was added to the database
   stats: z.object({ sentences: z.number(), str_claims: z.number(), engine: z.string() }).partial(),
   openalex: openalex.nullish(),
 });

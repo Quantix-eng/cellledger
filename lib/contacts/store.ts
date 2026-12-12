@@ -29,11 +29,16 @@ const FAILS = (ip: string) => `cellledger:login-fail:${ip}`;
 
 export class StoreUnavailable extends Error {}
 
-type Backend = {
+export type Backend = {
   all(): Promise<Record<string, string>>;
   get(id: string): Promise<string | null>;
   put(id: string, value: string): Promise<void>;
   remove(id: string): Promise<void>;
+  // Same operations on another named hash (used by lib/audits for the reports added by visitors).
+  hall(hash: string): Promise<Record<string, string>>;
+  hget(hash: string, id: string): Promise<string | null>;
+  hput(hash: string, id: string, value: string): Promise<void>;
+  hcount(hash: string): Promise<number>;
   lock(key: string, ttlS: number): Promise<boolean>;
   unlock(key: string): Promise<void>;
   incr(key: string, ttlS: number): Promise<number>;
@@ -68,16 +73,21 @@ function redis(env: { url: string; token: string }): Backend {
     if (!res.ok || !body || body.error) throw new StoreUnavailable(`Contact store error: ${body?.error ?? res.status}`);
     return body.result as T;
   }
+  async function hall(hash: string) {
+    const flat = (await cmd<string[] | null>("HGETALL", hash)) ?? [];
+    const out: Record<string, string> = {};
+    for (let i = 0; i + 1 < flat.length; i += 2) out[flat[i]] = flat[i + 1];
+    return out;
+  }
   return {
-    async all() {
-      const flat = (await cmd<string[] | null>("HGETALL", HASH)) ?? [];
-      const out: Record<string, string> = {};
-      for (let i = 0; i + 1 < flat.length; i += 2) out[flat[i]] = flat[i + 1];
-      return out;
-    },
+    all: () => hall(HASH),
     get: (id) => cmd<string | null>("HGET", HASH, id),
     put: async (id, value) => void (await cmd("HSET", HASH, id, value)),
     remove: async (id) => void (await cmd("HDEL", HASH, id)),
+    hall,
+    hget: (hash, id) => cmd<string | null>("HGET", hash, id),
+    hput: async (hash, id, value) => void (await cmd("HSET", hash, id, value)),
+    hcount: async (hash) => Number((await cmd<number | null>("HLEN", hash)) ?? 0),
     lock: async (key, ttl) => (await cmd<string | null>("SET", key, "1", "NX", "EX", ttl)) === "OK",
     unlock: async (key) => void (await cmd("DEL", key)),
     async incr(key, ttl) {
@@ -111,6 +121,10 @@ function writeJson(p: string, data: unknown) {
   writeFileSync(/*turbopackIgnore: true*/ p, JSON.stringify(data, null, 1));
 }
 
+// Another hash lives in its own file next to the contacts one: data/raw/<name>.local.json (gitignored).
+const localPathFor = (hash: string) =>
+  hash === HASH ? LOCAL_PATH : path.join(process.cwd(), "data", "raw", `${hash.replace(/[^a-z0-9-]/gi, "_")}.local.json`);
+
 function localFile(): Backend {
   const read = () => readJson(LOCAL_PATH);
   const write = (data: Record<string, string>) => writeJson(LOCAL_PATH, data);
@@ -128,6 +142,10 @@ function localFile(): Backend {
       delete d[id];
       write(d);
     },
+    hall: async (hash) => readJson(localPathFor(hash)),
+    hget: async (hash, id) => readJson(localPathFor(hash))[id] ?? null,
+    hput: async (hash, id, value) => writeJson(localPathFor(hash), { ...readJson(localPathFor(hash)), [id]: value }),
+    hcount: async (hash) => Object.keys(readJson(localPathFor(hash))).length,
     async lock(key, ttl) {
       if (live(key)) return false;
       memory.set(key, { n: 1, until: Date.now() + ttl * 1000 });
@@ -156,7 +174,7 @@ export function storeKind(): StoreKind {
   return process.env.VERCEL ? "none" : "local-file";
 }
 
-function backend(): Backend {
+export function backend(): Backend {
   const env = redisEnv();
   if (env) return redis(env);
   if (process.env.VERCEL) throw new StoreUnavailable("No contact store configured: add Upstash Redis to the Vercel project.");

@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, ExternalLink, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { FLAG, OPENALEX_LABEL, SELECTION, SEVERITY, SOURCES, TIER } from "@/lib/copy";
+import { FLAG, ON_DEMAND, OPENALEX_LABEL, SELECTION, SEVERITY, SOURCES, TIER } from "@/lib/copy";
 import { formatDate } from "@/lib/format";
 import { SEVERITIES, TIERS, type Severity, type Tier } from "@/lib/schemas";
 import { SeverityMark } from "./SeverityMark";
@@ -24,6 +24,7 @@ export type TableRow = {
   openalexUrl: string | null;
   citedAt: string | null;
   targeted: boolean;
+  onDemand: boolean;
 };
 
 const FILTERABLE = SEVERITIES.filter((s) => s !== "none" && s !== "info").reverse();
@@ -278,6 +279,7 @@ export function LedgerTable({ rows }: { rows: TableRow[] }) {
                   )}
                   <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">
                     <span>{r.source}</span>
+                    {r.onDemand && <span title={ON_DEMAND.publicNotice}>· {ON_DEMAND.badge}, not human-reviewed</span>}
                     {r.strClaim && <span className="text-sev-critical">· STR contradiction to verify</span>}
                     {r.idCheck && <span>· identity to confirm</span>}
                   </span>

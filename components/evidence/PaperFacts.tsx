@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { docTypeLabel, europepmcUrl, METHODS_STATUS, REPORT, SELECTION } from "@/lib/copy";
+import { docTypeLabel, europepmcUrl, METHODS_STATUS, ON_DEMAND, REPORT, SELECTION } from "@/lib/copy";
 import { formatDate, formatStamp, plural } from "@/lib/format";
 import type { Report } from "@/lib/schemas";
 import { CitationExposure } from "./CitationExposure";
@@ -35,7 +35,7 @@ export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string 
             </Fact>
           )}
           <CitationExposure oa={rep.openalex} />
-          {rep.selection && (
+          {rep.selection && !rep.origin && (
             <Fact label={REPORT.howFound}>
               {targeted ? SELECTION.targeted : SELECTION.general}
               <span className="block text-xs text-muted">
@@ -49,7 +49,7 @@ export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string 
       <section aria-labelledby="scan" className="card px-5 py-5">
         <h2 id="scan" className="eyebrow">Scan</h2>
         <dl className="mt-4 space-y-3.5">
-          <Fact label="Scan date">{formatStamp(scannedAt)}</Fact>
+          <Fact label={rep.origin ? ON_DEMAND.checkedOn : "Scan date"}>{formatStamp(rep.added_at ?? scannedAt)}</Fact>
           <Fact label="Methods">
             {METHODS_STATUS[rep.methods_status] ?? rep.methods_status}
             {rep.stats.sentences != null && <span className="text-muted"> ({plural(rep.stats.sentences, "sentence")})</span>}

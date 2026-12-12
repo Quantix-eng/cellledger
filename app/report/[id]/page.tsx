@@ -8,25 +8,31 @@ import { PaperFacts } from "@/components/evidence/PaperFacts";
 import { Verdict } from "@/components/evidence/Verdict";
 import { lineNames } from "@/components/ledger/LedgerRow";
 import { DataState } from "@/components/ui/DataState";
-import { docTypeLabel, REPORT } from "@/lib/copy";
+import { docTypeLabel, ON_DEMAND, REPORT } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
+import { getLiveReport } from "@/lib/audits/store";
 import { countedFindings, findReport, loadReports } from "@/lib/reports";
 
-export const dynamicParams = false;
+// Rendered per request: the id can belong to the offline scan (public/reports.json) or to a report a
+// visitor added (Redis). Private PDF reports must never sit in a shared cache.
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
+async function findAnyReport(id: string) {
   const r = loadReports();
-  // Next needs at least one param for a static dynamic route; "_" renders the explicit data state.
-  return r.state === "ok" && r.data.reports.length ? r.data.reports.map((x) => ({ id: x.id })) : [{ id: "_" }];
+  const scanned = r.state === "ok" ? findReport(r.data, id) : undefined;
+  return { r, rep: scanned ?? (await getLiveReport(id)) ?? undefined };
 }
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const r = loadReports();
-  const rep = r.state === "ok" ? findReport(r.data, decodeURIComponent(id)) : undefined;
-  return { title: rep ? `Report: ${lineNames(rep).join(", ") || cleanTitle(rep.title)}` : "Report" };
+  const { rep } = await findAnyReport(decodeURIComponent(id));
+  return {
+    title: rep ? `Report: ${lineNames(rep).join(", ") || cleanTitle(rep.title)}` : "Report",
+    // A private PDF report is for whoever holds the link: keep it out of search engines.
+    robots: rep?.origin === "on_demand_pdf" ? { index: false, follow: false } : undefined,
+  };
 }
 
 // Reading order, most to least important:
@@ -36,11 +42,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 //   4. the evidence, one card per cell line   (findings) + paper and scan facts (sidebar)
 export default async function ReportPage({ params }: Props) {
   const { id } = await params;
-  const r = loadReports();
+  const { r, rep } = await findAnyReport(decodeURIComponent(id));
   if (r.state !== "ok") {
     return <div className="mx-auto max-w-3xl px-5 py-16"><DataState state={r} /></div>;
   }
-  const rep = findReport(r.data, decodeURIComponent(id));
   if (!rep) notFound();
 
   const counted = countedFindings(rep);
@@ -59,6 +64,12 @@ export default async function ReportPage({ params }: Props) {
           {docTypeLabel(rep)} · {formatDate(rep.date)}
         </p>
         <p className="mt-3 text-[15px] text-ink-2">{REPORT.intro}</p>
+        {rep.origin && (
+          <p role="note" className="card mt-4 border-l-4 border-l-brand px-4 py-3 text-sm text-ink-2">
+            <span className="font-medium text-ink">{rep.origin === "on_demand_pdf" ? ON_DEMAND.pdfBadge : ON_DEMAND.badge}.</span>{" "}
+            {rep.origin === "on_demand_pdf" ? ON_DEMAND.pdfNotice : ON_DEMAND.publicNotice}
+          </p>
+        )}
       </header>
 
       <div className="mt-8">

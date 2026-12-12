@@ -61,10 +61,19 @@ export function flagged(data: ReportsFile) {
   return data.reports.filter((r) => r.severity !== "none" && r.severity !== "info");
 }
 
-/** Newest first, then most severe. */
+/** The scan plus the reports visitors added (lib/audits). The scan file is never modified. */
+export function withLive(data: ReportsFile, live: Report[]): ReportsFile {
+  const have = new Set(data.reports.map((r) => r.id));
+  return { ...data, reports: [...data.reports, ...live.filter((r) => !have.has(r.id))] };
+}
+
+/** When a report entered the ledger: the time a visitor added it, else the paper's own date (scan). */
+const enteredAt = (r: Report) => r.added_at ?? r.date ?? "";
+
+/** Most recently detected first (on-demand: when it was added), then most severe. */
 export function latestFlagged(data: ReportsFile, n: number) {
   return [...flagged(data)]
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || sevRank(b) - sevRank(a))
+    .sort((a, b) => enteredAt(b).localeCompare(enteredAt(a)) || sevRank(b) - sevRank(a))
     .slice(0, n);
 }
 

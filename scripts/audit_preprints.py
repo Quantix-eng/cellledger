@@ -51,14 +51,25 @@ class ApiError(Exception):
         self.status, self.message = status, message
 
 
+_DEADLINE = [None]  # time.monotonic() value after which no request starts (set by the web engine only)
+
+
+def set_deadline(seconds):
+    """Budget for every http_get that follows (a serverless function has a hard time limit). None = no limit."""
+    _DEADLINE[0] = None if seconds is None else time.monotonic() + seconds
+
+
 def http_get(url, params=None, retries=3, timeout=40, as_json=False):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     last = None
     for i in range(retries):
+        left = None if _DEADLINE[0] is None else _DEADLINE[0] - time.monotonic()
+        if left is not None and left < 2:
+            raise ApiError(504, "time budget exhausted")
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with urllib.request.urlopen(req, timeout=timeout if left is None else min(timeout, left)) as r:
                 body = r.read()
             return json.loads(body) if as_json else body
         except urllib.error.HTTPError as e:
@@ -635,11 +646,21 @@ def write_sample(recs, reports, seed):
 
 
 # ----------------------------------------------------------------------------- single paper / PDF
-def resolve_record(doi=None, pmid=None):
-    if doi:
+def resolve_record(doi=None, pmid=None, pmcid=None, ppr=None):
+    if ppr:
+        ppr = ppr.strip().upper()
+        if not re.fullmatch(r"PPR\d{3,12}", ppr):
+            raise ApiError(400, "Invalid preprint id. Expected something like PPR123456.")
+        q = f"EXT_ID:{ppr} AND SRC:PPR"
+    elif pmcid:
+        pmcid = pmcid.strip().upper()
+        if not re.fullmatch(r"PMC\d{1,9}", pmcid):
+            raise ApiError(400, "Invalid PMCID. Expected something like PMC1234567.")
+        q = f"PMCID:{pmcid}"
+    elif doi:
         doi = doi.strip().lower()
         doi = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", doi)
-        if not re.fullmatch(r"10\.\d{4,9}/\S+", doi):
+        if not re.fullmatch(r"10\.\d{4,9}/[^\s\"\\]{1,200}", doi):
             raise ApiError(400, "Invalid DOI. Expected something like 10.1101/2025.01.01.123456.")
         q = f'DOI:"{doi}"'
     else:
@@ -647,7 +668,16 @@ def resolve_record(doi=None, pmid=None):
         if not re.fullmatch(r"\d{1,9}", pmid):
             raise ApiError(400, "Invalid PMID. Expected digits only.")
         q = f"EXT_ID:{pmid} AND SRC:MED"
-    res = epmc_search(q, 5)
+    res = epmc_search(q, 5, page=5)  # pageSize 100 made this call 5-10 s slower for no benefit
+    # the search is fuzzy: keep only a record that really carries the requested identifier
+    if ppr:
+        res = [r for r in res if str(r.get("id") or "").upper() == ppr]
+    elif pmcid:
+        res = [r for r in res if (r.get("pmcid") or "").upper() == pmcid]
+    elif doi:
+        res = [r for r in res if (r.get("doi") or "").lower() == doi]
+    else:
+        res = [r for r in res if str(r.get("pmid") or "") == pmid]
     if not res:
         raise ApiError(404, "Paper not found in Europe PMC.")
     # prefer a record with full text

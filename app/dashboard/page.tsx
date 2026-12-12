@@ -4,7 +4,8 @@ import { LedgerTable, type TableRow } from "@/components/ledger/LedgerTable";
 import { DataState } from "@/components/ui/DataState";
 import { sourceLabel } from "@/lib/copy";
 import { cleanTitle, formatStamp, plural } from "@/lib/format";
-import { countedFindings, flagged, loadReports } from "@/lib/reports";
+import { loadMergedReports } from "@/lib/audits/merged";
+import { countedFindings, flagged } from "@/lib/reports";
 import type { Report } from "@/lib/schemas";
 
 export const metadata: Metadata = { title: "Ledger" };
@@ -39,12 +40,15 @@ function toRow(x: Report): TableRow {
     openalexUrl: oa?.openalex_id ?? null,
     citedAt: oa?.retrieved_at ?? null,
     targeted: (x.selection ?? "").startsWith("targeted"),
+    onDemand: x.origin === "on_demand",
   };
 }
 
 // Public and read-only by default (CLAUDE.md section 12, not yet confirmed). No author e-mails here.
-export default function Dashboard() {
-  const r = loadReports();
+export const revalidate = 300; // also revalidated right after a visitor adds a report
+
+export default async function Dashboard() {
+  const r = await loadMergedReports();
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
       <h1 className="text-3xl font-semibold tracking-tight">Ledger</h1>
@@ -53,8 +57,8 @@ export default function Dashboard() {
       ) : (
         <>
           <p className="mt-2 max-w-2xl text-ink-2">
-            {plural(flagged(r.data).length, "study", "studies")} where the scan of {formatStamp(r.data.meta.generated_at)} found
-            a listed cell line in the Methods section. Each one is a candidate for human review, not a verdict.
+            {plural(flagged(r.data).length, "study", "studies")} where the scan of {formatStamp(r.data.meta.generated_at)} or a check
+            requested on the site found a listed cell line in the Methods section. Each one is a candidate for human review, not a verdict.
           </p>
           <div className="mt-8">
             <LedgerTable rows={flagged(r.data).map(toRow)} />

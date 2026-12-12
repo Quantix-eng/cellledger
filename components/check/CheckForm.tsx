@@ -1,25 +1,60 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, FileText, FileUp, Loader2, X } from "lucide-react";
+import { ArrowRight, FileText, FileUp, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { parsePaperInput, type PaperRef } from "@/lib/parse-input";
 import { extractMethodsFromPdf, PdfError, type PdfExtraction } from "@/lib/pdf-extract";
 import { PDF_LIMITS } from "@/lib/pdf-methods";
 
-export type IndexEntry = { id: string; doi: string | null; pmid: string | null; ppr: string | null };
+export type IndexEntry = { id: string; doi: string | null; pmid: string | null; pmcid: string | null; ppr: string | null };
 
 type Outcome =
-  | { kind: "error"; message: string }
-  | { kind: "not_found"; ref: PaperRef }
+  | { kind: "error"; message: string; suggestPdf?: boolean }
+  | { kind: "analysing"; what: string }
   | { kind: "pdf_reading"; page: number; total: number }
-  | { kind: "pdf_done"; name: string; result: PdfExtraction }
+  | { kind: "pdf_unreadable"; name: string; result: PdfExtraction }
   | null;
 
 function lookup(index: IndexEntry[], ref: PaperRef) {
   return index.find((e) =>
-    ref.kind === "doi" ? e.doi === ref.value : ref.kind === "pmid" ? e.pmid === ref.value : e.ppr === ref.value,
+    ref.kind === "doi" ? e.doi === ref.value
+    : ref.kind === "pmid" ? e.pmid === ref.value
+    : ref.kind === "pmcid" ? e.pmcid === ref.value
+    : e.ppr === ref.value,
   );
+}
+
+// The server answers {error} with a clear message. Anything else (a platform timeout page, a dropped
+// connection) is turned into a plain sentence here, so the visitor never sees raw output.
+async function postAudit(body: unknown): Promise<{ ok: true; id: string } | { ok: false; message: string; status: number }> {
+  let res: Response;
+  try {
+    res = await fetch("/api/audit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(70_000),
+    });
+  } catch (e) {
+    const timeout = e instanceof DOMException && e.name === "TimeoutError";
+    return {
+      ok: false,
+      status: 0,
+      message: timeout
+        ? "The analysis is taking too long. Try again in a minute."
+        : "The server could not be reached. Check your connection and try again.",
+    };
+  }
+  const data = (await res.json().catch(() => null)) as { id?: unknown; error?: unknown } | null;
+  if (res.ok && data && typeof data.id === "string" && /^[A-Za-z0-9_.-]+$/.test(data.id)) return { ok: true, id: data.id };
+  const message =
+    typeof data?.error === "string" && data.error
+      ? data.error
+      : res.status === 504
+        ? "The analysis took too long. Try again in a minute."
+        : "The analysis failed. Try again later.";
+  return { ok: false, status: res.status, message };
 }
 
 function isPdf(f: File) {
@@ -28,7 +63,7 @@ function isPdf(f: File) {
 
 const sizeLabel = (b: number) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
 
-export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel: string | null }) {
+export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string | null }) {
   const router = useRouter();
   const inputId = useId();
   const msgId = useId();
@@ -54,33 +89,53 @@ export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel
   }
 
   async function checkPdf(f: File) {
+    let keepPending = false; // stay "pending" while the report page loads
     setPending(true);
     setOutcome({ kind: "pdf_reading", page: 0, total: 0 });
     try {
       const result = await extractMethodsFromPdf(f, (page, total) => setOutcome({ kind: "pdf_reading", page, total }));
-      // Next step (not built): send result.blocks, never the file, to the audit endpoint.
-      setOutcome({ kind: "pdf_done", name: f.name, result });
+      if (!result.hasText || result.blocks.length === 0) return setOutcome({ kind: "pdf_unreadable", name: f.name, result });
+      // Only the Methods text leaves the browser, never the file (CLAUDE.md section 12).
+      setOutcome({ kind: "analysing", what: "Checking the Methods text against the register…" });
+      const ans = await postAudit({ pdf: { title: f.name, blocks: result.blocks.map((b) => ({ text: b.text })) } });
+      if (!ans.ok) return setOutcome({ kind: "error", message: ans.message });
+      router.push(`/report/${encodeURIComponent(ans.id)}`);
+      keepPending = true;
     } catch (err) {
       setOutcome({
         kind: "error",
         message: err instanceof PdfError ? err.message : "This PDF could not be read.",
       });
     } finally {
-      setPending(false);
+      if (!keepPending) setPending(false);
     }
+  }
+
+  async function checkLink(raw: string) {
+    const parsed = parsePaperInput(raw);
+    if (!parsed.ok) return setOutcome({ kind: "error", message: parsed.message });
+    const hit = lookup(index, parsed.ref);
+    if (hit) {
+      setOutcome(null);
+      setPending(true);
+      return router.push(`/report/${encodeURIComponent(hit.id)}`);
+    }
+    // Not in the ledger yet: analyse it now and add it to the database.
+    setPending(true);
+    setOutcome({ kind: "analysing", what: "Fetching the full text from Europe PMC and reading its Methods section. This can take up to a minute." });
+    const ans = await postAudit({ input: raw });
+    if (!ans.ok) {
+      setPending(false);
+      return setOutcome({ kind: "error", message: ans.message, suggestPdf: ans.status === 422 || ans.status === 404 });
+    }
+    router.push(`/report/${encodeURIComponent(ans.id)}`);
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
     if (file) return void checkPdf(file);
-    const parsed = parsePaperInput(value);
-    if (!parsed.ok) return setOutcome({ kind: "error", message: parsed.message });
-    const hit = lookup(index, parsed.ref);
-    if (!hit) return setOutcome({ kind: "not_found", ref: parsed.ref });
-    setOutcome(null);
-    setPending(true);
-    router.push(`/report/${encodeURIComponent(hit.id)}`);
+    void checkLink(value);
   }
 
   return (
@@ -170,60 +225,49 @@ export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel
       </form>
 
       <div id={msgId} aria-live="polite" className="mt-3 text-left text-sm">
-        {outcome?.kind === "error" && <p className="text-center text-sev-critical">{outcome.message}</p>}
+        {outcome?.kind === "error" && (
+          <p role="alert" className="text-center text-sev-critical">
+            {outcome.message}
+            {outcome.suggestPdf && (
+              <>
+                {" "}
+                <button type="button" onClick={() => fileRef.current?.click()} className="link text-brand-strong">
+                  Upload the PDF instead
+                </button>
+              </>
+            )}
+          </p>
+        )}
+        {outcome?.kind === "analysing" && (
+          <p className="flex items-center justify-center gap-2 text-ink-2">
+            <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-brand" />
+            {outcome.what}
+          </p>
+        )}
         {outcome?.kind === "pdf_reading" && (
           <p className="flex items-center justify-center gap-2 text-ink-2">
             <Loader2 aria-hidden className="size-4 animate-spin text-brand" />
             {outcome.total ? `Reading page ${outcome.page} of ${outcome.total}…` : "Opening the PDF…"}
           </p>
         )}
-        {outcome?.kind === "pdf_done" && <PdfResult name={outcome.name} r={outcome.result} />}
-        {outcome?.kind === "not_found" && (
-          <div className="card px-4 py-3 text-ink-2">
-            <p className="text-ink">
-              <span className="font-mono">{outcome.ref.value}</span> is not in the ledger.
-            </p>
-            <p className="mt-1">
-              The ledger lists the preprints where the last scan{scanLabel ? ` (${scanLabel})` : ""} found a flagged
-              cell line. A preprint that is not listed may be clean, or may not have been scanned: we cannot tell which
-              yet. Checking a paper outside the scan is not available yet.
-            </p>
-          </div>
-        )}
+        {outcome?.kind === "pdf_unreadable" && <PdfProblem name={outcome.name} r={outcome.result} />}
       </div>
     </div>
   );
 }
 
-function PdfResult({ name, r }: { name: string; r: PdfExtraction }) {
-  const capped = r.pages > r.pagesRead;
+function PdfProblem({ name, r }: { name: string; r: PdfExtraction }) {
   return (
     <div className="card px-4 py-3 text-ink-2">
       {!r.hasText ? (
         <p className="text-ink">This PDF has no text layer (it may be a scanned image), so it cannot be checked.</p>
-      ) : r.blocks.length === 0 ? (
+      ) : (
         <>
           <p className="text-ink">No Methods section heading was found in {name}.</p>
           <p className="mt-1">CellLedger reads only the Methods section, so this PDF cannot be checked.</p>
         </>
-      ) : (
-        <>
-          <p className="flex items-center gap-2 text-ink">
-            <CheckCircle2 aria-hidden className="size-4 shrink-0 text-sev-none" />
-            Methods section found: {r.words.toLocaleString("en-US")} words.
-          </p>
-          <p className="mt-1">
-            Matching against the register is not available yet. Nothing was sent: the text stays in your browser.
-          </p>
-          <details className="mt-2">
-            <summary className="cursor-pointer text-brand-strong">Show the extracted Methods text</summary>
-            <div className="mt-2 max-h-64 space-y-2 overflow-y-auto rounded-lg border border-rule bg-paper p-3 text-[13px] leading-relaxed">
-              {r.blocks.map((b, i) => <p key={i}>{b.text}</p>)}
-            </div>
-          </details>
-        </>
       )}
-      {capped && <p className="mt-1 text-xs text-muted">Only the first {r.pagesRead} of {r.pages} pages were read.</p>}
+      {r.pages > r.pagesRead && <p className="mt-1 text-xs text-muted">Only the first {r.pagesRead} of {r.pages} pages were read.</p>}
     </div>
   );
 }

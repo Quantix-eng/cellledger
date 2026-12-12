@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     "/admin/**": ["./public/reports.json"],
     "/api/admin/**": ["./public/reports.json"],
     "/": ["./public/reports.json"],
+    "/dashboard": ["./public/reports.json"],
+    "/report/[id]": ["./public/reports.json"],
+    "/api/audit": ["./public/reports.json"],
   },
   async redirects() {
     // The cell line check moved from /cell-check: keep old links working.

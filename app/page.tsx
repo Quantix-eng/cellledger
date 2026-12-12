@@ -9,7 +9,8 @@ import { contactedIds } from "@/lib/contacts/public";
 import { APP_NAME } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
-import { flagged, latestFlagged, loadReports } from "@/lib/reports";
+import { loadMergedReports } from "@/lib/audits/merged";
+import { flagged, latestFlagged } from "@/lib/reports";
 import type { ReportsFile } from "@/lib/schemas";
 
 const CARDS = [
@@ -46,11 +47,11 @@ function scanned(data: ReportsFile) {
 
 // Re-rendered at most every 5 minutes (and right after an e-mail is sent) so the "Contacted"
 // status follows the contact store. Everything else still comes from public/reports.json.
-export const revalidate = 300;
+export const revalidate = 300; // also revalidated right after a visitor adds a report (lib/audits/service.ts)
 
 export default async function Home() {
   const contacted = await contactedIds();
-  const r = loadReports();
+  const r = await loadMergedReports();
   const data = r.state === "ok" ? r.data : null;
 
   const index: IndexEntry[] =
@@ -58,6 +59,7 @@ export default async function Home() {
       id: x.id,
       doi: x.doi?.toLowerCase() ?? null,
       pmid: x.pmid ?? null,
+      pmcid: x.pmcid?.toUpperCase() ?? null,
       ppr: x.europepmc_id?.toUpperCase() ?? null,
     })) ?? [];
   const demos = data ? demoCases(data) : [];

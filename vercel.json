@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/engine.py": {
+      "maxDuration": 60,
+      "includeFiles": "{data/cell_lines_db.json,scripts/*.py}"
+    },
+    "app/api/audit/route.ts": { "maxDuration": 60 }
+  }
+}

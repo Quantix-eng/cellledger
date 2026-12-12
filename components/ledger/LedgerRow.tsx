@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import Link from "next/link";
-import { STATUS, sourceLabel } from "@/lib/copy";
+import { ON_DEMAND, STATUS, sourceLabel } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
 import type { Report } from "@/lib/schemas";
 import { SeverityMark } from "./SeverityMark";
@@ -30,6 +30,9 @@ export function LedgerRow({ report, contacted = false }: { report: Report; conta
           {names.length > 0 && <span className="font-mono text-ink-2">{names.join(", ")}</span>}
           <span className="tnum">{formatDate(report.date)}</span>
           <span>· {contacted ? STATUS.contacted : STATUS.detected}</span>
+          {report.origin === "on_demand" && (
+            <span title={ON_DEMAND.publicNotice} className="rounded-md border border-brand/30 bg-brand-soft px-1.5 py-0.5 text-brand-strong">{ON_DEMAND.badge}</span>
+          )}
         </div>
       </div>
       <Link href={href} className="btn hidden shrink-0 sm:inline-flex">View report</Link>

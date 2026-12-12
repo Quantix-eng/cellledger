@@ -112,7 +112,19 @@ export const europepmcUrl = (id: string) => {
 // Report page (/report/[id]). Read top to bottom: verdict, what to do, evidence, sources.
 
 export const docTypeLabel = (r: { server?: string | null; doc_type?: string | null }) =>
-  r.server ? `${r.server} preprint` : r.doc_type === "preprint" ? "Preprint" : "Journal article";
+  r.doc_type === "uploaded_pdf" ? "Uploaded PDF"
+  : r.server ? `${r.server} preprint` : r.doc_type === "preprint" ? "Preprint" : "Journal article";
+
+// Reports a visitor asked for (origin on_demand / on_demand_pdf). Not part of the scan, not human-reviewed.
+export const ON_DEMAND = {
+  badge: "On request",
+  publicNotice:
+    "Checked on request. This report was produced automatically when a visitor submitted this paper. It is not part of the scheduled scan and no person has reviewed it.",
+  pdfBadge: "Private PDF report",
+  pdfNotice:
+    "Private report from an uploaded PDF. Only the Methods text read in your browser was analysed; the PDF itself was never uploaded. The text cannot be verified against the published paper, so this report is not listed in the ledger. Anyone with this link can open it. It is deleted after 30 days.",
+  checkedOn: "Checked on",
+};
 
 export const REPORT = {
   eyebrow: "Cell-line integrity report",
