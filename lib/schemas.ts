@@ -157,6 +157,12 @@ export const reportsFile = z.object({
     honesty: z.object({
       precision_recall: z.union([z.string(), validationMetrics]),
     }).loose().nullish(),
+    // Publication filter applied after the engine (scripts/audit_preprints.py apply_human_review).
+    human_review: z.object({
+      source: z.string(),
+      excluded_false_positives: z.array(z.object({ id: z.string(), reason: z.string() }).loose()),
+      str_flag_removed: z.array(z.object({ id: z.string(), cell_line: z.string(), reason: z.string() }).loose()),
+    }).loose().nullish(),
     limitations: z.array(z.string()),
     demo_candidates: z.record(z.string(), z.string().nullable()),
   }).loose(),

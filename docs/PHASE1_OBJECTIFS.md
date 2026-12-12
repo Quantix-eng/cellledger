@@ -47,7 +47,8 @@ Dernière mise à jour : 2026-12-12, 23:30 GMT (moteur v2, après l'étiquetage 
 
 ## Objectif 3. Export JSON
 
-- [x] `public/reports.json` : 87 rapports. Chaque rapport porte son jeu (`dataset` : tuning ou heldout) et son type (`doc_type`). La méta contient les sources, les comptes de littérature, un bloc `honesty`, les limites et les rejets par règle.
+- [x] `public/reports.json` : 87 rapports. Chaque rapport porte son jeu (`dataset` : tuning ou heldout) et son type (`doc_type`).
+  - Mise à jour 2026-12-12 : 67 rapports (63 signalés), held-out uniquement. Les 17 articles de réglage ne sont plus publiés. La revue humaine (`data/validation_sample_50.csv`) retire 3 faux positifs et 1 drapeau STR, journalisés dans `meta.human_review`. Statistiques inchangées (calculées avant ce filtre). La méta contient les sources, les comptes de littérature, un bloc `honesty`, les limites et les rejets par règle.
 - [x] Cas démo (`meta.demo_candidates`), tous de vrais articles **à relire par un humain avant la vidéo** :
   - critique : `43127129`, SMMC-7721 + affirmation STR, publié le 2026-12-03 ;
   - réparable : `42851861`, BT-20 (stock authentique ATCC HTB-19) ;

@@ -30,12 +30,13 @@ const CARDS = [
   },
 ];
 
-/** "709 of 1,216 papers fetched" from the scan counts, or the older papers_cached total. */
+/** "306 of 350 papers fetched" (held-out papers only: tuning papers are never published), or the older total. */
 function scanned(data: ReportsFile) {
   const by = data.meta.scan.papers_by_dataset_type_status;
   if (by) {
-    const all = Object.values(by).reduce((a, b) => a + b, 0);
-    const ok = Object.entries(by).filter(([k]) => k.endsWith("|ok")).reduce((a, [, n]) => a + n, 0);
+    const held = Object.entries(by).filter(([k]) => k.startsWith("heldout|"));
+    const all = held.reduce((a, [, n]) => a + n, 0);
+    const ok = held.filter(([k]) => k.endsWith("|ok")).reduce((a, [, n]) => a + n, 0);
     return `${ok.toLocaleString("en-US")} of ${plural(all, "paper")} fetched`;
   }
   const n = data.meta.scan.papers_cached;

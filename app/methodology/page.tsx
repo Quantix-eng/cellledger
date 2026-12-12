@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { DATA_ATTRIBUTION, OPENALEX_LABEL, SOURCES } from "@/lib/copy";
-import { loadReports } from "@/lib/reports";
+import { DATA_ATTRIBUTION, OPENALEX_LABEL, PUBLICATION, SOURCES } from "@/lib/copy";
+import { flagged, loadReports } from "@/lib/reports";
 import type { ValidationMetrics } from "@/lib/schemas";
 
 export const metadata: Metadata = { title: "Method and limits" };
@@ -143,12 +143,28 @@ export default function Methodology() {
           is not counted.
         </p>
         {r.state === "ok" && (
-          <p className="mt-2 text-sm text-muted">Data generated {day(r.data.meta.generated_at)}, {r.data.reports.length} studies flagged.</p>
+          <p className="mt-2 text-sm text-muted">Data generated {day(r.data.meta.generated_at)}, {flagged(r.data).length} studies flagged.</p>
         )}
         {r.state !== "ok" && (
           <p className="mt-2 text-sm text-sev-critical">The scan data could not be loaded{r.state === "invalid" ? `: ${r.reason}` : ""}.</p>
         )}
       </section>
+
+      {r.state === "ok" && (
+        <section aria-labelledby="published" className="mt-10">
+          <h2 id="published" className="text-xl font-semibold">{PUBLICATION.title}</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-2">
+            <li>{PUBLICATION.heldOut}</li>
+            {!!r.data.meta.human_review?.excluded_false_positives.length && (
+              <li>{PUBLICATION.excluded(r.data.meta.human_review.excluded_false_positives.length)}</li>
+            )}
+            {!!r.data.meta.human_review?.str_flag_removed.length && (
+              <li>{PUBLICATION.strRemoved(r.data.meta.human_review.str_flag_removed.length)}</li>
+            )}
+            <li>{PUBLICATION.statsNote}</li>
+          </ul>
+        </section>
+      )}
 
       {pr && typeof pr === "object" && <Measured m={pr} />}
       {typeof pr === "string" && (

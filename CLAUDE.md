@@ -50,7 +50,8 @@ Decision of the team (2026-12-12). Two raw files, both kept OUT of the public re
   - Alias modes come from the database: `off` (numbers only, descriptive phrases, misspelling or much more cited homonym, curated `HEK`), `strict` (5 characters or fewer, or a common English word: exact case + strong evidence), `normal`.
   - Every accepted mention needs cell-line evidence: RRID, a source (ATCC, cell bank, purchased from), a cell noun right after, a list introduced by "cell lines", or a key-resources table row. Every rejected candidate gets a written reason, counted in `reports.json`.
   - Homonyms: alias shared with a line outside the database -> `HOMONYM_VERIFY_ID`; several database lines -> `MULTIPLE_DB_CANDIDATES`; an RRID settles both.
-  - Tuning set (`data/raw/tuning_cache.jsonl`) is never used for statistics. Held-out set: `data/raw/methods_cache.jsonl`.
+  - Tuning set (`data/raw/tuning_cache.jsonl`) is never used for statistics and never published in `reports.json` (user decision 2026-12-12). Held-out set: `data/raw/methods_cache.jsonl`.
+  - Publication filter (`apply_human_review` in `scripts/audit_preprints.py`): a detection labelled `no` by a human in `data/validation_sample_50.csv` is not published; an `IMPOSSIBLE_STR_CLAIM` labelled `no` is removed from that finding. Logged in `meta.human_review`. Statistics use the engine output before this filter.
 - Only scan the Methods section: XML `<sec>` elements with `sec-type` or title matching `method`, `experimental`, `materials`. Not the abstract, not the discussion. A sentence that criticises the line (misidentified, ICLAC, avoid, not used...) is `FALSE_POSITIVE_AVOIDED`, severity `info`.
 - `IMPOSSIBLE_STR_CLAIM`: Table 1 line + a positive STR/authentication claim in Methods (not negated). `scope: local` (within 2 sentences) gives `critical`, `paper_wide` gives `high`. It is a contradiction candidate for a human, not proof: a paper may have used STR to find the contamination.
 

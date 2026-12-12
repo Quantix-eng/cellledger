@@ -614,3 +614,15 @@ export const CLEAN = {
   }),
 };
 export const CLASTR_URL = "https://www.cellosaurus.org/str-search/";
+
+// What the public ledger holds (methodology page). Numbers come from reports.json meta.human_review.
+export const PUBLICATION = {
+  title: "What is published",
+  heldOut:
+    "Only papers fetched after the detection rules were frozen are published. The papers used to write the rules (Incident 1) are kept out of the ledger and out of every statistic.",
+  excluded: (n: number) =>
+    `${plural(n, "detection")} removed after human review: the named line was not used as experimental material.`,
+  strRemoved: (n: number) =>
+    `${plural(n, "STR contradiction flag")} removed after human review: the paper did not claim STR authentication of the line.`,
+  statsNote: "Precision and other measures are computed on the engine output before this review, so the review does not improve them.",
+};
