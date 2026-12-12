@@ -1,27 +1,40 @@
 @import "tailwindcss";
 
-/* Design tokens. One neutral palette; colour is reserved for severity,
-   and severity is never shown by colour alone (label + shape). */
+/* Design tokens. Soft cool background, slate ink (never pure black), one brand blue.
+   Severity has its own soft tints and is never shown by colour alone (label + shape). */
 @theme {
-  --color-paper: #fafaf7;
+  --color-paper: #f5f7fb;
   --color-surface: #ffffff;
-  --color-ink: #18181b;
-  --color-ink-2: #3f3f46;
-  --color-muted: #71717a;
-  --color-rule: #e7e5df;
-  --color-rule-strong: #d4d2ca;
-  --color-mark: #fdf0c4;
+  --color-ink: #1c2333;
+  --color-ink-2: #4a5470;
+  --color-muted: #7d869e;
+  --color-rule: #e7eaf2;
+  --color-rule-strong: #d6dbe7;
 
-  --color-sev-critical: #a1161b;
-  --color-sev-high: #b0450c;
-  --color-sev-medium: #85620a;
-  --color-sev-low: #4b5563;
-  --color-sev-info: #8a8a86;
-  --color-sev-none: #2f6b45;
+  --color-brand: #4361ee;
+  --color-brand-strong: #3149d4;
+  --color-brand-2: #7b5cf5;
+  --color-brand-soft: #eef1fe;
+  --color-mark: #e2e8ff;
 
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --color-sev-critical: #b42318;
+  --color-sev-critical-soft: #fef1f0;
+  --color-sev-high: #c2410c;
+  --color-sev-high-soft: #fff3ea;
+  --color-sev-medium: #a16207;
+  --color-sev-medium-soft: #fdf8e3;
+  --color-sev-low: #475467;
+  --color-sev-low-soft: #f1f3f7;
+  --color-sev-info: #7d869e;
+  --color-sev-info-soft: #f4f5f8;
+  --color-sev-none: #067647;
+  --color-sev-none-soft: #ecfbf2;
+
+  --shadow-card: 0 1px 2px rgb(28 35 51 / 0.04), 0 4px 16px rgb(28 35 51 / 0.05);
+  --shadow-bar: 0 1px 2px rgb(28 35 51 / 0.05), 0 10px 30px rgb(67 97 238 / 0.10);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -32,30 +45,60 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "tnum" 1;
   }
   ::selection {
     background: var(--color-mark);
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
 }
 
 @utility link {
+  color: var(--color-brand-strong);
   text-decoration-line: underline;
-  text-decoration-color: var(--color-rule-strong);
+  text-decoration-color: color-mix(in srgb, var(--color-brand) 30%, transparent);
   text-underline-offset: 3px;
   &:hover {
-    text-decoration-color: var(--color-ink);
+    text-decoration-color: var(--color-brand);
   }
 }
 
 @utility eyebrow {
   font-size: 0.75rem;
   line-height: 1rem;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-muted);
+}
+
+@utility card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-rule);
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-card);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-surface);
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(28 35 51 / 0.04);
+  transition: border-color 0.15s, background-color 0.15s;
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-brand) 45%, var(--color-rule-strong));
+    background: var(--color-brand-soft);
+  }
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
 }
