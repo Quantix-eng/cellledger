@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 const ITEMS: { href: string; label: string; icon: LucideIcon; active: (p: string) => boolean }[] = [
   { href: "/dashboard", label: "Preprint ledger", icon: Rows3, active: (p) => p.startsWith("/dashboard") || p.startsWith("/report") },
   { href: "/#check", label: "Check a paper", icon: FileSearch, active: (p) => p === "/" },
-  { href: "/cell-check", label: "Cell line check", icon: FlaskConical, active: (p) => p.startsWith("/cell-check") },
+  { href: "/cell-line-check", label: "Cell line check", icon: FlaskConical, active: (p) => p.startsWith("/cell-line-check") },
 ];
 
 // Segmented control: a white "thumb" slides under the active tab, and follows the pointer on hover.

@@ -78,7 +78,7 @@ export default async function Home() {
           </div>
 
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <Link href="/cell-check" className="btn">
+            <Link href="/cell-line-check" className="btn">
               <FlaskConical aria-hidden className="size-4 text-brand" />
               Check by cell line
             </Link>

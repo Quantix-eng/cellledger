@@ -396,3 +396,158 @@ export const ADMIN = {
     origin: "Request refused: it did not come from this site.",
   },
 };
+// ---------------------------------------------------------------------------------------------
+// Cell line check (/cell-line-check). Pre-experiment lookup of one line in the merged register.
+
+// Catalogue pages whose URL pattern was checked on 2026-12-12 (ATCC as Cellosaurus links it;
+// DSMZ and JCRB by direct fetch). ECACC (404) and RIKEN (host unreachable) get no link: never guess one.
+const BANK_URL: Record<string, (id: string) => string> = {
+  ATCC: (id) => `https://www.atcc.org/products/${encodeURIComponent(id)}`,
+  DSMZ: (id) => `https://www.dsmz.de/collection/catalogue/details/culture/${encodeURIComponent(id)}`,
+  JCRB: (id) => `https://cellbank.nibn.go.jp/~cellbank/en/search_res_det.cgi?RNO=${encodeURIComponent(id)}`,
+};
+export const bankUrl = (bank: string, id: string) => BANK_URL[bank]?.(id) ?? null;
+export const cellosaurusSearchUrl = (q: string) => `https://www.cellosaurus.org/search?query=${encodeURIComponent(q)}`;
+export const doiUrl = (doi: string) => `https://doi.org/${doi}`;
+export const LITERATURE_COUNTS_URL = `${REPO_URL}/blob/main/data/literature_counts.json`;
+
+/** "ICLAC v14 Table 1: ..." badges. Wording of Table 1 follows the register's own header. */
+export const CELL_BADGE = {
+  CRITICAL_NO_STOCK: "ICLAC Table 1: No authentic stock",
+  ACTIONABLE_REPLACEMENT: "ICLAC Table 2: Authentic stock available",
+  CELLOSAURUS_CONTAMINATED: (v: string) => `Flagged by Cellosaurus v${v} (not in ICLAC v14 Register)`,
+  notListed: (iclac: string, cello: string) => `Not listed in ICLAC v${iclac} or Cellosaurus v${cello}`,
+};
+
+export const CELL_CHECK = {
+  eyebrow: "Pre-experiment check",
+  title: "Cell line check",
+  lead: "Before you order or use a cell line, see whether the ICLAC register or Cellosaurus lists it as misidentified, what it really is, and where an authentic stock can be found.",
+  placeholder: "Cell line name, synonym, Cellosaurus AC or catalogue number (ATCC, DSMZ…)",
+  label: "Cell line name, synonym, Cellosaurus accession or catalogue number",
+  loading: "Loading the register…",
+  scope: (n: number, iclac: string, cello: string) =>
+    `${n.toLocaleString("en-US")} lines: ICLAC v${iclac} Tables 1 and 2, plus lines that Cellosaurus v${cello} marks Contaminated or Misidentified.`,
+  examples: "Try:",
+  quick: [
+    { q: "SMMC-7721", label: "SMMC-7721", hint: "Table 1 · Critical" },
+    { q: "BT-20", label: "BT-20", hint: "Table 2 · Stock available" },
+    { q: "A549", label: "A549", hint: "Not listed" },
+  ],
+  noSuggestion: "No line in the register starts with this. Press Enter to check it anyway.",
+  several: (q: string) => `“${q}” is a name used by several lines in the register. Pick the one on your vial or order:`,
+
+  identityTitle: "Claimed versus actual identity",
+  claimed: "Claimed identity",
+  actual: "Actual identity",
+  t2Claimed: "Claimed identity (authentic stock)",
+  t2Actual: "Misidentified stocks are actually",
+  contaminant: "Contaminating line",
+  identityFromIclac: (v: string) => `Source: ICLAC Register v${v}.`,
+  identityFromCellosaurus: "Source: the Cellosaurus “Problematic cell line” comment.",
+  identityNotStated: "Neither register states the claimed and actual identity in a structured form. The Cellosaurus comment, as written:",
+  noIdentity: "No identity comparison is recorded for this line.",
+  unknown: "Unknown",
+  record: (v: string) => `Cellosaurus v${v} record`,
+  viaParent: "Derived from a parent line that is itself contaminated (Cellosaurus).",
+
+  usageTitle: "What this line can and cannot support",
+  invalidFor: "Invalid for",
+  usableFor: "Potentially usable for",
+  usageNote: "CellLedger guidance drawn from the register entry. It is not a rule published by ICLAC or Cellosaurus.",
+
+  actionTitle: "Authentic stock",
+  stockIntro: (v: string) => `ICLAC v${v} lists an authentic stock at:`,
+  stockOrder: "Order from this bank and authenticate by STR profiling on arrival.",
+  stockNoLink: "No verified link for this bank: see the Cellosaurus entry.",
+  searchedIsStock: (s: string) => `${s}, the number you searched, is the authentic stock listed by ICLAC.`,
+  searchedNotStock: (s: string) => `${s}, the number you searched, is not the authentic stock listed by ICLAC. Check where these vials came from.`,
+  noStock: (v: string) =>
+    `No authentic stock is known to the list contributors (ICLAC v${v}, Table 1). Every vial in circulation is expected to be the contaminating line.`,
+  alternatives: (type: string) =>
+    `To work on ${type}, choose another line of that type. CellLedger does not recommend a specific line: check that its own Cellosaurus entry has no “Problematic cell line” warning, and authenticate it.`,
+  alternativesLink: (type: string) => `Search ${type} lines in Cellosaurus`,
+  alternativesNone: "The claimed cell type is not recorded, so no search is suggested. Pick a line of your target type in Cellosaurus and check its entry.",
+  cellosaurusOnly: (iclac: string) =>
+    `This line is not in ICLAC v${iclac}, so no authentic stock is listed. Cellosaurus does not say whether one exists: read the entry before ordering.`,
+  discontinued: "discontinued",
+
+  evidenceTitle: "Evidence and affected studies",
+  iclacEvidence: (v: string) => `ICLAC v${v}`,
+  reportedBy: "Reported by",
+  references: "References",
+  noReference: "No PubMed ID in the register entry.",
+  iclacNotes: "Notes: read them on the ICLAC register",
+  cellosaurusEvidence: "Cellosaurus comment",
+  exposureTitle: "Mentions in recent open-access literature",
+  exposureTerm: (t: string) => `Full-text search for “${t}” only; other synonyms are not counted.`,
+  exposureJournals: "open-access journal articles",
+  exposurePreprints: "bioRxiv / medRxiv preprints",
+  exposureCaveat: "Full-text mentions, not confirmed uses: a mention can be a citation or a critique.",
+  exposureNone: "Not measured for this line: mention counts exist only for a few lines (L-02, SMMC-7721, BT-20...).",
+  exposureQueries: "Exact queries",
+  studiesTitle: "Papers in the CellLedger scan that name it",
+  studiesNotCounted: "Named only to criticise or exclude it (not counted)",
+  studiesNone: (date: string) => `No paper in the last scan (${date}) names this line in its Methods.`,
+  studiesCaveat: "The scan covers a sample of recent open-access papers, not the whole literature. A paper missing here has not been cleared.",
+
+  idsTitle: "Identifiers",
+  cellosaurusAc: "Cellosaurus AC",
+  iclacId: "ICLAC ID",
+  status: "Cellosaurus status",
+  synonyms: "Synonyms",
+  catalogue: "Catalogue numbers",
+  homonymOutside: "This name is also used by other Cellosaurus lines that are not flagged. Check the accession on your vial or order:",
+  homonymInside: "Other register lines share one of these names:",
+
+  notListedTitle: (q: string) => `“${q}” is not in the register`,
+  notListedScope: (iclac: string, cello: string) =>
+    `Not listed as misidentified or contaminated in ICLAC v${iclac} (Tables 1 and 2), and not marked Contaminated or Misidentified in Cellosaurus v${cello}.`,
+  notListedCaveat:
+    "This is not an authentication. Cellosaurus may still carry a weaker warning that this check leaves out (Possibly or Probably contaminated, Partially contaminated, Misclassified), the name may be spelled differently, and any culture can become contaminated in the lab.",
+  notListedStr: "Authenticate by STR profiling when the cells arrive and before you publish, and compare the profile with the Cellosaurus reference.",
+  notListedLink: (q: string) => `Look up ${q} in Cellosaurus`,
+  similar: "Similar names in the register:",
+};
+
+/** Two-column usage advice. Each item is plain text; nothing here is an ICLAC or Cellosaurus rule. */
+export function usageAdvice(
+  tier: Tier | null,
+  o: { name: string; claimed: string | null; actual: string | null; stock: string | null },
+): { invalid: string[]; usable: string[] } {
+  const claimed = o.claimed ?? "the originally claimed cell type";
+  const as = o.actual ? `its actual identity (${o.actual})` : "its actual identity";
+  const generic = "Generic technical tests that do not depend on the tissue of origin (for example a basic cytotoxicity assay or a transfection control).";
+  if (tier === "CRITICAL_NO_STOCK") {
+    return {
+      invalid: [
+        `Any model of ${claimed}: results describe the contaminating line, not that tissue or cancer.`,
+        "Markers, pathways or drug responses attributed to the claimed origin.",
+        `Reporting it as ${o.name} without stating that it is misidentified.`,
+      ],
+      usable: [generic, `Only if reported under ${as}, and after STR profiling of your own vials.`],
+    };
+  }
+  if (tier === "ACTIONABLE_REPLACEMENT") {
+    return {
+      invalid: [
+        `Work with a stock of unverified origin: some stocks in circulation are ${o.actual ?? "another line"}.`,
+        `Conclusions about ${claimed} from cells that were not STR-matched to the reference.`,
+      ],
+      usable: [
+        `Work on ${claimed} with cells from the authentic stock${o.stock ? ` (${o.stock})` : ""} and an STR profile that matches the Cellosaurus reference.`,
+        `If your stock turns out to be misidentified: ${generic.charAt(0).toLowerCase()}${generic.slice(1, -1)}, reported under ${as}.`,
+      ],
+    };
+  }
+  if (tier === "CELLOSAURUS_CONTAMINATED") {
+    return {
+      invalid: [
+        `Any model of ${claimed}, or of markers specific to it.`,
+        "Treating it as an authenticated line: no authentic stock is listed.",
+      ],
+      usable: [generic, `Only if reported under ${as}, and after STR profiling of your own vials.`],
+    };
+  }
+  return { invalid: [], usable: [] };
+}

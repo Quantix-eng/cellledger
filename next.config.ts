@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
     "/api/admin/**": ["./public/reports.json"],
     "/": ["./public/reports.json"],
   },
+  async redirects() {
+    // The cell line check moved from /cell-check: keep old links working.
+    return [{ source: "/cell-check", destination: "/cell-line-check", permanent: true }];
+  },
 };
 
 export default nextConfig;

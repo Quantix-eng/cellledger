@@ -40,7 +40,7 @@ export function SeverityMark({ severity, label }: { severity: Severity; label?: 
   );
 }
 
-const TIER_SEVERITY: Record<Tier, Severity> = {
+export const TIER_SEVERITY: Record<Tier, Severity> = {
   CRITICAL_NO_STOCK: "critical",
   ACTIONABLE_REPLACEMENT: "medium",
   CELLOSAURUS_CONTAMINATED: "low",
