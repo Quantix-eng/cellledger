@@ -46,9 +46,9 @@ export default function Home() {
   return (
     <>
       {/* 1. The main use: check one preprint */}
-      <section id="check" className="relative scroll-mt-16 overflow-hidden">
-        <DotWave className="absolute inset-x-0 top-0 h-full w-full opacity-80" />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-5 pt-20 pb-14 text-center sm:pt-28">
+      <section id="check" className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
+        <DotWave className="absolute inset-0 h-full w-full" />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pt-12 pb-6 text-center">
           <h1 className="bg-gradient-to-r from-[#24346f] via-brand to-brand-2 bg-clip-text pb-1 text-5xl font-semibold tracking-tight text-transparent sm:text-6xl">
             {APP_NAME}
           </h1>
@@ -73,7 +73,7 @@ export default function Home() {
                   key={d.key}
                   href={`/report/${encodeURIComponent(d.id)}`}
                   title={d.hint}
-                  className="rounded-md border border-rule bg-surface/80 px-2 py-0.5 text-xs text-ink-2 hover:border-brand/40 hover:text-brand-strong"
+                  className="rounded-md border border-rule-strong bg-surface px-2 py-0.5 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
                 >
                   {d.label}
                 </Link>
@@ -81,15 +81,15 @@ export default function Home() {
             </div>
           )}
 
-          <a href="#latest" className="mt-14 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
-            <ArrowDown aria-hidden className="size-3.5" />
-            Scroll
-          </a>
         </div>
+        <a href="#about" className="relative mx-auto mb-8 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
+          <ArrowDown aria-hidden className="size-3.5 motion-safe:animate-bounce" />
+          Scroll
+        </a>
       </section>
 
       {/* 2. What it does, for whom, how far to trust it */}
-      <section aria-label="About" className="mx-auto max-w-6xl px-5">
+      <section id="about" aria-label="About" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-8">
         <ul className="grid gap-5 sm:grid-cols-3">
           {CARDS.map(({ icon: Icon, title, body, href }) => (
             <li key={title} className="card p-6">
@@ -113,7 +113,8 @@ export default function Home() {
 
       {/* 3. The ledger */}
       <section aria-labelledby="latest-h" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5" id="latest">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="text-[13px] font-medium text-brand-strong">After the headlines</p>
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="latest-h" className="text-2xl font-semibold tracking-tight">Latest detected and contacted preprints</h2>
           {data && <p className="text-[13px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
         </div>

@@ -211,6 +211,8 @@ Decided by the user on 2026-12-12. Override any earlier wording in this file for
   - Default (not yet confirmed by the user): read-only and public. It shows no author e-mails.
 - **Section title:** "Dernier article détecté et contacté" is kept, as the user asked. The word "contacté" is shown only for a study where an e-mail was actually sent after human review. Otherwise the status is "détecté".
 - **Name:** "CellLedger", provisional.
+- **Top banner removed** (user, 2026-12-12). This overrides the "top banner" of section 5. The first screen shows only the header, the wordmark, the check bar and the dotted wave. The key phrase "After the headlines" is shown above the "Latest detected and contacted preprints" section.
+- **Check bar:** the left icon uploads a PDF (button or drag and drop). Until the PDF audit endpoint exists, the UI says so and the file never leaves the browser.
 
 Open points (not decided yet):
 

@@ -1,29 +1,63 @@
 "use client";
 
+import { FileSearch, FlaskConical, Rows3, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLayoutEffect, useRef, useState } from "react";
 
-const ITEMS = [
-  { href: "/dashboard", label: "Preprint ledger" },
-  { href: "/#check", label: "Check a paper", match: "/" },
-  { href: "/cell-check", label: "Cell line check" },
+const ITEMS: { href: string; label: string; icon: LucideIcon; active: (p: string) => boolean }[] = [
+  { href: "/dashboard", label: "Preprint ledger", icon: Rows3, active: (p) => p.startsWith("/dashboard") || p.startsWith("/report") },
+  { href: "/#check", label: "Check a paper", icon: FileSearch, active: (p) => p === "/" },
+  { href: "/cell-check", label: "Cell line check", icon: FlaskConical, active: (p) => p.startsWith("/cell-check") },
 ];
 
+// Segmented control: a white "thumb" slides under the active tab, and follows the pointer on hover.
 export function NavPills() {
   const path = usePathname();
+  const activeIndex = ITEMS.findIndex((it) => it.active(path));
+  const [hover, setHover] = useState<number | null>(null);
+  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const refs = useRef<(HTMLAnchorElement | null)[]>([]);
+
+  const target = hover ?? (activeIndex >= 0 ? activeIndex : null);
+
+  useLayoutEffect(() => {
+    const el = target != null ? refs.current[target] : null;
+    setThumb(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+  }, [target]);
+
   return (
-    <nav aria-label="Main" className="hidden rounded-xl border border-rule bg-paper/80 p-1 md:flex">
-      {ITEMS.map((it) => {
-        const active = path === (it.match ?? it.href) || (it.href !== "/#check" && path.startsWith(it.href));
+    <nav
+      aria-label="Main"
+      onMouseLeave={() => setHover(null)}
+      className="relative hidden items-center rounded-full border border-rule bg-paper p-1 shadow-[inset_0_1px_2px_rgb(28_35_51/0.06)] md:flex"
+    >
+      {thumb && (
+        <span
+          aria-hidden
+          className="absolute top-1 bottom-1 rounded-full border border-rule bg-surface shadow-[0_1px_3px_rgb(28_35_51/0.12)] transition-all duration-300 ease-out"
+          style={{ left: thumb.left, width: thumb.width }}
+        />
+      )}
+      {ITEMS.map((it, i) => {
+        const Icon = it.icon;
+        const on = i === activeIndex;
         return (
           <Link
             key={it.href}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
             href={it.href}
-            aria-current={active ? "page" : undefined}
-            className={`rounded-lg px-3.5 py-1.5 text-sm transition-colors ${
-              active ? "bg-surface text-ink shadow-[0_1px_2px_rgb(28_35_51/0.08)]" : "text-ink-2 hover:text-ink"
+            onMouseEnter={() => setHover(i)}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
+            aria-current={on ? "page" : undefined}
+            className={`relative z-10 flex items-center gap-2 rounded-full px-4 py-1.5 text-sm transition-colors ${
+              on ? "font-medium text-ink" : "text-ink-2 hover:text-ink"
             }`}
           >
+            <Icon aria-hidden className={`size-4 ${on ? "text-brand" : "text-muted"}`} />
             {it.label}
           </Link>
         );

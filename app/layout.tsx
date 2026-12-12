@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
-import { Header, KeyPhraseBanner } from "@/components/site/Header";
+import { Header } from "@/components/site/Header";
 import { APP_NAME } from "@/lib/copy";
 import { demoHref } from "@/lib/demos";
 import { loadReports } from "@/lib/reports";
@@ -21,7 +21,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <KeyPhraseBanner />
         <Header demoHref={demoHref(r.state === "ok" ? r.data : null)} />
         <main>{children}</main>
         <Footer />
