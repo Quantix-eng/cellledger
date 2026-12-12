@@ -28,6 +28,7 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_VERSION = 2  # 2: iclac_facts per entry + meta.schema_version
 EXPECTED = {"table1": 560, "table2": 48}  # from team notes, checked against the file
 
 # Only these Cellosaurus statuses count (explicit contamination / misidentification).
@@ -64,6 +65,32 @@ def parse_stock(text):
     return out
 
 
+def cell(r, col, name):
+    """One ICLAC cell as clean text, or None. 'None' and empty cells are None; 'Unknown' is kept."""
+    v = r[col[name]] if name in col else None
+    t = re.sub(r"\s+", " ", unicodedata.normalize("NFKC", str(v or ""))).strip()
+    return None if t in ("", "None") else t
+
+
+def iclac_facts(r, col):
+    """Factual columns only (user decision 2026-12-12): claimed vs actual identity, contaminating line,
+    who reported it and the reference IDs. The free-text 'Notes' column is NOT carried (CC BY-NC-ND:
+    the UI links to the register instead)."""
+    refs = cell(r, col, "Reference PubMed ID") or ""
+    contaminant_ac = col.get("Contaminating Cell Line, Cellosaurus AC")
+    return {
+        "claimed_species": cell(r, col, "Claimed Species"),
+        "claimed_cell_type": cell(r, col, "Claimed Cell Type"),
+        "contaminating_line": cell(r, col, "Contaminating Cell Line"),
+        "contaminating_ac": norm_ac(r[contaminant_ac]) if contaminant_ac is not None else [],
+        "actual_species": cell(r, col, "Actual Species"),
+        "actual_cell_type": cell(r, col, "Actual Cell Type"),
+        "reported_by": cell(r, col, "Misidentification Reported By"),
+        "reference_pubmed": list(dict.fromkeys(re.findall(r"(?<![\d.])\d{6,9}(?![\d.])", refs))),
+        "reference_doi": list(dict.fromkeys(re.findall(r"10\.\d{4,9}/[^\s;,]+", refs))),
+    }
+
+
 def load_iclac(path):
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     tables = {}
@@ -88,6 +115,7 @@ def load_iclac(path):
                 "acs": norm_ac(r[ac_col]),
                 "stock": parse_stock(r[col["Authentic Stock Location"]]) if "Authentic Stock Location" in col else [],
                 "homonym_tag": "Multiple cell lines with same name" in str(r[0]),
+                "facts": iclac_facts(r, col),
             })
         tables[key] = recs
     for k, n in EXPECTED.items():
@@ -314,6 +342,8 @@ def main():
             "iclac_id": (iclac_rec or {}).get("iclac_id") or obo_iclac,
             "iclac_table": 1 if ac in t1 else 2 if ac in t2 else None,
             "authentic_stock": (iclac_rec or {}).get("stock", []) if ac in t2 else [],
+            # ICLAC v14 factual columns (Table 1 and 2 only); null for Cellosaurus-only entries.
+            "iclac_facts": iclac_rec["facts"] if iclac_rec else None,
             "species": taxa,
             "sex": sex,
             "disease": disease,
@@ -323,6 +353,8 @@ def main():
 
     tiers = collections.Counter(e["tier"] for e in entries)
     meta = {
+        # Bump with lib/cell-lines.ts (frontend) when the shape of an entry changes.
+        "schema_version": SCHEMA_VERSION,
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "sources": [
             {"name": "Cellosaurus", "version": obo_version, "date": obo_date, "license": "CC BY 4.0",
@@ -331,8 +363,11 @@ def main():
              "url": "https://iclac.org/databases/cross-contaminations/",
              "citation": "Capes-Davis A et al. (2010) Check your cultures! A list of cross-contaminated or "
                          "misidentified cell lines. Int J Cancer 127(1):1-8. PMID 20143388",
-             "note": "Raw file is not redistributed. Only the table membership (1/2), the registration ID and "
-                     "catalogue references of authentic stocks are carried here."},
+             "license": "CC BY-NC-ND 4.0",
+             "note": "Raw file is not redistributed. Carried here: the table membership (1/2), the registration ID, "
+                     "catalogue references of authentic stocks, and the factual columns (claimed and actual species "
+                     "and cell type, contaminating line, reported by, reference PubMed IDs). The Notes column is "
+                     "not carried: read it on the register."},
         ],
         "selection_rules": {
             "cellosaurus_statuses_kept": sorted(ACCEPTED_STATUS),
