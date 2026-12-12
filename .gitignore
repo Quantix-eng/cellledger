@@ -18,3 +18,7 @@ __pycache__/
 
 # Fichiers locaux de Claude Code (runtime, pas du projet)
 .claude/
+
+# Données brutes volumineuses (Cellosaurus OBO = 118 Mo, > limite GitHub 100 Mo)
+cellosaurus.obo.txt
+data/raw/
