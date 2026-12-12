@@ -88,6 +88,8 @@ Priority rule from the team: a working workflow beats a big idea that does not w
 ## 7. Working rules for agents
 
 - Never print full CSV or JSON files to the terminal. Inspect at most 5 lines.
+- Never load a data file into your context (no full Read of a dataset, CSV, JSON, OBO, XLSX). Look only at the lines you need, or a small sample (`head`, `grep -m`, `awk`, a short script that prints aggregates). Large files (e.g. `cellosaurus.obo.txt`, 118 MB) are processed by scripts, never read by you.
+- Ask the user questions about the project whenever you have them. Also report problems and directions worth exploring on the concept itself (scope, claims, evidence, risks), not only implementation issues. Do not silently pick a default for a decision that changes the product.
 - Never commit `.env`, keys, tokens, or private notes. The folder `~/Desktop/blindspot-PREP-PRIVE/` is outside the repo; do not copy from it into the repo without asking.
 - Git: commit only new work with clear messages. Never rewrite history (no amend, rebase, force-push, filter-branch). The history is part of the submission.
 - Git binary: use `/usr/bin/git` if the Homebrew one fails. The auto-sync script already sets this.
