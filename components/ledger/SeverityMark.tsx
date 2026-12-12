@@ -1,0 +1,49 @@
+import type { Severity, Tier } from "@/lib/schemas";
+import { SEVERITY, TIER } from "@/lib/copy";
+
+// Each level has its own shape, so it reads without colour (CLAUDE.md 11.2).
+const COLOR: Record<Severity, string> = {
+  critical: "text-sev-critical",
+  high: "text-sev-high",
+  medium: "text-sev-medium",
+  low: "text-sev-low",
+  info: "text-sev-info",
+  none: "text-sev-none",
+};
+
+function Shape({ severity }: { severity: Severity }) {
+  const common = { width: 10, height: 10, viewBox: "0 0 10 10", "aria-hidden": true } as const;
+  switch (severity) {
+    case "critical":
+      return <svg {...common}><rect x="0.5" y="0.5" width="9" height="9" fill="currentColor" /></svg>;
+    case "high":
+      return <svg {...common}><path d="M5 0 L10 5 L5 10 L0 5 Z" fill="currentColor" /></svg>;
+    case "medium":
+      return <svg {...common}><path d="M5 0.5 L9.7 9.5 L0.3 9.5 Z" fill="currentColor" /></svg>;
+    case "low":
+      return <svg {...common}><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>;
+    case "info":
+      return <svg {...common}><path d="M1 5 H9" stroke="currentColor" strokeWidth="1.6" /></svg>;
+    case "none":
+      return <svg {...common}><path d="M1 5.2 L4 8 L9 2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>;
+  }
+}
+
+export function SeverityMark({ severity, label }: { severity: Severity; label?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm ${COLOR[severity]}`}>
+      <Shape severity={severity} />
+      <span className="font-medium">{label ?? SEVERITY[severity]}</span>
+    </span>
+  );
+}
+
+const TIER_SEVERITY: Record<Tier, Severity> = {
+  CRITICAL_NO_STOCK: "critical",
+  ACTIONABLE_REPLACEMENT: "medium",
+  CELLOSAURUS_CONTAMINATED: "low",
+};
+
+export function TierMark({ tier }: { tier: Tier }) {
+  return <SeverityMark severity={TIER_SEVERITY[tier]} label={TIER[tier].short} />;
+}

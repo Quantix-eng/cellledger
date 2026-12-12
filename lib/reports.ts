@@ -11,6 +11,8 @@ export type ReportsState =
   | { state: "missing" }
   | { state: "invalid"; reason: string };
 
+// Every page that reads this is prerendered (SSG), so no read happens at runtime: the reads are
+// excluded from file tracing, otherwise the whole repo (incl. raw data) would be traced.
 // CELLLEDGER_REPORTS_PATH lets a developer point at a local fixture outside the repo.
 // The auto-sync commits everything in the repo, so fixtures must never live in public/.
 function reportsPath() {
@@ -19,10 +21,10 @@ function reportsPath() {
 
 export const loadReports = cache((): ReportsState => {
   const p = reportsPath();
-  if (!existsSync(p)) return { state: "missing" };
+  if (!existsSync(/*turbopackIgnore: true*/ p)) return { state: "missing" };
   let raw: unknown;
   try {
-    raw = JSON.parse(readFileSync(p, "utf-8"));
+    raw = JSON.parse(readFileSync(/*turbopackIgnore: true*/ p, "utf-8"));
   } catch {
     return { state: "invalid", reason: "reports.json is not valid JSON." };
   }

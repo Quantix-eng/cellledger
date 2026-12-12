@@ -25,7 +25,8 @@ export function parsePaperInput(input: string): ParseResult {
   if (m) {
     let doi = decodeURIComponent(m[1]);
     // bioRxiv / medRxiv links: .../10.1101/2025.01.02.123456v2.full.pdf -> 10.1101/2025.01.02.123456
-    if (/^10\.1101\//.test(doi)) doi = doi.replace(/(v\d+)?(\.full(\.pdf|-text)?|\.abstract|\.supplementary-material)?\/?$/i, "");
+    // (bioRxiv also issues DOIs under 10.64898, seen in the scan data)
+    if (/(bio|med)rxiv\.org/i.test(s) || /^10\.(1101|64898)\//.test(doi)) doi = doi.replace(/(v\d+)?(\.full(\.pdf|-text)?|\.abstract|\.supplementary-material)?\/?$/i, "");
     doi = doi.replace(/[.,;)\]]+$/, "");
     return { ok: true, ref: { kind: "doi", value: doi.toLowerCase() } };
   }
