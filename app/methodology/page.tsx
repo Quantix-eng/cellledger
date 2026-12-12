@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { DATA_ATTRIBUTION, OPENALEX_LABEL, PUBLICATION, SOURCES } from "@/lib/copy";
-import { flagged, loadReports } from "@/lib/reports";
+import { CITATION_EXPOSURE, DATA_ATTRIBUTION, OPENALEX_LABEL, PUBLICATION, SOURCES } from "@/lib/copy";
+import { citationCoverage, flagged, loadReports } from "@/lib/reports";
 import type { ValidationMetrics } from "@/lib/schemas";
 
 export const metadata: Metadata = { title: "Method and limits" };
@@ -201,6 +201,15 @@ export default function Methodology() {
             articles, bioRxiv and medRxiv preprints). Citation exposure:{" "}
             <a className="link" href={SOURCES.openalex.url}>OpenAlex</a> <code>cited_by_count</code> of each paper, a
             dated snapshot of {OPENALEX_LABEL}. Recent papers have had little time to be cited.
+            {r.state === "ok" && (() => {
+              const c = citationCoverage(r.data);
+              return (
+                <>
+                  {" "}{CITATION_EXPOSURE.coverage(c)}
+                  {c.from && ` Retrieved ${c.from === c.to ? c.from : `${c.from} to ${c.to}`}.`}
+                </>
+              );
+            })()}
           </li>
         </ul>
       </section>

@@ -3,6 +3,7 @@ import { SeverityMark } from "@/components/ledger/SeverityMark";
 import { REPORT, STATUS, VERIFY, verdictDetail, verdictHeadline } from "@/lib/copy";
 import { parseIdentity } from "@/lib/identity";
 import type { Finding, Report, Severity } from "@/lib/schemas";
+import { CitationExposureLine } from "./CitationExposure";
 import { IdentityCompare } from "./IdentityCompare";
 
 // Colour is a second channel only: the band repeats the severity badge, which carries label and shape.
@@ -53,6 +54,7 @@ export function Verdict({ rep, counted }: { rep: Report; counted: Finding[] }) {
           )}
           {detail && <p className="mt-3 text-[15px] text-ink-2">{detail}</p>}
           {counted.length > 0 && <p className="mt-4 text-sm text-muted">{REPORT.caveat}</p>}
+          <CitationExposureLine oa={rep.openalex} className="mt-3" />
         </div>
 
         {counted.length > 0 && (

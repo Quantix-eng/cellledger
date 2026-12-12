@@ -21,6 +21,9 @@ export const CITATION_EXPOSURE = {
     unavailable: "OpenAlex unavailable at scan time",
     missing: "not looked up yet",
   } as Record<string, string>,
+  coverage: (c: { total: number; found: number; zero: number; median: number | null; max: number | null }) =>
+    `Measured on the ${c.total} published reports: ${c.found} found in OpenAlex, ${c.zero} cited by no paper yet, ` +
+    `median ${c.median ?? "n/a"}, maximum ${c.max ?? "n/a"}.`,
 };
 
 export const TIER: Record<Tier, { short: string; long: string; advice: string }> = {

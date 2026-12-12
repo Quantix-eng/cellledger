@@ -34,3 +34,28 @@ export function CitationExposure({ oa }: { oa: OpenAlex }) {
     </div>
   );
 }
+
+/** Same fact as one sentence, for the verdict block at the top of a report (visible first on mobile too). */
+export function CitationExposureLine({ oa, className = "" }: { oa: OpenAlex; className?: string }) {
+  const ok = oa?.status === "ok" && oa.cited_by_count != null;
+  return (
+    <p className={`text-sm text-muted ${className}`}>
+      <a className="hover:text-ink" href={SOURCES.openalex.url}>{CITATION_EXPOSURE.title}</a>:{" "}
+      {ok ? (
+        <>
+          <span className="text-ink">
+            Cited by{" "}
+            {oa.openalex_id ? (
+              <a className="link" href={oa.openalex_id}>{plural(oa.cited_by_count!, "paper")}</a>
+            ) : (
+              plural(oa.cited_by_count!, "paper")
+            )}
+          </span>{" "}
+          ({OPENALEX_LABEL}).
+        </>
+      ) : (
+        <>{CITATION_EXPOSURE.status[oa?.status ?? "missing"] ?? CITATION_EXPOSURE.status.unavailable}.</>
+      )}
+    </p>
+  );
+}
