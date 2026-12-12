@@ -44,7 +44,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
               <ExternalLink aria-hidden className="size-3.5 text-muted" />
             </a>
           </div>
-          <p className="mt-4 text-[15px] text-ink-2">{CLEAN.lead}</p>
+          <p className="mt-4 text-[15px] text-ink-2">{line.warn ? CLEAN.leadWarn : CLEAN.lead}</p>
           {record && (
             <p className="mt-2 text-sm text-muted">
               {CLEAN.record(cello)}: <span className="text-ink-2">{record}</span>
@@ -64,7 +64,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-6">
-          <Panel icon={<BadgeCheck className="size-[18px]" />} title={CLEAN.evidenceTitle}>
+          <Panel icon={<BadgeCheck className="size-[18px]" />} title={line.warn ? CLEAN.evidenceTitleWarn : CLEAN.evidenceTitle}>
             <ul className="space-y-2.5">
               <Check ok>
                 {CLEAN.notInIclac(data.iclac_version)}{" "}

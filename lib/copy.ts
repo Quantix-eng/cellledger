@@ -574,9 +574,11 @@ export const CLEAN = {
   badgeWarn: (cello: string, status: string) => `Cellosaurus v${cello} caution: ${status.length > 48 ? status.slice(0, 47) + "…" : status}`,
   badgeShort: "Not flagged",
   lead: "No known identity problem. This is not an authentication: check your own vials.",
+  leadWarn: "Not in the ICLAC register, but Cellosaurus carries a weaker warning on this line (below). Read it before use.",
   record: (v: string) => `Cellosaurus v${v} record`,
   from: (site: string) => `from ${site.toLowerCase()}`,
   evidenceTitle: "Why no problem is known",
+  evidenceTitleWarn: "What is known",
   notInIclac: (v: string) => `Not in ICLAC v${v} Tables 1 and 2 (lines known to be misidentified).`,
   withdrawn: (id: string) =>
     `Reviewed by ICLAC and withdrawn from the register (${id}, Table 3): initially believed to be misidentified, then shown not to be.`,
