@@ -19,6 +19,7 @@ const evidence = z.object({
   alias: z.string(),
   section: z.string(),
   criticism_context: z.boolean(),
+  evidence_type: z.string().nullish(), // why the name was read as a cell line (rrid, source, cell_noun...)
 });
 export type Evidence = z.infer<typeof evidence>;
 
@@ -42,6 +43,11 @@ const finding = z.object({
   authentic_stock: z.array(bankRef).nullish(),
   catalogue: z.array(bankRef.extend({ discontinued: z.boolean() })),
   shared_with: z.array(z.string()).default([]), // not written by every scan version
+  // Engine v2 names: lines outside the database that share the alias, and the database lines
+  // the alias could mean (MULTIPLE_DB_CANDIDATES). Empty when the match is unambiguous.
+  shared_with_other_lines: z.array(z.string()).default([]),
+  candidates: z.array(z.object({ ac: z.string(), name: z.string(), tier })).default([]),
+  confidence: z.string().nullish(),
 });
 export type Finding = z.infer<typeof finding>;
 
@@ -68,7 +74,8 @@ export const report = z.object({
   methods_status: z.string(),
   severity,
   findings: z.array(finding),
-  stats: z.object({ sentences: z.number(), str_claims: z.number() }).partial(),
+  doc_type: z.string().nullish(), // "journal_article" | "preprint"
+  stats: z.object({ sentences: z.number(), str_claims: z.number(), engine: z.string() }).partial(),
   openalex: openalex.nullish(),
 });
 export type Report = z.infer<typeof report>;

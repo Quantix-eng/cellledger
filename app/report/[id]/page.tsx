@@ -1,15 +1,16 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CitationExposure } from "@/components/evidence/CitationExposure";
 import { FindingCard } from "@/components/evidence/FindingCard";
+import { NextSteps } from "@/components/evidence/NextSteps";
+import { PaperFacts } from "@/components/evidence/PaperFacts";
+import { Verdict } from "@/components/evidence/Verdict";
 import { lineNames } from "@/components/ledger/LedgerRow";
-import { SeverityMark } from "@/components/ledger/SeverityMark";
 import { DataState } from "@/components/ui/DataState";
-import { europepmcUrl, METHODS_STATUS, STATUS } from "@/lib/copy";
-import { cleanTitle, formatDate, formatStamp, plural } from "@/lib/format";
+import { docTypeLabel, REPORT } from "@/lib/copy";
+import { cleanTitle, formatDate } from "@/lib/format";
 import { countedFindings, findReport, loadReports } from "@/lib/reports";
-import type { Report } from "@/lib/schemas";
 
 export const dynamicParams = false;
 
@@ -28,13 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: rep ? `Report: ${lineNames(rep).join(", ") || cleanTitle(rep.title)}` : "Report" };
 }
 
-function verdict(rep: Report) {
-  const n = countedFindings(rep).length;
-  if (rep.severity === "none") return "No listed cell line was found in the Methods section.";
-  if (n === 0) return "A listed cell line is named, but only to criticise or exclude it. It is not counted.";
-  return `${plural(n, "listed cell line")} named in the Methods section.`;
-}
-
+// Reading order, most to least important:
+//   1. what this page is and which paper      (header)
+//   2. the answer in one glance               (verdict)
+//   3. what to do, by reader                  (next steps)
+//   4. the evidence, one card per cell line   (findings) + paper and scan facts (sidebar)
 export default async function ReportPage({ params }: Props) {
   const { id } = await params;
   const r = loadReports();
@@ -48,62 +47,56 @@ export default async function ReportPage({ params }: Props) {
   const notCounted = rep.findings.filter((f) => f.severity === "info");
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12">
-      <Link href="/dashboard" className="text-sm text-muted hover:text-ink">← Ledger</Link>
+    <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
+      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+        <ArrowLeft aria-hidden className="size-4" /> {REPORT.back}
+      </Link>
 
-      <header className="mt-6">
-        <p className="text-sm text-muted">
-          {rep.server ?? "Preprint"} · {formatDate(rep.date)}
-          {rep.doi && (
-            <>
-              {" · "}
-              <a className="link font-mono" href={rep.url ?? `https://doi.org/${rep.doi}`}>{rep.doi}</a>
-            </>
-          )}
+      <header className="mt-6 max-w-4xl">
+        <p className="eyebrow text-brand-strong">{REPORT.eyebrow}</p>
+        <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]">{cleanTitle(rep.title)}</h1>
+        <p className="mt-2 text-sm text-muted">
+          {docTypeLabel(rep)} · {formatDate(rep.date)}
         </p>
-        <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">
-          {cleanTitle(rep.title)}
-        </h1>
+        <p className="mt-3 text-[15px] text-ink-2">{REPORT.intro}</p>
       </header>
 
-      <section aria-label="Summary" className="card mt-8 px-5 py-4">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <SeverityMark severity={rep.severity} />
-          <p className="text-[15px] text-ink">{verdict(rep)}</p>
-          <span className="ml-auto text-sm text-muted">{STATUS.detected}</span>
-        </div>
-        <dl className="mt-3 grid gap-x-6 gap-y-1 border-t border-rule pt-3 text-sm sm:grid-cols-2">
-          <div><dt className="inline text-muted">Scanned: </dt><dd className="inline">{METHODS_STATUS[rep.methods_status] ?? rep.methods_status}</dd></div>
-          <div><dt className="inline text-muted">Scan date: </dt><dd className="inline">{formatStamp(r.data.meta.generated_at)}</dd></div>
-          <CitationExposure oa={rep.openalex} />
-          {rep.europepmc_id && (
-            <div className="sm:col-span-2">
-              <dt className="inline text-muted">Full text: </dt>
-              <dd className="inline"><a className="link" href={europepmcUrl(rep.europepmc_id)}>Europe PMC {rep.europepmc_id}</a></dd>
-            </div>
+      <div className="mt-8">
+        <Verdict rep={rep} counted={counted} />
+      </div>
+
+      {counted.length > 0 && <NextSteps rep={rep} counted={counted} />}
+
+      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-12">
+          {counted.length > 0 && (
+            <section aria-labelledby="findings">
+              <h2 id="findings" className="text-lg font-semibold tracking-tight">
+                {REPORT.findingsTitle} <span className="tnum font-normal text-muted">({counted.length})</span>
+              </h2>
+              <div className="mt-4 space-y-6">
+                {counted.map((f) => <FindingCard key={f.ac} f={f} />)}
+              </div>
+            </section>
           )}
-        </dl>
-      </section>
 
-      {counted.length > 0 && (
-        <section aria-label="Flagged cell lines" className="mt-10 space-y-6">
-          {counted.map((f) => <FindingCard key={f.ac} f={f} />)}
-        </section>
-      )}
+          {notCounted.length > 0 && (
+            <section aria-labelledby="not-counted">
+              <h2 id="not-counted" className="text-lg font-semibold tracking-tight">{REPORT.notCountedTitle}</h2>
+              <p className="mt-1 text-sm text-muted">{REPORT.notCountedIntro}</p>
+              <div className="mt-4 space-y-4">
+                {notCounted.map((f) => <FindingCard key={f.ac} f={f} compact />)}
+              </div>
+            </section>
+          )}
 
-      {notCounted.length > 0 && (
-        <section aria-labelledby="not-counted" className="mt-10">
-          <h2 id="not-counted" className="eyebrow">Named but not counted</h2>
-          <div className="mt-3 space-y-6">
-            {notCounted.map((f) => <FindingCard key={f.ac} f={f} />)}
-          </div>
-        </section>
-      )}
+          {rep.findings.length === 0 && (
+            <p className="text-sm text-muted">No sentence to show: nothing from the register was named in the Methods.</p>
+          )}
+        </div>
 
-      <p className="mt-10 border-t border-rule pt-4 text-sm text-muted">
-        A match means the name appears in the Methods section. It does not prove the cells used were the misidentified
-        stock. Read the paper before drawing a conclusion. <Link className="link" href="/methodology">Method and limits</Link>.
-      </p>
+        <PaperFacts rep={rep} scannedAt={r.data.meta.generated_at} />
+      </div>
     </div>
   );
 }
