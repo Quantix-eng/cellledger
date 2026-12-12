@@ -8,6 +8,7 @@ import { APP_NAME } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
 import { flagged, latestFlagged, loadReports } from "@/lib/reports";
+import type { ReportsFile } from "@/lib/schemas";
 
 const CARDS = [
   {
@@ -27,6 +28,18 @@ const CARDS = [
     href: "/methodology",
   },
 ];
+
+/** "709 of 1,216 papers fetched" from the scan counts, or the older papers_cached total. */
+function scanned(data: ReportsFile) {
+  const by = data.meta.scan.papers_by_dataset_type_status;
+  if (by) {
+    const all = Object.values(by).reduce((a, b) => a + b, 0);
+    const ok = Object.entries(by).filter(([k]) => k.endsWith("|ok")).reduce((a, [, n]) => a + n, 0);
+    return `${ok.toLocaleString("en-US")} of ${plural(all, "paper")} fetched`;
+  }
+  const n = data.meta.scan.papers_cached;
+  return n == null ? null : plural(n, "paper");
+}
 
 export default function Home() {
   const r = loadReports();
@@ -153,8 +166,8 @@ export default function Home() {
             <li>Only the Methods section is read. A name match is not proof that the cells were the misidentified stock.</li>
             {data && (
               <li>
-                Offline scan of {plural(data.meta.scan.papers_cached, "bioRxiv and medRxiv preprint")} from Europe PMC,
-                not real time.
+                Offline scan of open-access journal articles and bioRxiv/medRxiv preprints from Europe
+                PMC{scanned(data) && <>: Methods section read in {scanned(data)}</>}, not real time.
               </li>
             )}
             <li>Built with Claude Code. No AI model decides a flag.</li>

@@ -51,6 +51,16 @@ export const STR_SCOPE = {
   paper_wide: "The claim is elsewhere in Methods, not next to the cell line name.",
 };
 
+// Europe PMC gives no server for journal articles (SRC:MED); preprints carry bioRxiv / medRxiv.
+export const sourceLabel = (server: string | null | undefined) => server || "Journal article";
+
+// How a study entered the scan (reports.json `selection`). Targeted ones were searched by line name,
+// so they are not a random sample: keep the distinction visible.
+export const SELECTION = {
+  general: "General scan",
+  targeted: "Targeted search by line name",
+};
+
 export const SEVERITY: Record<Severity, string> = {
   critical: "Critical",
   high: "High",

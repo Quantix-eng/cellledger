@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import Link from "next/link";
-import { STATUS } from "@/lib/copy";
+import { STATUS, sourceLabel } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
 import type { Report } from "@/lib/schemas";
 import { SeverityMark } from "./SeverityMark";
@@ -25,7 +25,7 @@ export function LedgerRow({ report }: { report: Report }) {
           {cleanTitle(report.title)}
         </Link>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-          <span className="rounded-md border border-rule bg-paper px-1.5 py-0.5 font-mono">{report.server ?? "Preprint"}</span>
+          <span className="rounded-md border border-rule bg-paper px-1.5 py-0.5 font-mono">{sourceLabel(report.server)}</span>
           <SeverityMark severity={report.severity} />
           {names.length > 0 && <span className="font-mono text-ink-2">{names.join(", ")}</span>}
           <span className="tnum">{formatDate(report.date)}</span>

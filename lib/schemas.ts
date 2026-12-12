@@ -41,7 +41,7 @@ const finding = z.object({
   evidence_pubmed: z.array(z.string()),
   authentic_stock: z.array(bankRef).nullish(),
   catalogue: z.array(bankRef.extend({ discontinued: z.boolean() })),
-  shared_with: z.array(z.string()),
+  shared_with: z.array(z.string()).default([]), // not written by every scan version
 });
 export type Finding = z.infer<typeof finding>;
 
@@ -97,10 +97,13 @@ export const reportsFile = z.object({
     }),
     scan: z.object({
       source: z.string(),
-      papers_cached: z.number(),
+      // Older scans wrote papers_cached / methods_status / severity; since the held-out split the
+      // scan writes papers_by_dataset_type_status ("dataset|doc_type|status" -> count) instead.
+      papers_cached: z.number().nullish(),
       papers_general_sample: z.number().nullish(),
-      methods_status: z.record(z.string(), z.number()),
-      severity: z.record(z.string(), z.number()),
+      methods_status: z.record(z.string(), z.number()).nullish(),
+      severity: z.record(z.string(), z.number()).nullish(),
+      papers_by_dataset_type_status: z.record(z.string(), z.number()).nullish(),
     }).loose(),
     limitations: z.array(z.string()),
     demo_candidates: z.record(z.string(), z.string().nullable()),
