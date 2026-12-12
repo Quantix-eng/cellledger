@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Design tokens. One neutral palette; colour is reserved for severity,
+   and severity is never shown by colour alone (label + shape). */
+@theme {
+  --color-paper: #fafaf7;
+  --color-surface: #ffffff;
+  --color-ink: #18181b;
+  --color-ink-2: #3f3f46;
+  --color-muted: #71717a;
+  --color-rule: #e7e5df;
+  --color-rule-strong: #d4d2ca;
+  --color-mark: #fdf0c4;
+
+  --color-sev-critical: #a1161b;
+  --color-sev-high: #b0450c;
+  --color-sev-medium: #85620a;
+  --color-sev-low: #4b5563;
+  --color-sev-info: #8a8a86;
+  --color-sev-none: #2f6b45;
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 1;
+  }
+  ::selection {
+    background: var(--color-mark);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}

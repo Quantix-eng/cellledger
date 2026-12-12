@@ -11,8 +11,14 @@ Priorité : A = bloque la soumission, B = améliore le score, C = si tu as le te
 - **Quoi.** `Cross-Contaminations_v14_distribution.xlsx` a été commité puis poussé par l'auto-sync à 18:22 GMT sur `Quantix-eng/cellledger` (dépôt public). Il n'est plus suivi depuis, mais il reste dans l'historique.
 - **Pourquoi.** Tu as indiqué que la licence ICLAC est CC BY-NC-ND et que le fichier brut ne devait pas être redistribué. Je n'ai pas pu vérifier cette licence : le fichier n'en contient aucune.
 - **À faire.**
-  1. Ouvre https://iclac.org/databases/cross-contaminations/ et cherche la mention de licence ou de conditions de réutilisation. Copie ici la phrase exacte : `...`
-  2. Si elle autorise la redistribution (ou si la mention n'existe pas) : ne rien faire de plus, je cite la source.
+  1. Ouvre https://iclac.org/databases/cross-contaminations/ et cherche la mention de licence ou de conditions de réutilisation. Copie ici la phrase exacte : "The ICLAC Register of Misidentified Cell Lines is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.
+
+Attribution should be to the ICLAC Register of Misidentified Cell Lines (iclac.org/databases/cross-contaminations/).
+Researchers are advised to always use the ICLAC website to download the dataset, ensuring that they view the current and correct version.
+ICLAC takes no responsibility for any errors or omissions in the Register due to modifications by the end user.
+Researchers are advised not to modify the entries listed, but to contact ICLAC to request changes using the Contact Us page.
+Journals, funding bodies and other organisations are welcome to link to the dataset. Organisations are advised to link to this page (iclac.org/databases/cross-contaminations/), allowing users to access the latest version." --> Je pense qu'il ne faut rien faire, simplement citer la source.
+  2. Si elle autorise la redistribution (ou si la mention n'existe pas) : ne rien faire de plus, je cite la source. 
   3. Si elle l'interdit : le choix est à toi. Purger l'historique est contraire à la règle du projet et le concours demande l'historique complet. Alternative : écrire à ICLAC (info@iclac.org, adresse donnée dans le fichier) pour demander l'autorisation, et le dire dans la soumission.
 - **Débloque.** La question de savoir si `data/cell_lines_db.json` peut garder les champs issus d'ICLAC (niveau Table 1/2, identifiant ICLAC, stock authentique).
 

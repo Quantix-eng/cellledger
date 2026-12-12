@@ -1,0 +1,107 @@
+// Contract with the Python output (scripts/audit_preprints.py, SCHEMA_VERSION = 1).
+// If the Python side changes the shape, bump schema_version there and here together.
+import { z } from "zod";
+
+export const SCHEMA_VERSION = 1;
+
+export const SEVERITIES = ["none", "info", "low", "medium", "high", "critical"] as const;
+export const severity = z.enum(SEVERITIES);
+export type Severity = z.infer<typeof severity>;
+
+export const TIERS = ["CRITICAL_NO_STOCK", "ACTIONABLE_REPLACEMENT", "CELLOSAURUS_CONTAMINATED"] as const;
+export const tier = z.enum(TIERS);
+export type Tier = z.infer<typeof tier>;
+
+const evidence = z.object({
+  sentence: z.string(),
+  match: z.tuple([z.number(), z.number()]),
+  matched_text: z.string(),
+  alias: z.string(),
+  section: z.string(),
+  criticism_context: z.boolean(),
+});
+export type Evidence = z.infer<typeof evidence>;
+
+const bankRef = z.object({ bank: z.string(), id: z.string() });
+
+const finding = z.object({
+  cell_line: z.string(),
+  ac: z.string(),
+  tier,
+  iclac_id: z.string().nullish(),
+  severity,
+  flags: z.array(z.string()),
+  needs_verification: z.boolean(),
+  mentions: z.number(),
+  evidence: z.array(evidence),
+  str_claim: z.object({ sentence: z.string(), scope: z.enum(["local", "paper_wide"]) }).nullish(),
+  cellosaurus_status: z.string().nullish(),
+  via_parent_line: z.boolean(),
+  cellosaurus_evidence: z.string().nullish(),
+  evidence_pubmed: z.array(z.string()),
+  authentic_stock: z.array(bankRef).nullish(),
+  catalogue: z.array(bankRef.extend({ discontinued: z.boolean() })),
+  shared_with: z.array(z.string()),
+});
+export type Finding = z.infer<typeof finding>;
+
+const openalex = z.object({
+  cited_by_count: z.number().nullish(),
+  label: z.string(),
+  status: z.string(),
+  openalex_id: z.string().nullish(),
+});
+
+export const report = z.object({
+  id: z.string(),
+  europepmc_id: z.string().nullish(),
+  doi: z.string().nullish(),
+  pmid: z.string().nullish(),
+  title: z.string().nullish(),
+  server: z.string().nullish(),
+  date: z.string().nullish(),
+  url: z.string().nullish(),
+  selection: z.string().nullish(),
+  methods_status: z.string(),
+  severity,
+  findings: z.array(finding),
+  stats: z.object({ sentences: z.number(), str_claims: z.number() }).partial(),
+  openalex: openalex.nullish(),
+});
+export type Report = z.infer<typeof report>;
+
+const source = z.object({
+  name: z.string(),
+  version: z.string().nullish(),
+  url: z.string().nullish(),
+  license: z.string().nullish(),
+  citation: z.string().nullish(),
+  note: z.string().nullish(),
+});
+
+export const reportsFile = z.object({
+  meta: z.object({
+    schema_version: z.literal(SCHEMA_VERSION),
+    generated_at: z.string(),
+    key_phrase: z.string().nullish(),
+    database: z.object({
+      sources: z.array(source),
+      counts: z.object({
+        entries: z.number(),
+        by_tier: z.record(z.string(), z.number()),
+      }).loose(),
+      attribution: z.string().nullish(),
+    }),
+    scan: z.object({
+      source: z.string(),
+      papers_cached: z.number(),
+      papers_general_sample: z.number().nullish(),
+      methods_status: z.record(z.string(), z.number()),
+      severity: z.record(z.string(), z.number()),
+    }).loose(),
+    limitations: z.array(z.string()),
+    demo_candidates: z.record(z.string(), z.string().nullable()),
+  }).loose(),
+  reports: z.array(report),
+});
+export type ReportsFile = z.infer<typeof reportsFile>;

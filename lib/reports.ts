@@ -1,0 +1,62 @@
+// Reads and validates public/reports.json (server side only, at build or request time).
+// Never shows stale or invalid data as current: callers get an explicit state.
+import "server-only";
+import { readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+import { cache } from "react";
+import { reportsFile, SCHEMA_VERSION, SEVERITIES, type Report, type ReportsFile } from "./schemas";
+
+export type ReportsState =
+  | { state: "ok"; data: ReportsFile }
+  | { state: "missing" }
+  | { state: "invalid"; reason: string };
+
+// CELLLEDGER_REPORTS_PATH lets a developer point at a local fixture outside the repo.
+// The auto-sync commits everything in the repo, so fixtures must never live in public/.
+function reportsPath() {
+  return process.env.CELLLEDGER_REPORTS_PATH || path.join(process.cwd(), "public", "reports.json");
+}
+
+export const loadReports = cache((): ReportsState => {
+  const p = reportsPath();
+  if (!existsSync(p)) return { state: "missing" };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(p, "utf-8"));
+  } catch {
+    return { state: "invalid", reason: "reports.json is not valid JSON." };
+  }
+  const version = (raw as { meta?: { schema_version?: unknown } })?.meta?.schema_version;
+  if (version !== SCHEMA_VERSION) {
+    return { state: "invalid", reason: `Schema version ${String(version)} found, ${SCHEMA_VERSION} expected.` };
+  }
+  const parsed = reportsFile.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    return { state: "invalid", reason: `${first.path.join(".")}: ${first.message}` };
+  }
+  return { state: "ok", data: parsed.data };
+});
+
+export const sevRank = (r: Pick<Report, "severity">) => SEVERITIES.indexOf(r.severity);
+
+/** Reports with at least one counted finding (excludes clean papers and criticism-only mentions). */
+export function flagged(data: ReportsFile) {
+  return data.reports.filter((r) => r.severity !== "none" && r.severity !== "info");
+}
+
+/** Newest first, then most severe. */
+export function latestFlagged(data: ReportsFile, n: number) {
+  return [...flagged(data)]
+    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || sevRank(b) - sevRank(a))
+    .slice(0, n);
+}
+
+export function findReport(data: ReportsFile, id: string) {
+  return data.reports.find((r) => r.id === id);
+}
+
+/** Counted findings first; criticism-only mentions last. */
+export function countedFindings(r: Report) {
+  return r.findings.filter((f) => f.severity !== "info");
+}

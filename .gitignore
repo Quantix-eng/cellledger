@@ -23,3 +23,7 @@ __pycache__/
 cellosaurus.obo.txt
 data/raw/
 Cross-Contaminations_v14_distribution.xlsx
+
+# Next.js
+next-env.d.ts
+*.tsbuildinfo
