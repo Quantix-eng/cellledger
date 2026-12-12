@@ -40,6 +40,7 @@ Decision of the team (2026-12-12). Two raw files, both kept OUT of the public re
 - Main base: Cellosaurus OBO, license CC BY 4.0 (stated in the file header). A derived extract may be redistributed with attribution and a "changes made" note.
 - ICLAC v14 xlsx: read in memory only to classify. License reported by the team as CC BY-NC-ND: unverified, the file itself carries no license text. Never commit the raw file. Parse the sheets by their headers: 560 rows (Table 1), 48 (Table 2), 1 (Table 3), checked by the build script.
 - Committed deliverable: `data/cell_lines_db.json` (`meta.schema_version` 2), built by `scripts/build_cell_lines_db.py`. Never edit it by hand.
+- Not-flagged lines (user request 2026-12-12): `scripts/build_cellosaurus_index.py` turns the OBO into `public/cellosaurus/` (meta.json, k/ key shards, e/ entry shards; ~46 MB raw, ~8 MB in git). Every Cellosaurus v57.0 line not in `cell_lines_db.json`, with bank catalogue numbers, weaker "Problematic cell line" warnings (Misclassified, Probably contaminated...) and ICLAC Table 3 withdrawals. Bank links use the templates of `cellosaurus_xrefs.txt` v57.0. The OBO has no STR profiles: never claim a line is authenticated, only "not flagged".
 - ICLAC fields carried (user decision 2026-12-12, "facts only"): table, registration ID, authentic stock, and `iclac_facts` (claimed/actual species and cell type, contaminating line + AC, reported by, reference PubMed IDs/DOIs). The free-text `Notes` column is NOT carried: the UI links to the register. Licence: CC BY-NC-ND 4.0 (iclac.org, confirmed by the user).
 - Selection: Cellosaurus `Problematic cell line` with status exactly `Contaminated`, `Misidentified` or `Misidentified/contaminated`. Excluded: Partially/Probably/Possibly..., Misclassified, Retracted, anything else. Every ICLAC Table 1 and 2 line is kept even if Cellosaurus does not flag it. Table 3 is dropped entirely.
 - Tiers: `CRITICAL_NO_STOCK` (ICLAC Table 1), `ACTIONABLE_REPLACEMENT` (ICLAC Table 2, show `Authentic Stock Location` only when it is a bank + catalogue number, never invent one), `CELLOSAURUS_CONTAMINATED` (flagged by Cellosaurus, absent from ICLAC v14 Table 1/2).
@@ -169,7 +170,7 @@ Status: the Python side exists (`scripts/`, `data/`, `tests/`). The frontend is 
 │   ├── schemas.ts             zod schemas: the contract with the Python output
 │   ├── reports.ts             reads and validates public/reports.json
 │   ├── cell-lines.ts          server only: validates cell_lines_db.json, joins reports + literature counts
-│   ├── cell-search.ts         client-safe search (name, synonym, CVCL_, catalogue) and identity helper
+│   ├── cell-search.ts         client-safe search (name, synonym, CVCL_, catalogue), identity helper, CleanStore
 │   ├── copy.ts                shared wording: tier labels, honesty labels, sources, author e-mail
 │   ├── auth/                  admin session (signed cookie) and server-side checks (dal.ts)
 │   ├── contacts/              contact extraction (Europe PMC XML), e-mail input, contact store
