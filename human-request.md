@@ -61,7 +61,37 @@ Journals, funding bodies and other organisations are welcome to link to the data
 - **Niveau `CELLOSAURUS_CONTAMINATED`.** Le brief dit "nouvelles contaminations hors ICLAC". Les données montrent que 351 des 576 entrées sont des dérivées d'un parent contaminé et que 532 n'ont aucune référence PubMed dans le commentaire. Libellé proposé : **"Signalée par Cellosaurus, absente du registre ICLAC v14"**. Ok pour ce libellé ? `oui / autre : ...`
 - **`IMPOSSIBLE_STR_CLAIM`.** Un papier peut utiliser le STR pour découvrir la contamination. Libellé proposé dans l'interface : **"Contradiction à vérifier : lignée Table 1 + authentification STR déclarée"**. Le nom technique reste `IMPOSSIBLE_STR_CLAIM`. Ok ? `oui / autre : ...`
 
-## C1. Compte et clés (plus tard, phase déploiement)
+## C1. Secrets de l'admin (local et Vercel)
 
-- [ ] Priorité C. Rien à faire maintenant.
-- `ADMIN_PASSWORD` et `RESEND_API_KEY` : à créer par toi dans `.env` (jamais dans le dépôt) quand on arrive à l'admin et à l'envoi d'e-mails. Je n'enverrai aucun e-mail sans ton clic sur un cas relu.
+- [ ] Priorité B (débloque la démo de l'admin). Durée : 5 min.
+- **Quoi.** Créer ces variables, en local dans `.env` (gitignoré) et dans Vercel > Project > Settings > Environment Variables. La liste complète et commentée est dans `.env.example`.
+  - `ADMIN_PASSWORD` : un mot de passe long, que tu es seul à connaître.
+  - `SESSION_SECRET` : 32 caractères aléatoires ou plus, par exemple `openssl rand -base64 32`.
+  - `PUBLIC_BASE_URL` : l'adresse publique du site, utilisée pour le lien vers le rapport dans l'e-mail.
+- **Pourquoi.** Sans ces deux secrets, `/admin/login` affiche « Admin disabled » et refuse toute connexion.
+- **Débloque.** La connexion à `/admin`.
+
+## C2. Base Upstash Redis sur Vercel (mémoire des envois)
+
+- [ ] Priorité B. Durée : 5 min.
+- **Quoi.** Vercel > Project > Storage (ou Marketplace) > Upstash Redis, offre gratuite, puis relier la base au projet. Vercel ajoute lui-même `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
+- **Pourquoi.** Vercel ne peut pas écrire dans `reports.json`. Sans cette base, l'envoi est désactivé sur Vercel. En local, un fichier `data/raw/admin_contacts.local.json` (gitignoré) en tient lieu.
+- **Débloque.** L'onglet « Contacted », le statut public « Contacted » sur l'accueil, et le cache des contacts (30 jours).
+
+## C3. Resend : clé et domaine d'envoi vérifié
+
+- [ ] Priorité B pour la démo (mode test), A avant tout envoi réel. Durée : 10 min, plus la propagation DNS (de quelques minutes à quelques heures).
+- **Quoi.**
+  1. Créer un compte sur resend.com, puis une clé API, à mettre dans `RESEND_API_KEY` (local et Vercel).
+  2. Pour la démo, le mode test suffit (`MAIL_LIVE` absent ou égal à `0`) : tout part vers `delivered@resend.dev`, aucun auteur n'est contacté. `MAIL_FROM` peut alors valoir `CellLedger <onboarding@resend.dev>`. **À vérifier : Resend accepte-t-il cette adresse d'expédition vers delivered@resend.dev ?**
+  3. Pour des envois réels : ajouter un domaine que tu possèdes dans Resend > Domains, créer les enregistrements DNS SPF et DKIM qu'il indique, puis attendre l'état « Verified ». Ensuite, `MAIL_FROM=CellLedger <notify@ton-domaine>` et `MAIL_REPLY_TO=` une adresse que tu lis vraiment (les réponses et les désinscriptions y arrivent).
+- **Pourquoi.** Sans domaine vérifié, Resend n'envoie qu'à l'adresse du compte.
+- **Débloque.** Le bouton « Send e-mail » de `/admin`.
+
+## C4. Décision : quand passer en envoi réel (`MAIL_LIVE=1`)
+
+- [ ] Décision humaine. Priorité A avant le premier vrai e-mail.
+- **Quoi.** Choisir le moment où `MAIL_LIVE=1` est mis sur Vercel.
+- **Pourquoi.** La précision du détecteur n'est pas encore mesurée (A2). Un e-mail à un auteur pour un faux positif engage la réputation du projet. Cas réel vu pendant les tests : SK-N-MC est classée Table 1 parce qu'elle était décrite comme un neuroblastome alors qu'il s'agit d'un sarcome d'Ewing, et le preprint PPR1064649 l'utilise justement comme lignée d'Ewing. L'e-mail cite désormais la note Cellosaurus et prévoit ce cas, mais le relecteur doit pouvoir trancher avant d'envoyer.
+- **Recommandation.** Rester en mode test jusqu'à la fin de A2, puis passer en réel, relire chaque cas avant d'envoyer et écarter les faux positifs avec « Dismiss ».
+- **RGPD (à valider par toi).** Chaque e-mail dit qui écrit et pourquoi, précise que c'est un message unique et propose de répondre pour ne plus être contacté. L'adresse n'est conservée que dans la base privée, pour l'historique des envois. Il faut un processus pour honorer les demandes de désinscription (aujourd'hui : « Dismiss » avec la raison « other »).
