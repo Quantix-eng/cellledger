@@ -126,19 +126,21 @@ Priority rule from the team: a working workflow beats a big idea that does not w
 - Agent D — evaluation: manual labelling of 50 preprints, precision and recall, limitations text.
 - Coordinate through this file and small, reviewed commits. Do not edit another agent's module without saying so in the commit message.
 
-## 10. Unverified facts (check before use)
+## 10. Facts and their sources (check before use)
 
-- Count of 1 in 5 cell lines misidentified (cited as Weiskirchen, 2026): find the paper.
-- L-02 counts (263 in 2022, 666 in March 2025), and 32,755 studies built on contaminated cells: find the source for each.
-- VERIFIED, reproducible (Europe PMC full-text search, measured 2026-12-12, queries in `data/literature_counts.json`): open-access journal articles 2025-2026 mentioning SMMC-7721: 769, L-02: 347, HL-7702: 261, BT-20: 310; preprints: 0, 1, 0, 1. These are MENTIONS, not confirmed uses: always say so.
-- 67 % of OpenAlex records incomplete: find the source.
-- SMMC-7721 retraction, dated 6 Dec 2026: find the notice.
-- Table sizes 560 and 48: CONFIRMED on the xlsx (2026-12-12).
-- "More than 1,100 contaminated or misidentified lines" (mission statement): this is the count of the merged base (ICLAC Tables 1 and 2 plus Cellosaurus flags). Use the exact number printed by `scripts/build_cell_lines_db.py`, not a rounded claim, and say which sources it combines.
-- "SMMC-7721 study retracted after 195 citations", and the name "The Ghosts of HeLa" for the 2017 coverage: find the notice and the article.
-- The 2017 figure of 32,755 flawed studies and the L-02 numbers: same as above, find the source for each.
-- ICLAC license (CC BY-NC-ND per the team): find the statement on iclac.org.
-- Tool comparison (SciScore pricing, what each tool does): verify on each tool's own site before stating it.
+Status words: VERIFIED = measured by us, reproducible from the repo. SOURCE GIVEN = reference supplied by the user on 2026-12-12 (`human-request.md` B1); the figure inside the paper has not been re-read by an agent, so quote the paper, not a rounded number. REMOVE = must not appear in the UI or the video.
+
+- VERIFIED (Europe PMC full-text search, measured 2026-12-12, queries in `data/literature_counts.json`): open-access journal articles 2025-2026 mentioning SMMC-7721: 769, L-02: 347, HL-7702: 261, BT-20: 310; preprints: 0, 1, 0, 1. These are MENTIONS, not confirmed uses: always say so.
+- VERIFIED (human labels, `data/validation_metrics.json`, `scripts/evaluate_validation.py`): precision 35/38 detections (92%, Wilson 95% 79-97%), 7.9 false positives per 100; general sample 21/24; papers using an ICLAC Table 1 line in the general sample 8/256 (about 1 in 32). Always give the interval and the caveats (one labeller, not blind; recall not measured).
+- VERIFIED: table sizes 560 (Table 1) and 48 (Table 2) on the xlsx. Merged base: 1,182 lines (559 Table 1, 48 Table 2, 575 Cellosaurus only), printed by `scripts/build_cell_lines_db.py`. Say which sources it combines; never "more than 1,100" without them.
+- SOURCE GIVEN: 1 in 5 cell lines misidentified, Weiskirchen 2026, MedSci, DOI 10.3390/medsci14010025.
+- SOURCE GIVEN: L-02 papers, 263 (2022) and 666 (March 2025), DOI 10.1186/s41073-025-00170-2 (Research Integrity and Peer Review 2025, "Misidentified cell lines: failures of peer review..."). The same paper is in our validation sample as a correctly labelled false positive (it studies the lines, it does not use them).
+- SOURCE GIVEN: 32,755 studies built on contaminated cells, Horbach & Halffman 2017, PLOS ONE, DOI 10.1371/journal.pone.0186281.
+- SOURCE GIVEN: SMMC-7721 retraction. The official Nature Communications notice is dated 19 Aug 2026; 6 Dec 2026 is the date of a news article in The Scientist. Never write "retracted 6 Dec 2026". The exact notice URL and the "195 citations" figure are still to be found.
+- SOURCE GIVEN: ICLAC licence CC BY-NC-ND 4.0 (statement on iclac.org/databases/cross-contaminations/). Attribution text decided by the user, in `README.md` and the site footer (`DATA_ATTRIBUTION` in `lib/copy.ts`).
+- SOURCE GIVEN, tool comparison: SciScore is freemium / credit-based, usable before or at submission (sciscore.com); Seek & Blastn targets nucleotide sequences and lists contaminated lines in the text; celltag works on raw FASTQ/BAM files, not on manuscripts (bioRxiv DOI 10.64898/2026.11.27.769708); Cell Line Verifier checks the lines of a PDF against Cellosaurus (cell-line-verifier.com). Do not write "SciScore is paid after submission".
+- REMOVE: "67 % of OpenAlex records incomplete" (misattributed: 67 % was an old rate of linked references in OpenAlex, now 84 %).
+- STILL UNVERIFIED: the name "The Ghosts of HeLa" for the 2017 coverage.
 
 ## 11. Project layout and frontend
 
@@ -192,8 +194,8 @@ Status: the Python side exists (`scripts/`, `data/`, `tests/`). The frontend is 
 - The home page shows the last scan date and the number of preprints scanned, read from `reports.json`. Never claim "real time" in the UI: the data is refreshed by an offline scan.
 - Wording comes from `lib/copy.ts` only, so the honesty rules are applied in one place:
   - "bibliographic attention, not confirmed reuse" for OpenAlex counts;
-  - "listed by Cellosaurus, absent from ICLAC v14" for tier 3 (never "new contamination" without a source);
-  - "contradiction to verify" for `IMPOSSIBLE_STR_CLAIM` (never "impossible" alone).
+  - "Flagged by Cellosaurus v57.0 (not in ICLAC v14 Register)" for tier 3 (never "new contamination" without a source; confirmed by the user 2026-12-12);
+  - "Contradiction to verify: ICLAC Table 1 line (no authentic stock) + STR authentication claimed" for `IMPOSSIBLE_STR_CLAIM` (never "impossible" alone; confirmed by the user 2026-12-12).
 - Severity is never shown by colour alone. Each tier has a text label and an icon (accessibility).
 - Secrets (`ADMIN_PASSWORD`, `RESEND_API_KEY`) are read only in `app/api/` on the server. Never prefix them with `NEXT_PUBLIC_`. A password check in the browser is not a security check.
 - Serverless functions time out after about 10 seconds. API routes never run a scan. They read `public/` or call a short external API.
@@ -234,5 +236,4 @@ Decided by the user on 2026-12-12. Override any earlier wording in this file for
 
 Open points (not decided yet):
 
-- Tier 3 label. Proposed: "Listed by Cellosaurus, absent from ICLAC v14" instead of "Early warning". Waiting for the user's answer.
 - Whether `/dashboard` is public or behind the admin login.

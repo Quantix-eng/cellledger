@@ -92,6 +92,14 @@ Jeu de validation : 350 papiers téléchargés **après** le commit `9ff0f42`, a
 1. Un article qui *liste* des lignées contaminées avec leurs synonymes (« QGY-7703 (also known as QGY7703...), BGC-823, BEL-7402, L-02... ») est signalé comme s'il les utilisait. La phrase ne contient aucun mot de critique reconnu.
 2. « Human keratinocytes were obtained from the NCCS » est lu comme la lignée Huker : alias descriptif non reconnu comme tel, car « keratinocytes » est absent du dictionnaire système.
 3. « the U87 cell line is part of the DepMap dataset » : une mention de données, pas de cellules en culture.
-4. **Subtilité de données U-87MG :** ICLAC Table 2 renvoie à CVCL_GP63 (la lignée d'origine d'Uppsala). Or la lignée réellement distribuée par l'ATCC, CVCL_0022, n'est pas la tumeur d'origine. Un papier qui donne `RRID:CVCL_0022` reçoit donc le niveau « Cellosaurus seul » (sévérité basse), ce qui sous-estime le problème.
+4. **[Corrigé dans la base le 2026-12-12, sans toucher aux règles du moteur]** **Subtilité de données U-87MG :** ICLAC Table 2 renvoie à CVCL_GP63 (la lignée d'origine d'Uppsala). Or la lignée réellement distribuée par l'ATCC, CVCL_0022, n'est pas la tumeur d'origine. Un papier qui donne `RRID:CVCL_0022` reçoit donc le niveau « Cellosaurus seul » (sévérité basse), ce qui sous-estime le problème.
 
-**Mesure de précision :** en attente de l'étiquetage humain de `data/validation_sample_50.csv` (38 détections, 8 cas de rappel, 4 contrôles).
+**Mesure de précision (étiquettes humaines, Loïc, 2026-12-12) :** 35 détections correctes sur 38, soit **7,9 faux positifs pour 100** (précision 92 %, IC 95 % 79-97 %). Échantillon général seul : 21 sur 24 (88 %). Détail : `data/validation_metrics.json` et `docs/PHASE1_OBJECTIFS.md`, Q2.
+
+Ce que l'étiquetage a confirmé ou infirmé parmi les 4 doutes ci-dessus :
+- 1 (article de méta-recherche) : faux positif confirmé.
+- 2 (Huker) : étiqueté « utilise la lignée ». Le papier dit « Human keratinocytes ... from the NCCS » ; c'est le nom de la lignée ICLAC Huker (dérivée de HeLa), mais la phrase seule ne prouve pas que c'est ce stock.
+- 3 (U87 DepMap) : faux positif confirmé.
+- 4 (U-87MG) : la détection était juste ; seul le niveau était faux, il est corrigé.
+
+Erreur nouvelle, trouvée par l'étiqueteur : un drapeau `IMPOSSIBLE_STR_CLAIM` sur HL-7702 alors que le papier dit justement qu'aucun profil STR validé n'existe. Ces erreurs ne seront corrigées que dans un moteur v3, mesuré sur de nouveaux papiers.

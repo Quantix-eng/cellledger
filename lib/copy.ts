@@ -34,16 +34,17 @@ export const TIER: Record<Tier, { short: string; long: string; advice: string }>
     long: "ICLAC v14 Table 2: an authentic stock exists",
     advice: "Some stocks are misidentified, but an authenticated stock exists. Check the source of the cells used.",
   },
-  // PENDING: label not yet confirmed by the user (CLAUDE.md section 12, open points).
+  // Label confirmed by the user on 2026-12-12 (human-request.md B2).
   CELLOSAURUS_CONTAMINATED: {
-    short: "Listed by Cellosaurus",
-    long: "Listed by Cellosaurus, absent from ICLAC v14",
+    short: "Flagged by Cellosaurus",
+    long: "Flagged by Cellosaurus v57.0 (not in ICLAC v14 Register)",
     advice: "Cellosaurus flags this line as contaminated or misidentified. It is not in the ICLAC v14 register.",
   },
 };
 
 export const FLAG: Record<string, string> = {
-  IMPOSSIBLE_STR_CLAIM: "Contradiction to verify: Table 1 line and an STR authentication claim",
+  // Confirmed by the user on 2026-12-12 (human-request.md B2). Internal flag name stays IMPOSSIBLE_STR_CLAIM.
+  IMPOSSIBLE_STR_CLAIM: "Contradiction to verify: ICLAC Table 1 line (no authentic stock) + STR authentication claimed",
   HOMONYM_VERIFY_ID: "Name shared with another cell line: verify the Cellosaurus accession",
   FALSE_POSITIVE_AVOIDED: "Named in a critical context (e.g. excluded or known to be misidentified): not counted",
 };
@@ -91,6 +92,10 @@ export const SOURCES = {
 };
 
 export const REPO_URL = "https://github.com/Quantix-eng/cellledger";
+
+/** Official attribution, wording chosen by the user on 2026-12-12 (human-request.md A1). Also in README.md. */
+export const DATA_ATTRIBUTION =
+  "Cell line data derived from Cellosaurus (CC BY 4.0) and cross-referenced with the ICLAC Register of Misidentified Cell Lines v14 (https://iclac.org/databases/cross-contaminations/), licensed under CC BY-NC-ND 4.0.";
 
 export const cellosaurusUrl = (ac: string) => `https://www.cellosaurus.org/${encodeURIComponent(ac)}`;
 export const pubmedUrl = (pmid: string) => `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
@@ -350,6 +355,7 @@ export const ADMIN = {
   login: {
     title: "Admin log in",
     intro: "For the CellLedger reviewers. The password is checked on the server.",
+    username: "Username",
     password: "Password",
     submit: "Log in",
     wrong: "Wrong password.",
@@ -396,6 +402,7 @@ export const ADMIN = {
     origin: "Request refused: it did not come from this site.",
   },
 };
+
 // ---------------------------------------------------------------------------------------------
 // Cell line check (/cell-line-check). Pre-experiment lookup of one line in the merged register.
 
