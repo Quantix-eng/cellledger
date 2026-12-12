@@ -12,7 +12,7 @@ type Lookup = { status: string; candidates: Candidate[]; source_url: string | nu
 type Data = {
   lookup: Lookup;
   email: { report: EmailReport; report_url: string; site_url: string; signature: string };
-  mail: { ready: boolean; live: boolean; from: string | null; reply_to: string | null; test_recipient: string };
+  mail: { enabled: boolean; ready: boolean; live: boolean; from: string | null; reply_to: string | null; test_recipient: string };
   store_error: string | null;
 };
 
@@ -218,7 +218,7 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
           </label>
         )}
         {data?.store_error && <p role="alert" className="mt-2 text-sm text-sev-critical">{data.store_error}</p>}
-        {data && !data.mail.ready && <p role="alert" className="mt-2 text-sm text-sev-critical">{ADMIN.errors.mailConfig}</p>}
+        {data && !data.mail.ready && <p role="alert" className="mt-2 text-sm text-sev-critical">{data.mail.enabled ? ADMIN.errors.mailConfig : ADMIN.errors.mailDisabled}</p>}
         {state.kind === "error" && <p role="alert" className="mt-2 text-sm text-sev-critical">{state.msg}</p>}
         {state.kind === "done" && (
           <p role="status" className="mt-2 text-sm text-sev-none">

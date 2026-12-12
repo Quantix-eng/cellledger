@@ -56,7 +56,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       site_url: site,
       signature: cfg.signature,
     },
-    mail: { ready: cfg.ready, live: cfg.live, from: cfg.from, reply_to: cfg.replyTo, test_recipient: TEST_RECIPIENT },
+    mail: { enabled: cfg.enabled, ready: cfg.ready, live: cfg.live, from: cfg.from, reply_to: cfg.replyTo, test_recipient: TEST_RECIPIENT },
     contact,
     store_error: storeError,
   });

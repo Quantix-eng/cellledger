@@ -36,6 +36,7 @@ export async function POST(req: Request) {
   if (!isEmail(p.to)) return json({ error: ADMIN.errors.badEmail }, 400);
 
   const cfg = mailConfig();
+  if (!cfg.enabled) return json({ error: ADMIN.errors.mailDisabled }, 503);
   if (!cfg.ready) return json({ error: ADMIN.errors.mailConfig }, 503);
 
   const r = loadReports();

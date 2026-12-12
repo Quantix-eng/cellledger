@@ -2,10 +2,12 @@
 // Test mode is the default: every message goes to Resend's test inbox (delivered@resend.dev) until
 // MAIL_LIVE=1 is set on the server. Real sends need a domain verified in Resend (SPF/DKIM).
 import "server-only";
+import { sendPolicy } from "./policy";
 
 export const TEST_RECIPIENT = "delivered@resend.dev";
 
 export type MailConfig = {
+  enabled: boolean;
   ready: boolean;
   live: boolean;
   from: string | null;
@@ -14,14 +16,7 @@ export type MailConfig = {
 };
 
 export function mailConfig(): MailConfig {
-  const from = process.env.MAIL_FROM || null;
-  return {
-    ready: Boolean(process.env.RESEND_API_KEY && from),
-    live: process.env.MAIL_LIVE === "1",
-    from,
-    replyTo: process.env.MAIL_REPLY_TO || null,
-    signature: process.env.MAIL_SIGNATURE || "The CellLedger team",
-  };
+  return sendPolicy(process.env);
 }
 
 // Local end-to-end tests point this at a mock server. Ignored on Vercel, so production always
@@ -32,7 +27,9 @@ export type SendResult = { ok: true; id: string } | { ok: false; status: number;
 
 export async function sendMail(msg: { to: string; subject: string; text: string; idempotencyKey: string; reportId: string }): Promise<SendResult> {
   const cfg = mailConfig();
-  if (!cfg.ready) return { ok: false, status: 503, error: "Resend is not configured." };
+  if (!cfg.ready) {
+    return { ok: false, status: 503, error: cfg.enabled ? "Resend is not configured." : "E-mail sending is switched off." };
+  }
   let res: Response;
   try {
     res = await fetch(`${resendBase()}/emails`, {

@@ -91,7 +91,7 @@ Passe maintenant directement à la suite !
 
 ## C3. Resend : clé et domaine d'envoi vérifié
 
-- [ ] Priorité B pour la démo (mode test), A avant tout envoi réel. Durée : 10 min, plus la propagation DNS (de quelques minutes à quelques heures).
+- [ ] **Bloqué : aucun domaine pour l'instant.** Tant que `MAIL_ENABLED` n'est pas à `1`, le serveur n'envoie rien, pas même en mode test. Priorité A avant tout envoi. Durée : 10 min, plus la propagation DNS.
 - **Quoi.**
   1. Créer un compte sur resend.com, puis une clé API, à mettre dans `RESEND_API_KEY` (local et Vercel).
   2. Pour la démo, le mode test suffit (`MAIL_LIVE` absent ou égal à `0`) : tout part vers `delivered@resend.dev`, aucun auteur n'est contacté. `MAIL_FROM` peut alors valoir `CellLedger <onboarding@resend.dev>`. **À vérifier : Resend accepte-t-il cette adresse d'expédition vers delivered@resend.dev ?**

@@ -28,8 +28,8 @@ export default async function Admin() {
   const cfg = mailConfig();
   const kind = storeKind();
   const notices = [
-    cfg.live ? ADMIN.mode.live : ADMIN.mode.test,
-    !cfg.ready ? ADMIN.errors.mailConfig : null,
+    !cfg.enabled ? ADMIN.mode.off : cfg.live ? ADMIN.mode.live : ADMIN.mode.test,
+    cfg.enabled && !cfg.ready ? ADMIN.errors.mailConfig : null,
     ADMIN.store[kind],
     storeError,
   ].filter((x): x is string => Boolean(x));

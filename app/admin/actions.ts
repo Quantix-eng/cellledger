@@ -2,12 +2,12 @@
 
 // Admin Server Actions. Each one checks the session itself (proxy.ts is only an early redirect).
 import { revalidatePath } from "next/cache";
+import { credentialsMatch } from "@/lib/auth/credentials";
 import { redirect } from "next/navigation";
 import {
   authConfigProblem,
   clientIp,
   endSession,
-  passwordMatches,
   requireAdmin,
   startSession,
 } from "@/lib/auth/dal";
@@ -43,9 +43,7 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   if (await throttled(() => loginBlocked(ip), false)) return { error: ADMIN.login.blocked };
   const username = String(form.get("username") ?? "");
   const password = String(form.get("password") ?? "");
-  const expectedUser = process.env.ADMIN_USERNAME || "admin";
-  const userOk = username.length > 0 && username === expectedUser;
-  if (!password || !(passwordMatches(password) && userOk)) {
+  if (!credentialsMatch(process.env, username, password)) {
     await throttled(() => recordLoginFailure(ip), undefined);
     return { error: ADMIN.login.wrong };
   }

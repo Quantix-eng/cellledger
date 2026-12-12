@@ -1,6 +1,6 @@
 // All user-facing wording that carries an honesty rule lives here (CLAUDE.md 11.2).
 // Change a label here, not in a component.
-import { plural } from "./format";
+import { plural } from "./format.ts";
 import type { EmailReport } from "./contacts/email-input";
 import type { Severity, Tier } from "./schemas";
 
@@ -347,6 +347,7 @@ export const ADMIN = {
   sentOn: (date: string, to: string) => `Sent ${date} to ${to}`,
   testOn: (date: string) => `Test e-mail sent ${date} (not counted as contacted)`,
   mode: {
+    off: "E-mail sending is switched off on this server. Nothing can be sent until a sender domain is verified and MAIL_ENABLED=1 is set.",
     test: "Test mode: every e-mail goes to the Resend test inbox (delivered@resend.dev), not to the authors. Set MAIL_LIVE=1 on the server to send for real.",
     live: "Live mode: confirmed e-mails go to the authors.",
   },
@@ -401,6 +402,7 @@ export const ADMIN = {
     badEmail: "Enter a valid e-mail address.",
     staleText: "The e-mail text changed since the preview. Close and open the dialog again.",
     busy: "This study is being sent from another tab. Wait a minute and reload.",
+    mailDisabled: "E-mail sending is switched off on the server (MAIL_ENABLED is not 1).",
     mailConfig: "Sending is not configured on the server (RESEND_API_KEY or MAIL_FROM missing).",
     origin: "Request refused: it did not come from this site.",
   },

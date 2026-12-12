@@ -1,7 +1,6 @@
 // Data access layer for the admin: the real authorisation check. proxy.ts only redirects early;
 // every admin page, Server Action and route handler calls one of these itself.
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -22,15 +21,6 @@ export const isAdmin = cache(async () => {
 /** For pages and Server Actions: sends a visitor without a valid session to the login page. */
 export async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
-}
-
-/** Constant-time comparison: hashing first gives both sides the same length. */
-export function passwordMatches(given: string) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return false;
-  const a = createHash("sha256").update(given).digest();
-  const b = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(a, b);
 }
 
 export async function startSession() {
