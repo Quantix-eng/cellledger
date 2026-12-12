@@ -1,19 +1,20 @@
 "use client";
 
-import { ArrowRight, FileText, FileUp, Loader2, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, FileText, FileUp, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { parsePaperInput, type PaperRef } from "@/lib/parse-input";
+import { extractMethodsFromPdf, PdfError, type PdfExtraction } from "@/lib/pdf-extract";
+import { PDF_LIMITS } from "@/lib/pdf-methods";
 
 export type IndexEntry = { id: string; doi: string | null; pmid: string | null; ppr: string | null };
 
 type Outcome =
   | { kind: "error"; message: string }
   | { kind: "not_found"; ref: PaperRef }
-  | { kind: "pdf_pending"; name: string }
+  | { kind: "pdf_reading"; page: number; total: number }
+  | { kind: "pdf_done"; name: string; result: PdfExtraction }
   | null;
-
-const MAX_PDF_MB = 50;
 
 function lookup(index: IndexEntry[], ref: PaperRef) {
   return index.find((e) =>
@@ -41,8 +42,7 @@ export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel
   function pickFile(f: File | undefined) {
     if (!f) return;
     if (!isPdf(f)) return setOutcome({ kind: "error", message: "Only PDF files can be checked." });
-    if (f.size > MAX_PDF_MB * 1024 * 1024)
-      return setOutcome({ kind: "error", message: `This PDF is larger than ${MAX_PDF_MB} MB.` });
+    if (f.size > PDF_LIMITS.maxBytes) return setOutcome({ kind: "error", message: "This PDF is larger than 30 MB." });
     setFile(f);
     setOutcome(null);
   }
@@ -53,13 +53,27 @@ export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel
     if (fileRef.current) fileRef.current.value = "";
   }
 
+  async function checkPdf(f: File) {
+    setPending(true);
+    setOutcome({ kind: "pdf_reading", page: 0, total: 0 });
+    try {
+      const result = await extractMethodsFromPdf(f, (page, total) => setOutcome({ kind: "pdf_reading", page, total }));
+      // Next step (not built): send result.blocks, never the file, to the audit endpoint.
+      setOutcome({ kind: "pdf_done", name: f.name, result });
+    } catch (err) {
+      setOutcome({
+        kind: "error",
+        message: err instanceof PdfError ? err.message : "This PDF could not be read.",
+      });
+    } finally {
+      setPending(false);
+    }
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (file) {
-      // PDF audit (CLAUDE.md section 12, option b): text is extracted in the browser and only the
-      // Methods section is sent to a server function. That function does not exist yet.
-      return setOutcome({ kind: "pdf_pending", name: file.name });
-    }
+    if (pending) return;
+    if (file) return void checkPdf(file);
     const parsed = parsePaperInput(value);
     if (!parsed.ok) return setOutcome({ kind: "error", message: parsed.message });
     const hit = lookup(index, parsed.ref);
@@ -157,15 +171,13 @@ export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel
 
       <div id={msgId} aria-live="polite" className="mt-3 text-left text-sm">
         {outcome?.kind === "error" && <p className="text-center text-sev-critical">{outcome.message}</p>}
-        {outcome?.kind === "pdf_pending" && (
-          <div className="card px-4 py-3 text-ink-2">
-            <p className="text-ink">PDF checks are not available yet.</p>
-            <p className="mt-1">
-              <span className="font-medium">{outcome.name}</span> was not uploaded: it stays in your browser. For now,
-              paste the preprint link instead.
-            </p>
-          </div>
+        {outcome?.kind === "pdf_reading" && (
+          <p className="flex items-center justify-center gap-2 text-ink-2">
+            <Loader2 aria-hidden className="size-4 animate-spin text-brand" />
+            {outcome.total ? `Reading page ${outcome.page} of ${outcome.total}…` : "Opening the PDF…"}
+          </p>
         )}
+        {outcome?.kind === "pdf_done" && <PdfResult name={outcome.name} r={outcome.result} />}
         {outcome?.kind === "not_found" && (
           <div className="card px-4 py-3 text-ink-2">
             <p className="text-ink">
@@ -179,6 +191,39 @@ export function CheckForm({ index, scanLabel }: { index: IndexEntry[]; scanLabel
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function PdfResult({ name, r }: { name: string; r: PdfExtraction }) {
+  const capped = r.pages > r.pagesRead;
+  return (
+    <div className="card px-4 py-3 text-ink-2">
+      {!r.hasText ? (
+        <p className="text-ink">This PDF has no text layer (it may be a scanned image), so it cannot be checked.</p>
+      ) : r.blocks.length === 0 ? (
+        <>
+          <p className="text-ink">No Methods section heading was found in {name}.</p>
+          <p className="mt-1">CellLedger reads only the Methods section, so this PDF cannot be checked.</p>
+        </>
+      ) : (
+        <>
+          <p className="flex items-center gap-2 text-ink">
+            <CheckCircle2 aria-hidden className="size-4 shrink-0 text-sev-none" />
+            Methods section found: {r.words.toLocaleString("en-US")} words.
+          </p>
+          <p className="mt-1">
+            Matching against the register is not available yet. Nothing was sent: the text stays in your browser.
+          </p>
+          <details className="mt-2">
+            <summary className="cursor-pointer text-brand-strong">Show the extracted Methods text</summary>
+            <div className="mt-2 max-h-64 space-y-2 overflow-y-auto rounded-lg border border-rule bg-paper p-3 text-[13px] leading-relaxed">
+              {r.blocks.map((b, i) => <p key={i}>{b.text}</p>)}
+            </div>
+          </details>
+        </>
+      )}
+      {capped && <p className="mt-1 text-xs text-muted">Only the first {r.pagesRead} of {r.pages} pages were read.</p>}
     </div>
   );
 }
