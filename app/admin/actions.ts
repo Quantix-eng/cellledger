@@ -41,8 +41,11 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
   if (problem) return { error: problem };
   const ip = await clientIp();
   if (await throttled(() => loginBlocked(ip), false)) return { error: ADMIN.login.blocked };
+  const username = String(form.get("username") ?? "");
   const password = String(form.get("password") ?? "");
-  if (!password || !passwordMatches(password)) {
+  const expectedUser = process.env.ADMIN_USERNAME || "admin";
+  const userOk = username.length > 0 && username === expectedUser;
+  if (!password || !(passwordMatches(password) && userOk)) {
     await throttled(() => recordLoginFailure(ip), undefined);
     return { error: ADMIN.login.wrong };
   }
