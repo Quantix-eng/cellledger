@@ -58,6 +58,14 @@ test("preprint XML without <front>: everything before <body> is the front matter
   assert.deepEqual(extractCandidates(xml).map((x) => x.email), ["p@example.org"]);
 });
 
+test("Europe PMC contributor-info block after the body gives named candidates", () => {
+  const xml = wrap(`<title-group/>`, `<body><p>Text x@example.org.</p></body><back><sec id="ci" sec-type="contrib-info"><title>Contributor Information</title><p>Yi Chen, Email: yi.chen@example.org</p><p>Ana Ruiz, Email: ana@example.org</p></sec></back>`);
+  assert.deepEqual(extractCandidates(xml), [
+    { email: "yi.chen@example.org", name: "Yi Chen", source: "contributor_info" },
+    { email: "ana@example.org", name: "Ana Ruiz", source: "contributor_info" },
+  ]);
+});
+
 test("isEmail", () => {
   assert.ok(isEmail("a.b+c@sub.example.org"));
   assert.ok(!isEmail("a@b"));

@@ -313,6 +313,7 @@ export const DISMISS_REASONS: Record<string, string> = {
 export const CANDIDATE_SOURCE: Record<string, string> = {
   corresponding_author: "Corresponding author",
   corresponding_note: "Correspondence note",
+  contributor_info: "Contributor information (Europe PMC)",
   author_notes: "Author notes",
   author: "Author (not marked corresponding)",
   front_text: "Address in the article front matter",

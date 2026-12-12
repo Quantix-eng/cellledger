@@ -1,17 +1,19 @@
 // Finds who to write to in a paper's JATS XML (Europe PMC fullTextXML). Pure function: no network,
 // tested in extract.test.ts. Regex-based on purpose: JATS front matter is regular enough, and this
-// avoids an XML dependency in a serverless function. Only the front matter is read, never the body.
+// avoids an XML dependency in a serverless function. Only the front matter and Europe PMC's
+// "Contributor Information" block are read, never the article text itself.
 
 export type CandidateSource =
   | "corresponding_author" // <contrib corresp="yes"> with its own <email>
   | "corresponding_note" // <corresp> note (often linked from the contrib by an xref)
+  | "contributor_info" // Europe PMC "Contributor Information" block (<sec sec-type="contrib-info">)
   | "author_notes" // <author-notes> without a <corresp> element
   | "author" // a non-corresponding author's <email>
   | "front_text"; // an address written in the front matter text
 
 export type Candidate = { email: string; name: string | null; source: CandidateSource };
 
-const RANK: CandidateSource[] = ["corresponding_author", "corresponding_note", "author_notes", "author", "front_text"];
+const RANK: CandidateSource[] = ["corresponding_author", "corresponding_note", "contributor_info", "author_notes", "author", "front_text"];
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 const EMAIL_EXACT = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
@@ -89,6 +91,15 @@ export function extractCandidates(xml: string): Candidate[] {
     }
   }
   for (const n of notes) for (const e of n.emails) if (!named.has(e.toLowerCase())) add(e, null, "corresponding_note");
+
+  // Europe PMC appends "Contributor Information" (Springer Nature papers among others): one <p> per
+  // person, "Name, Email: address". It lists the corresponding authors in the cases measured.
+  for (const sec of xml.matchAll(/<sec\b[^>]*sec-type="contrib-info"[^>]*>([\s\S]*?)<\/sec>/g)) {
+    for (const p of sec[1].matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)) {
+      const name = text(p[1]).split(/,\s*E-?mail\s*:/i)[0]?.trim() || null;
+      for (const e of emailsIn(p[1])) add(e, name && !name.includes("@") ? name : null, "contributor_info");
+    }
+  }
 
   for (const m of front.matchAll(/<author-notes\b[^>]*>([\s\S]*?)<\/author-notes>/g)) {
     for (const e of emailsIn(m[1])) add(e, null, "author_notes");
