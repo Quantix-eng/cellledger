@@ -1,6 +1,7 @@
 // All user-facing wording that carries an honesty rule lives here (CLAUDE.md 11.2).
 // Change a label here, not in a component.
 import { plural } from "./format";
+import type { EmailReport } from "./contacts/email-input";
 import type { Severity, Tier } from "./schemas";
 
 export const APP_NAME = "CellLedger"; // provisional (CLAUDE.md section 12)
@@ -236,3 +237,161 @@ export function selfAuditDraft(
     "[Your name]",
   ].join("\n");
 }
+
+// ---------------------------------------------------------------------------------------------
+// Author notification e-mail (admin, sent through Resend after a person reviewed the case).
+// Formal and factual. Built from the report only, so the server can rebuild exactly what the
+// reviewer saw. Bump the version whenever the wording changes: it is stored with every send.
+
+export const EMAIL_TEMPLATE_VERSION = "author-email-v1";
+
+const shortTitle = (t: string) => (t.length > 90 ? `${t.slice(0, 89).trimEnd()}…` : t);
+
+export function authorNotificationEmail(
+  r: EmailReport,
+  opts: { recipientName: string | null; reportUrl: string; siteUrl: string; signature: string },
+) {
+  const lines = r.lines.map((l, i) => {
+    const parts = [
+      `${i + 1}. ${l.cell_line} (Cellosaurus ${l.ac}, ${cellosaurusUrl(l.ac)})`,
+      `   Register status: ${TIER[l.tier].long}.`,
+      l.cellosaurus_note ? `   Cellosaurus note: “${l.cellosaurus_note}”` : "",
+      l.sentence ? `   Sentence in your Methods: “${l.sentence}”` : "",
+      l.tier === "ACTIONABLE_REPLACEMENT" && l.stock.length
+        ? `   An authenticated stock is listed by ICLAC at: ${l.stock.join(", ")}.`
+        : "",
+      l.str_sentence
+        ? `   Your Methods also report STR authentication: “${l.str_sentence}” As no authentic stock of this line is known, this is a contradiction to verify: comparing your STR profile with the Cellosaurus reference would settle the identity of the cells used.`
+        : "",
+    ];
+    return parts.filter(Boolean).join("\n");
+  });
+  const subject = `Note on cell line identity in “${shortTitle(r.title)}”`;
+  const text = [
+    `Dear ${opts.recipientName || "authors"},`,
+    "",
+    `I am writing on behalf of ${APP_NAME}, a free and open tool that reads the Methods sections of recent open-access biomedical papers and compares the cell lines they name with two public registers: the ICLAC Register of Misidentified Cell Lines (v14) and Cellosaurus.`,
+    "",
+    "The Methods section of your paper",
+    `“${r.title}”${r.article_url ? `\n${r.article_url}` : ""}`,
+    `names the following cell line${r.lines.length > 1 ? "s" : ""}, which ${r.lines.length > 1 ? "are" : "is"} listed as misidentified or contaminated:`,
+    "",
+    lines.join("\n\n"),
+    "",
+    "What this is, and what it is not:",
+    "- An automated text match, reviewed by a person before this message was sent. It is not a test of your cells.",
+    "- The cells you used may already have been authenticated, or the point may be addressed elsewhere in the paper. In that case no action is needed; a short note in the paper can help readers.",
+    "- If your study used the line for its actual identity as described above, the match may only concern the name; stating that identity in the paper helps readers.",
+    "",
+    "The full report, free and with every source, is here:",
+    opts.reportUrl,
+    "",
+    "Sources:",
+    `- ICLAC Register of Misidentified Cell Lines v14: ${SOURCES.iclac.url}`,
+    `- Cellosaurus: ${SOURCES.cellosaurus.url}`,
+    "",
+    "You receive this message because your address is given for correspondence in this paper. It is a one-time message: we will not write again about this paper. To ask us not to contact you in the future, reply to this e-mail.",
+    "",
+    "Kind regards,",
+    opts.signature,
+    `${APP_NAME}: Open-Access Biomedical Literature & Cell-Line Integrity Watch`,
+    opts.siteUrl,
+  ].join("\n");
+  return { subject, text };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Admin dashboard (/admin). Wording for the reviewer, never shown to the public.
+
+export const DISMISS_REASONS: Record<string, string> = {
+  false_positive: "False positive: the name is not the listed cell line",
+  criticised: "The paper already discusses or excludes the line",
+  no_contact: "No usable contact address",
+  other: "Other reason (not contacted)",
+};
+
+export const CANDIDATE_SOURCE: Record<string, string> = {
+  corresponding_author: "Corresponding author",
+  corresponding_note: "Correspondence note",
+  author_notes: "Author notes",
+  author: "Author (not marked corresponding)",
+  front_text: "Address in the article front matter",
+  manual: "Entered by the reviewer",
+};
+
+export const ADMIN = {
+  title: "Admin dashboard",
+  intro:
+    "Review each detected study, then send one factual e-mail to its authors. Nothing is sent without your confirmation, one study at a time.",
+  tabs: { todo: "To contact", sent: "Contacted", dismissed: "Dismissed" },
+  empty: { todo: "No study left to review.", sent: "No e-mail sent yet.", dismissed: "No study dismissed." },
+  search: "Search title, cell line or DOI",
+  severity: "Severity",
+  anySeverity: "Any severity",
+  logout: "Log out",
+  viewReport: "View report",
+  send: "Send e-mail",
+  dismiss: "Dismiss",
+  restore: "Restore",
+  lookupAll: "Look up all contacts",
+  lookupAllHint: "Europe PMC can take up to 40 s per paper. Results are kept for 30 days.",
+  sentOn: (date: string, to: string) => `Sent ${date} to ${to}`,
+  testOn: (date: string) => `Test e-mail sent ${date} (not counted as contacted)`,
+  mode: {
+    test: "Test mode: every e-mail goes to the Resend test inbox (delivered@resend.dev), not to the authors. Set MAIL_LIVE=1 on the server to send for real.",
+    live: "Live mode: confirmed e-mails go to the authors.",
+  },
+  store: {
+    redis: null as string | null,
+    "local-file": "Local development store (data/raw/admin_contacts.local.json). On Vercel, add Upstash Redis.",
+    none: "No contact store configured: add Upstash Redis to the Vercel project. Sending is disabled.",
+  },
+  login: {
+    title: "Admin log in",
+    intro: "For the CellLedger reviewers. The password is checked on the server.",
+    password: "Password",
+    submit: "Log in",
+    wrong: "Wrong password.",
+    blocked: "Too many failed attempts. Try again in 15 minutes.",
+  },
+  dialog: {
+    title: "Send an e-mail to the authors",
+    recipient: "Recipient",
+    lookingUp: "Reading the paper's correspondence details on Europe PMC. This can take up to 40 s.",
+    other: "Another address",
+    otherPlaceholder: "name@institution.org",
+    from: "From",
+    replyTo: "Reply-to",
+    to: "To",
+    testTo: (intended: string) => `delivered@resend.dev (test mode; intended recipient: ${intended || "none chosen"})`,
+    subject: "Subject",
+    detected: "Detected sentence to review",
+    confirm:
+      "I have read the detected sentence in the paper's Methods and I confirm this study should be contacted.",
+    cancel: "Cancel",
+    submit: "Confirm and send",
+    sending: "Sending…",
+    sent: "E-mail sent.",
+    testSent: "Test e-mail sent to the Resend test inbox.",
+    retry: "Try again",
+  },
+  lookup: {
+    ok: null as string | null,
+    none_found: "No address found in the paper's front matter. Enter one from the article page.",
+    no_fulltext_id: "This paper has no Europe PMC full text id. Enter an address from the article page.",
+    timeout: "Europe PMC did not answer in time. Try again, or enter an address from the article page.",
+    unavailable: "Europe PMC could not provide the full text. Enter an address from the article page.",
+  } as Record<string, string | null>,
+  errors: {
+    unknownReport: "This study is not in the current scan.",
+    badReason: "Choose a reason.",
+    alreadySent: "An e-mail was already sent for this study.",
+    store: "The contact store could not be updated.",
+    notConfirmed: "Confirm that you reviewed the detection.",
+    badEmail: "Enter a valid e-mail address.",
+    staleText: "The e-mail text changed since the preview. Close and open the dialog again.",
+    busy: "This study is being sent from another tab. Wait a minute and reload.",
+    mailConfig: "Sending is not configured on the server (RESEND_API_KEY or MAIL_FROM missing).",
+    origin: "Request refused: it did not come from this site.",
+  },
+};

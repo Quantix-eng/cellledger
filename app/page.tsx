@@ -4,6 +4,7 @@ import { CheckForm, type IndexEntry } from "@/components/check/CheckForm";
 import { LedgerRow } from "@/components/ledger/LedgerRow";
 import { DotWave } from "@/components/site/DotWave";
 import { DataState } from "@/components/ui/DataState";
+import { contactedIds } from "@/lib/contacts/public";
 import { APP_NAME } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
@@ -41,7 +42,12 @@ function scanned(data: ReportsFile) {
   return n == null ? null : plural(n, "paper");
 }
 
-export default function Home() {
+// Re-rendered at most every 5 minutes (and right after an e-mail is sent) so the "Contacted"
+// status follows the contact store. Everything else still comes from public/reports.json.
+export const revalidate = 300;
+
+export default async function Home() {
+  const contacted = await contactedIds();
   const r = loadReports();
   const data = r.state === "ok" ? r.data : null;
 
@@ -138,7 +144,7 @@ export default function Home() {
             <p className="card px-5 py-6 text-sm text-ink-2">The last scan flagged no preprint.</p>
           ) : (
             <>
-              <ul className="card divide-y divide-rule">{latest.map((x) => <LedgerRow key={x.id} report={x} />)}</ul>
+              <ul className="card divide-y divide-rule">{latest.map((x) => <LedgerRow key={x.id} report={x} contacted={contacted.has(x.id)} />)}</ul>
               <p className="mt-4 text-center text-sm">
                 <Link href="/dashboard" className="text-ink-2 hover:text-brand-strong">
                   … view all {plural(total, "flagged preprint")}

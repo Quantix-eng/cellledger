@@ -4,6 +4,15 @@ const nextConfig: NextConfig = {
   // Pages are built from public/reports.json at build time (see lib/reports.ts).
   // No page runs a scan: scans are offline Python jobs (scripts/).
   poweredByHeader: false,
+  // lib/reports.ts keeps its read out of automatic tracing (it would pull the whole repo in).
+  // Routes that read reports.json at request time get exactly that one file:
+  // the admin (dynamic, behind a session) and the home page (revalidated for the "Contacted" status).
+  outputFileTracingIncludes: {
+    "/admin": ["./public/reports.json"],
+    "/admin/**": ["./public/reports.json"],
+    "/api/admin/**": ["./public/reports.json"],
+    "/": ["./public/reports.json"],
+  },
 };
 
 export default nextConfig;

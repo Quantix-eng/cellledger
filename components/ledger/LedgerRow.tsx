@@ -10,9 +10,9 @@ export function lineNames(r: Report) {
   return [...new Set(counted)];
 }
 
-// One row of the ledger. Status is "Detected" until a reviewed e-mail has actually been sent;
-// the scan output carries no "contacted" field yet.
-export function LedgerRow({ report }: { report: Report }) {
+// One row of the ledger. Status is "Detected" until a reviewed e-mail has actually been sent
+// (recorded in the contact store, see lib/contacts/public.ts).
+export function LedgerRow({ report, contacted = false }: { report: Report; contacted?: boolean }) {
   const names = lineNames(report);
   const href = `/report/${encodeURIComponent(report.id)}`;
   return (
@@ -29,7 +29,7 @@ export function LedgerRow({ report }: { report: Report }) {
           <SeverityMark severity={report.severity} />
           {names.length > 0 && <span className="font-mono text-ink-2">{names.join(", ")}</span>}
           <span className="tnum">{formatDate(report.date)}</span>
-          <span>· {STATUS.detected}</span>
+          <span>· {contacted ? STATUS.contacted : STATUS.detected}</span>
         </div>
       </div>
       <Link href={href} className="btn hidden shrink-0 sm:inline-flex">View report</Link>
