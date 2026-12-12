@@ -15,3 +15,6 @@ __pycache__/
 # Système et logs
 .DS_Store
 *.log
+
+# Fichiers locaux de Claude Code (runtime, pas du projet)
+.claude/
