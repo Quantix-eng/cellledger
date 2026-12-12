@@ -160,5 +160,61 @@ class Extraction(unittest.TestCase):
             self.assertEqual(c.exception.status, 400)
 
 
+class OpenAlex(unittest.TestCase):
+    """Citation exposure lookup, network replaced by a fake http_get."""
+
+    def setUp(self):
+        self.calls, self._orig = [], ap.http_get
+
+    def tearDown(self):
+        ap.http_get = self._orig
+
+    def fake(self, answers):
+        def http_get(url, params=None, **kw):
+            self.calls.append(url)
+            for key, ans in answers.items():
+                if key in url:
+                    if isinstance(ans, Exception):
+                        raise ans
+                    return ans
+            raise ap.ApiError(404, "404 from api.openalex.org")
+        ap.http_get = http_get
+
+    def test_doi_hit(self):
+        self.fake({"doi.org/10.1/abc": {"id": "https://openalex.org/W1", "cited_by_count": 7}})
+        oa = ap.openalex_attention("DOI:10.1/ABC", "123")
+        self.assertEqual((oa["status"], oa["cited_by_count"], oa["matched_by"]), ("ok", 7, "doi"))
+        self.assertEqual(oa["label"], "bibliographic attention, not confirmed reuse")
+        self.assertEqual(len(self.calls), 1)
+
+    def test_falls_back_to_pmid_then_pmcid(self):
+        self.fake({"pmcid:PMC9": {"id": "https://openalex.org/W2", "cited_by_count": 0}})
+        oa = ap.openalex_attention("10.1/missing", "123", "9")
+        self.assertEqual((oa["status"], oa["cited_by_count"], oa["matched_by"]), ("ok", 0, "pmcid"))
+        self.assertEqual(len(self.calls), 3)
+
+    def test_not_indexed_and_no_identifier(self):
+        self.fake({})
+        self.assertEqual(ap.openalex_attention("10.1/x")["status"], "not_indexed")
+        self.assertEqual(ap.openalex_attention(None, "abc", None)["status"], "no_identifier")
+        self.assertIsNone(ap.openalex_attention(None)["cited_by_count"])
+
+    def test_outage_is_unavailable_not_zero(self):
+        self.fake({"doi.org": ap.ApiError(502, "upstream unreachable")})
+        oa = ap.openalex_attention("10.1/x", "123")
+        self.assertEqual(oa["status"], "unavailable")
+        self.assertIsNone(oa["cited_by_count"])
+
+    def test_cache_reuses_ok_but_not_outages(self):
+        cache = {}
+        self.fake({"doi.org": ap.ApiError(502, "down")})
+        ap.openalex_attention("10.1/x", cache=cache)
+        self.fake({"doi.org": {"id": "W3", "cited_by_count": 4}})
+        self.assertEqual(ap.openalex_attention("10.1/x", cache=cache)["cited_by_count"], 4)
+        n = len(self.calls)
+        ap.openalex_attention("10.1/x", cache=cache)
+        self.assertEqual(len(self.calls), n)
+
+
 if __name__ == "__main__":
     unittest.main()

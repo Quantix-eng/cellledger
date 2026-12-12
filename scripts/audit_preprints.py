@@ -16,6 +16,7 @@ import csv
 import datetime
 import hashlib
 import json
+import os
 import random
 import re
 import sys
@@ -34,10 +35,11 @@ TUNING_PATH = ROOT / "data" / "raw" / "tuning_cache.jsonl"      # papers used to
 LIT_PATH = ROOT / "data" / "literature_counts.json"
 REPORTS_PATH = ROOT / "public" / "reports.json"
 SAMPLE_PATH = ROOT / "data" / "validation_sample_50.csv"
+OPENALEX_CACHE_PATH = ROOT / "data" / "raw" / "openalex_cache.jsonl"  # gitignored, 24 h TTL
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 UA = "CellLedger-hackathon/0.1 (open research tool)"  # generic on purpose, no personal contact
 SCHEMA_VERSION = 1
-OPENALEX_LABEL = "citation attention, not confirmed reuse"
+OPENALEX_LABEL = "bibliographic attention, not confirmed reuse"
 
 
 # ----------------------------------------------------------------------------- HTTP
@@ -164,16 +166,91 @@ def whole_text_hits(blocks, matcher):
 
 
 # ----------------------------------------------------------------------------- OpenAlex
-def openalex_attention(doi):
-    if not doi:
-        return {"cited_by_count": None, "label": OPENALEX_LABEL, "status": "no_doi"}
-    try:
-        d = http_get("https://api.openalex.org/works/https://doi.org/" + urllib.parse.quote(doi, safe="/"),
-                     {"select": "id,cited_by_count"}, as_json=True)
-        return {"cited_by_count": d.get("cited_by_count"), "label": OPENALEX_LABEL, "status": "ok",
-                "source": "OpenAlex", "openalex_id": d.get("id")}
-    except ApiError as e:
-        return {"cited_by_count": None, "label": OPENALEX_LABEL, "status": f"unavailable ({e.status})"}
+# Citation exposure: OpenAlex cited_by_count for the paper itself, looked up by DOI, then PMID,
+# then PMCID. It is a snapshot (retrieved_at) of bibliographic attention, never proof of reuse.
+# Single-work lookups need no key; OPENALEX_API_KEY (optional, from the environment) raises quotas.
+# No e-mail is sent to OpenAlex (privacy rule, CLAUDE.md).
+OPENALEX_API = "https://api.openalex.org/works/"
+OPENALEX_CACHE_TTL_H = 24
+
+
+def _openalex_keys(doi=None, pmid=None, pmcid=None):
+    keys = []
+    if doi:
+        d = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", doi.strip(), flags=re.I).lower()
+        if d:
+            keys.append(("doi", "https://doi.org/" + d))
+    if pmid and re.fullmatch(r"\d{1,9}", str(pmid).strip()):
+        keys.append(("pmid", "pmid:" + str(pmid).strip()))
+    if pmcid and re.fullmatch(r"(?i)(PMC)?\d{1,9}", str(pmcid).strip()):
+        p = str(pmcid).strip().upper()
+        keys.append(("pmcid", "pmcid:" + (p if p.startswith("PMC") else "PMC" + p)))
+    return keys
+
+
+def openalex_attention(doi=None, pmid=None, pmcid=None, cache=None):
+    """Return the citation-exposure block of a report. Never raises."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    base = {"cited_by_count": None, "label": OPENALEX_LABEL, "source": "OpenAlex", "openalex_id": None,
+            "matched_by": None, "retrieved_at": now.isoformat(timespec="seconds")}
+    keys = _openalex_keys(doi, pmid, pmcid)
+    if not keys:
+        return {**base, "status": "no_identifier"}
+    ck = "|".join(k for _, k in keys)
+    if cache is not None and ck in cache:
+        hit = cache[ck]
+        age = now - datetime.datetime.fromisoformat(hit["retrieved_at"])
+        if hit["status"] in ("ok", "not_indexed") and age < datetime.timedelta(hours=OPENALEX_CACHE_TTL_H):
+            return hit
+    params = {"select": "id,cited_by_count"}
+    if os.environ.get("OPENALEX_API_KEY"):
+        params["api_key"] = os.environ["OPENALEX_API_KEY"]
+    out = {**base, "status": "not_indexed"}
+    for kind, key in keys:
+        try:
+            d = http_get(OPENALEX_API + urllib.parse.quote(key, safe="/:"), params, retries=3, timeout=20,
+                         as_json=True)
+        except ApiError as e:
+            if e.status in (404, 400):  # not in OpenAlex under this identifier: try the next one
+                continue
+            out = {**base, "status": "unavailable", "error": e.message}
+            break
+        if isinstance(d.get("cited_by_count"), int):
+            out = {**base, "status": "ok", "cited_by_count": d["cited_by_count"], "openalex_id": d.get("id"),
+                   "matched_by": kind}
+            break
+    if cache is not None:
+        cache[ck] = out
+    return out
+
+
+def load_openalex_cache(path=None):
+    path = path or OPENALEX_CACHE_PATH
+    cache = {}
+    if path.exists():
+        for line in path.open(encoding="utf-8"):
+            try:
+                row = json.loads(line)
+                cache[row["key"]] = row["value"]
+            except (ValueError, KeyError):
+                continue
+    return cache
+
+
+def save_openalex_cache(cache, path=None):
+    path = path or OPENALEX_CACHE_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for k, v in cache.items():
+            f.write(json.dumps({"key": k, "value": v}, ensure_ascii=False) + "\n")
+
+
+def add_openalex(reports, cache=None, workers=4):
+    with ThreadPoolExecutor(workers) as ex:
+        res = ex.map(lambda r: openalex_attention(r.get("doi"), r.get("pmid"), r.get("pmcid"), cache), reports)
+        for r, oa in zip(reports, res):
+            r["openalex"] = oa
+    return collections.Counter(r["openalex"]["status"] for r in reports)
 
 
 # ----------------------------------------------------------------------------- fetch
@@ -302,14 +379,14 @@ def build_report(rec, matcher, with_openalex=False):
     findings, stats = analyse_blocks(rec["blocks"], matcher)
     doi = rec.get("doi")
     rep = {
-        "id": slug(rec), "europepmc_id": rec.get("id"), "doi": doi, "pmid": rec.get("pmid"),
+        "id": slug(rec), "europepmc_id": rec.get("id"), "doi": doi, "pmid": rec.get("pmid"), "pmcid": rec.get("pmcid"),
         "title": rec.get("title"), "server": rec.get("server"), "date": rec.get("date"),
         "url": (f"https://doi.org/{doi}" if doi else None),
         "selection": rec.get("selection"), "methods_status": rec["status"],
         "severity": max_sev(findings), "findings": findings, "stats": stats,
     }
-    if with_openalex and findings:
-        rep["openalex"] = openalex_attention(doi)
+    if with_openalex:
+        rep["openalex"] = openalex_attention(doi, rec.get("pmid"), rec.get("pmcid"))
     return rep
 
 
@@ -331,11 +408,6 @@ def cmd_scan(a):
         rep = build_report(r, matcher)
         rep["dataset"], rep["doc_type"] = r["dataset"], r.get("doc_type", "preprint")
         reports_all.append(rep)
-    if not a.no_openalex:
-        flagged = [r for r in reports_all if r["severity"] not in ("none", "info")]
-        with ThreadPoolExecutor(6) as ex:
-            for r, oa in zip(flagged, ex.map(lambda r: openalex_attention(r["doi"]), flagged)):
-                r["openalex"] = oa
     held = [r for r in reports_all if r["dataset"] == "heldout"]
     status = collections.Counter((r["dataset"], r["doc_type"], r["methods_status"]) for r in reports_all)
     sev_count = collections.Counter(r["severity"] for r in held)
@@ -383,7 +455,9 @@ def cmd_scan(a):
             "Short names (5 characters or fewer) need strong evidence (source, cell noun with culture context, RRID): "
             "some real uses are missed by design.",
             "IMPOSSIBLE_STR_CLAIM is a contradiction candidate to review: STR may have been used to find the problem.",
-            "OpenAlex cited_by_count is " + OPENALEX_LABEL + ".",
+            "Citation exposure is the OpenAlex cited_by_count of the paper itself, a dated snapshot of "
+            + OPENALEX_LABEL + ". Papers from 2025-2026 have had little time to be cited; OpenAlex may count a "
+            "preprint and its journal version as two works.",
             "The general sample takes Europe PMC's top-ranked results per month, not a uniform random sample.",
         ],
     }
@@ -391,6 +465,16 @@ def cmd_scan(a):
     keep.sort(key=lambda r: (SEVERITY_ORDER.index(r["severity"]), r["date"] or ""), reverse=True)
     clean = [r for r in held if r["severity"] == "none" and r["methods_status"] == "ok"
              and r["selection"] == "general"][:3]
+    published = keep + clean
+    if a.no_openalex:
+        meta["openalex"] = {"status": "skipped"}
+    else:  # every published report gets the line, not only flagged ones (user decision 2026-12-12)
+        oa_cache = load_openalex_cache()
+        oa_status = add_openalex(published, oa_cache)
+        save_openalex_cache(oa_cache)
+        meta["openalex"] = {"source": "OpenAlex API, works/{doi|pmid|pmcid}, field cited_by_count",
+                            "label": OPENALEX_LABEL, "status": dict(oa_status),
+                            "retrieved_at": max((r["openalex"]["retrieved_at"] for r in published), default=None)}
     meta["demo_candidates"] = pick_demos(keep, clean)
     meta["concept_stats"] = concept_stats(held)
     for r in keep + clean:  # keep the public file light
