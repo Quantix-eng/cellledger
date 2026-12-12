@@ -7,7 +7,9 @@ Priorité : A = bloque la soumission, B = améliore le score, C = si tu as le te
 
 ## A1. Décision : le xlsx ICLAC est dans l'historique public
 
-- [ ] **À décider.** Priorité A. Durée : 15 min + attente éventuelle d'une réponse.
+- [x] **Copie brute dans l'historique : réglé.** Licence trouvée par Loïc : CC BY-NC-ND 4.0. Une copie conforme est autorisée pour un usage non commercial avec attribution. Action agent : citer « ICLAC Register of Misidentified Cell Lines (iclac.org/databases/cross-contaminations/), CC BY-NC-ND 4.0 » dans le README et sur le site.
+- [ ] **Reste ouvert (risque faible, décision humaine).** La clause ND interdit de partager une version *modifiée*. `data/cell_lines_db.json` contient pour chaque lignée le numéro de table (1/2), l'identifiant ICLAC et le stock authentique. Ce sont des faits extraits et non une copie du fichier, mais ICLAC demande aussi de « ne pas modifier les entrées ». Options : (a) garder tel quel avec attribution et un lien vers la page ICLAC (ta préférence) ; (b) écrire à info@iclac.org pour demander l'accord, 5 min, et le mentionner dans la soumission. Je recommande (a) + (b).
+- Historique de la décision : Priorité A. Durée : 15 min + attente éventuelle d'une réponse.
 - **Quoi.** `Cross-Contaminations_v14_distribution.xlsx` a été commité puis poussé par l'auto-sync à 18:22 GMT sur `Quantix-eng/cellledger` (dépôt public). Il n'est plus suivi depuis, mais il reste dans l'historique.
 - **Pourquoi.** Tu as indiqué que la licence ICLAC est CC BY-NC-ND et que le fichier brut ne devait pas être redistribué. Je n'ai pas pu vérifier cette licence : le fichier n'en contient aucune.
 - **À faire.**
@@ -24,14 +26,19 @@ Journals, funding bodies and other organisations are welcome to link to the data
 
 ## A2. Étiqueter l'échantillon de 50 détections
 
-- [ ] **À faire après le `scan`** (le fichier sera généré). Priorité A. Durée : environ 1 h 15 (1 à 2 min par ligne).
+- [ ] **À faire après le `scan`** (le fichier sera généré). Priorité A. Durée : environ 1 h (1 min par ligne quand la phrase suffit, plus pour les strates B et C).
 - **Fichier.** `data/validation_sample_50.csv`, ouvert dans un tableur.
 - **Ce que tu remplis, ligne par ligne.**
   - `human_label_uses_problematic_line (yes/no/unsure)` : ouvre le DOI (colonne `url`), cherche la section Methods. `yes` si le papier utilise bien la lignée nommée comme matériel de ses expériences. `no` si le nom est une autre chose (mot courant, autre lignée homonyme, ou le papier critique la lignée). `unsure` si tu ne peux pas trancher.
   - `human_label_str_claim_contradiction (yes/no/na)` : seulement quand `auto_flags` contient `IMPOSSIBLE_STR_CLAIM`. `yes` si le papier affirme une authentification STR de cette lignée Table 1 sans dire qu'elle est contaminée. `no` si le STR sert justement à montrer la contamination. `na` sinon.
   - `human_notes` : une phrase si le cas est ambigu.
   - `labeller` : tes initiales.
-- **Strates (colonne `stratum`).** `A_flagged` : détections du système, sert à la précision. `B_name_in_text_not_flagged` : le nom apparaît hors Methods mais n'est pas détecté, sert à chercher des erreurs de rappel : ici `yes` veut dire "le système aurait dû détecter". `C_random_no_hit` : contrôle, `yes` serait un faux négatif.
+- **Strates (colonne `stratum`).** Toutes les lignes viennent de papiers **jamais vus** pendant le réglage du moteur.
+  - `A1_general_detection` : détection dans l'échantillon général (tirage par mois). Sert à la précision « réelle ».
+  - `A2_targeted_detection` : détection dans un papier trouvé en cherchant un nom de lignée (L-02, SMMC-7721...). Sert aussi à la précision, mais à présenter à part : ces papiers sont biaisés vers ces noms.
+  - `B_name_outside_methods_not_flagged` : un nom de la base apparaît ailleurs dans le texte mais rien n'est signalé. Ici `yes` veut dire « le système a raté un vrai usage » (faux négatif).
+  - `C_no_hit_control` : contrôle, `yes` serait un faux négatif.
+- **Astuce.** La colonne `auto_first_sentence` contient la phrase détectée : souvent elle suffit pour trancher sans ouvrir le papier. Ouvre le papier seulement si la phrase est ambiguë.
 - **Pourquoi.** Sans tes étiquettes, je ne peux donner ni précision, ni rappel, ni "faux positifs pour 100 détections". Je ne m'étiquette pas moi-même : ce serait me noter moi-même.
 - **Débloque.** Q2 de `docs/PHASE1_OBJECTIFS.md` et la section honnêteté du site.
 

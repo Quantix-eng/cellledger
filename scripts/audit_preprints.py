@@ -29,7 +29,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "data" / "cell_lines_db.json"
-CACHE_PATH = ROOT / "data" / "raw" / "methods_cache.jsonl"
+CACHE_PATH = ROOT / "data" / "raw" / "methods_cache.jsonl"      # held-out set (fetched after the rules freeze)
+TUNING_PATH = ROOT / "data" / "raw" / "tuning_cache.jsonl"      # papers used to design the rules (never evaluated)
+LIT_PATH = ROOT / "data" / "literature_counts.json"
 REPORTS_PATH = ROOT / "public" / "reports.json"
 SAMPLE_PATH = ROOT / "data" / "validation_sample_50.csv"
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest"
@@ -190,15 +192,20 @@ def epmc_search(query, limit, page=100):
 
 
 def rec_meta(r, selection):
-    return {"id": r.get("id"), "source": r.get("source"), "doi": r.get("doi"), "pmid": r.get("pmid"),
+    is_pre = r.get("source") == "PPR"
+    return {"id": r.get("id"), "ft_id": r.get("id") if is_pre else r.get("pmcid"),
+            "source": r.get("source"), "doc_type": "preprint" if is_pre else "journal_article",
+            "doi": r.get("doi"), "pmid": r.get("pmid"), "pmcid": r.get("pmcid"),
             "title": ws(r.get("title", "")), "date": r.get("firstPublicationDate"),
             "server": (r.get("bookOrReportDetails") or {}).get("publisher") or r.get("journalTitle"),
             "license": r.get("license"), "selection": selection}
 
 
 def fetch_one(meta, matcher):
+    if not meta.get("ft_id"):
+        return {**meta, "status": "no_fulltext_id", "blocks": [], "whole_text_hits": {}}
     try:
-        xml = http_get(f"{EPMC}/{meta['id']}/fullTextXML", retries=2, timeout=60)
+        xml = http_get(f"{EPMC}/{meta['ft_id']}/fullTextXML", retries=2, timeout=60)
         root = ET.fromstring(xml)
     except ApiError as e:
         return {**meta, "status": f"fulltext_unavailable_{e.status}", "blocks": [], "whole_text_hits": {}}
@@ -209,40 +216,72 @@ def fetch_one(meta, matcher):
             "whole_text_hits": whole_text_hits(body_text_blocks(root), matcher)}
 
 
+JOURNALS = "SRC:MED AND OPEN_ACCESS:Y AND HAS_FT:Y"
+PREPRINTS = 'SRC:PPR AND OPEN_ACCESS:Y AND HAS_FT:Y AND (PUBLISHER:"bioRxiv" OR PUBLISHER:"medRxiv")'
+WET = '("cell line" OR "cell lines" OR "cultured cells" OR "cell culture")'
+COUNT_NAMES = ["L-02", "HL-7702", "SMMC-7721", "BT-20", "HEp-2", "Chang liver", "MDA-MB-435", "U-87 MG"]
+
+
+def months_between(d0, d1):
+    y, m, out = d0.year, d0.month, []
+    while (y, m) <= (d1.year, d1.month):
+        first = datetime.date(y, m, 1)
+        last = min(datetime.date(y + (m == 12), (m % 12) + 1, 1) - datetime.timedelta(days=1), d1)
+        out.append((first, last))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def hit_count(q):
+    return http_get(EPMC + "/search", {"query": q, "format": "json", "pageSize": 1, "resultType": "idlist"},
+                    as_json=True).get("hitCount")
+
+
+def literature_counts(today):
+    """Reproducible full-text MENTION counts (not uses) from Europe PMC, 2025-01-01 .. today."""
+    span = f"FIRST_PDATE:[2025-01-01 TO {today}]"
+    jobs = {(src, n): f'{q} AND {span} AND "{n}"' for src, q in (("journals", JOURNALS), ("preprints", PREPRINTS))
+            for n in COUNT_NAMES}
+    jobs.update({(src, "_all_fulltext"): f"{q} AND {span}" for src, q in (("journals", JOURNALS), ("preprints", PREPRINTS))})
+    with ThreadPoolExecutor(6) as ex:
+        res = dict(zip(jobs, ex.map(hit_count, jobs.values())))
+    return {"measured_on": str(today), "source": "Europe PMC REST search, hitCount",
+            "meaning": "number of open-access full-text records whose text mentions the name; a mention is not "
+                       "proof of use (it can be a citation or a critique)",
+            "queries": {f"{a}|{b}": q for (a, b), q in jobs.items()},
+            "counts": {f"{a}|{b}": res[(a, b)] for (a, b) in jobs}}
+
+
 def cmd_fetch(a):
     db = load_db()
     matcher = Matcher(db)
     CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     done = set()
-    if CACHE_PATH.exists():
-        for line in CACHE_PATH.open(encoding="utf-8"):
-            done.add(json.loads(line)["id"])
-    base = 'SRC:PPR AND OPEN_ACCESS:Y AND HAS_FT:Y AND (PUBLISHER:"bioRxiv" OR PUBLISHER:"medRxiv")'
-    wet = '("cell line" OR "cell lines" OR "cultured cells" OR "cell culture")'
-    todo = []
-    # general stratified sample: N per month over 2025-01 .. today, restricted to papers mentioning cell culture
-    d0, today = datetime.date(2025, 1, 1), datetime.date.today()
-    months = []
-    y, m = d0.year, d0.month
-    while (y, m) <= (today.year, today.month):
-        months.append((y, m))
-        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    for (y, m) in months:
-        first = datetime.date(y, m, 1)
-        last = (datetime.date(y + (m == 12), (m % 12) + 1, 1) - datetime.timedelta(days=1))
-        last = min(last, today)
-        q = f"{base} AND {wet} AND FIRST_PDATE:[{first} TO {last}]"
-        for r in epmc_search(q, a.per_month):
-            todo.append(rec_meta(r, "general"))
+    for path in (CACHE_PATH, TUNING_PATH):  # never re-fetch, and never put a tuning paper in the held-out set
+        if path.exists():
+            done |= {json.loads(line)["id"] for line in path.open(encoding="utf-8")}
+    today = datetime.date.today()
+    jobs = []
+    for first, last in months_between(datetime.date(2025, 1, 1), today):
+        dates = f"FIRST_PDATE:[{first} TO {last}]"
+        jobs.append((f"{JOURNALS} AND {WET} AND {dates}", a.per_month_journals, "general"))
+        jobs.append((f"{PREPRINTS} AND {WET} AND {dates}", a.per_month_preprints, "general"))
     for name in a.targeted:
-        q = f'{base} AND FIRST_PDATE:[2025-01-01 TO {today}] AND "{name}"'
-        for r in epmc_search(q, a.per_target):
-            todo.append(rec_meta(r, f"targeted:{name}"))
+        for base in (JOURNALS, PREPRINTS):
+            jobs.append((f'{base} AND FIRST_PDATE:[2025-01-01 TO {today}] AND "{name}"', a.per_target,
+                         f"targeted:{name}"))
+    todo = []
+    with ThreadPoolExecutor(a.workers) as ex:
+        for (q, n, sel), res in zip(jobs, ex.map(lambda j: epmc_search(j[0], j[1], page=max(j[1], 1)), jobs)):
+            todo += [rec_meta(r, sel) for r in res]
     uniq = {}
     for t in todo:
         if t["id"] not in done and t["id"] not in uniq:
             uniq[t["id"]] = t
-    print(f"[fetch] {len(todo)} candidates, {len(uniq)} new, {len(done)} cached", file=sys.stderr)
+    print(f"[fetch] {len(todo)} candidates, {len(uniq)} new ({len(done)} excluded: cached or tuning)", file=sys.stderr)
+    if a.counts:
+        LIT_PATH.write_text(json.dumps(literature_counts(today), indent=1) + "\n", encoding="utf-8")
+        print(f"[fetch] literature counts -> {LIT_PATH}", file=sys.stderr)
     n = 0
     with CACHE_PATH.open("a", encoding="utf-8") as out, ThreadPoolExecutor(a.workers) as ex:
         for rec in ex.map(lambda t: fetch_one(t, matcher), list(uniq.values())):
@@ -277,56 +316,93 @@ def build_report(rec, matcher, with_openalex=False):
 def cmd_scan(a):
     db = load_db()
     matcher = Matcher(db)
-    if not CACHE_PATH.exists():
+    recs = []
+    for path, dataset in ((TUNING_PATH, "tuning"), (CACHE_PATH, "heldout")):
+        if path.exists():
+            recs += [{**json.loads(l), "dataset": dataset} for l in path.open(encoding="utf-8")]
+    if not recs:
         sys.exit("No cache: run `fetch` first.")
-    recs = [json.loads(l) for l in CACHE_PATH.open(encoding="utf-8")]
-    status = collections.Counter(r["status"] for r in recs)
-    reports_all = [build_report(r, matcher) for r in recs]
+    by_id = {}
+    for r in recs:  # a paper present twice keeps its first (tuning) label
+        by_id.setdefault(r["id"], r)
+    recs = list(by_id.values())
+    reports_all = []
+    for r in recs:
+        rep = build_report(r, matcher)
+        rep["dataset"], rep["doc_type"] = r["dataset"], r.get("doc_type", "preprint")
+        reports_all.append(rep)
     if not a.no_openalex:
-        for r in reports_all:
-            if r["severity"] not in ("none", "info"):
-                r["openalex"] = openalex_attention(r["doi"])
-    sev_count = collections.Counter(r["severity"] for r in reports_all)
-    tier_count = collections.Counter(f["tier"] for r in reports_all for f in r["findings"] if f["severity"] != "info")
-    alias_count = collections.Counter(ev["matched_text"] for r in reports_all for f in r["findings"] for ev in f["evidence"][:1])
-    general = [r for r in recs if r["selection"] == "general"]
+        flagged = [r for r in reports_all if r["severity"] not in ("none", "info")]
+        with ThreadPoolExecutor(6) as ex:
+            for r, oa in zip(flagged, ex.map(lambda r: openalex_attention(r["doi"]), flagged)):
+                r["openalex"] = oa
+    held = [r for r in reports_all if r["dataset"] == "heldout"]
+    status = collections.Counter((r["dataset"], r["doc_type"], r["methods_status"]) for r in reports_all)
+    sev_count = collections.Counter(r["severity"] for r in held)
+    tier_count = collections.Counter(f["tier"] for r in held for f in r["findings"] if f["severity"] != "info")
+    name_count = collections.Counter(f["cell_line"] for r in reports_all for f in r["findings"] if f["severity"] != "info")
+    rejected = collections.Counter()
+    for r in held:
+        rejected.update(r["stats"].get("candidates_rejected", {}))
+    lit = json.loads(LIT_PATH.read_text()) if LIT_PATH.exists() else None
     meta = {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": SCHEMA_VERSION, "engine_version": ENGINE_VERSION,
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "key_phrase": "After the headlines",
+        "subtitle": "Open-Access Biomedical Literature & Cell-Line Integrity Watch",
         "database": {k: db["meta"][k] for k in ("sources", "counts", "attribution")},
         "scan": {
-            "source": "Europe PMC REST, SRC:PPR, bioRxiv + medRxiv, open access with full text, 2025-01 to today",
-            "papers_cached": len(recs), "papers_general_sample": len(general),
-            "methods_status": dict(status), "severity": dict(sev_count),
-            "flagged_by_tier": dict(tier_count),
-            "most_matched_names": dict(alias_count.most_common(15)),
+            "source": "Europe PMC REST: open-access journal articles (SRC:MED, full text) and bioRxiv/medRxiv "
+                      "preprints (SRC:PPR, full text), first published 2025-01-01 to today",
+            "datasets": {"tuning": "papers used to design the rules (Incident 1); shown in the ledger, "
+                                   "excluded from every statistic",
+                         "heldout": "papers fetched after the rules were frozen (commit 9ff0f42); statistics and "
+                                    "the validation sample come only from here"},
+            "sampling": "general = per calendar month, the first N Europe PMC results (default relevance ranking) for "
+                        "papers mentioning cell lines or cell culture; targeted = search by line name, used for the "
+                        "ledger and demos only, never for statistics",
+            "papers_by_dataset_type_status": {"|".join(k): v for k, v in sorted(status.items())},
+            "heldout_severity": dict(sev_count), "heldout_flagged_by_tier": dict(tier_count),
+            "heldout_candidates_rejected_by_rule": dict(rejected.most_common()),
+            "most_flagged_lines": dict(name_count.most_common(15)),
+        },
+        "literature_counts": lit,
+        "honesty": {
+            "incident_1": "Engine v1 flagged 122 of 403 papers (30%), mostly false positives such as 'horse serum', "
+                          "'HEK 293T' read as the ICLAC line HEK, '[19]' read as JHU-019, 'T1' time points and "
+                          "'GmbH & Co.'. Rules were rewritten (engine v2), frozen, and evaluated on new papers. "
+                          "Details: docs/INCIDENT_01_FAUX_POSITIFS.md",
+            "coverage": "Europe PMC holds full text for only about 7% of bioRxiv/medRxiv preprints, 1-2 months late; "
+                        "journal articles are the main source.",
+            "precision_recall": "Not measured yet: pending human labels on data/validation_sample_50.csv.",
         },
         "limitations": [
             "Only the Methods section is scanned; lines named only in Results, figure legends or supplements are missed.",
-            "Preprints without a recognisable Methods section or without full-text XML are not scanned.",
-            "A match is a name match, not proof that the cells in the lab were the contaminated stock.",
-            "IMPOSSIBLE_STR_CLAIM is a contradiction candidate to review: a paper may have used STR profiling "
-            "precisely to discover the contamination.",
+            "Papers without full-text XML or without a recognisable Methods section are not scanned.",
+            "A detection is a name match with cell-line evidence, not proof that the lab used the contaminated stock.",
+            "Short names (5 characters or fewer) need strong evidence (source, cell noun with culture context, RRID): "
+            "some real uses are missed by design.",
+            "IMPOSSIBLE_STR_CLAIM is a contradiction candidate to review: STR may have been used to find the problem.",
             "OpenAlex cited_by_count is " + OPENALEX_LABEL + ".",
-            "Precision and recall are not yet measured: see data/validation_sample_50.csv (labels pending).",
+            "The general sample takes Europe PMC's top-ranked results per month, not a uniform random sample.",
         ],
     }
     keep = [r for r in reports_all if r["severity"] != "none"]
     keep.sort(key=lambda r: (SEVERITY_ORDER.index(r["severity"]), r["date"] or ""), reverse=True)
-    clean = [r for r in reports_all if r["severity"] == "none" and r["methods_status"] == "ok"
+    clean = [r for r in held if r["severity"] == "none" and r["methods_status"] == "ok"
              and r["selection"] == "general"][:3]
     meta["demo_candidates"] = pick_demos(keep, clean)
-    meta["concept_stats"] = concept_stats(reports_all)
+    meta["concept_stats"] = concept_stats(held)
+    for r in keep + clean:  # keep the public file light
+        r["stats"].pop("reject_examples", None)
     REPORTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORTS_PATH.write_text(json.dumps({"meta": meta, "reports": keep + clean}, ensure_ascii=False, indent=1) + "\n",
                             encoding="utf-8")
-    write_sample(recs, reports_all, a.seed)
-    print(json.dumps({"reports_written": len(keep) + len(clean), "severity": dict(sev_count),
-                      "methods_status": dict(status), "flagged_by_tier": dict(tier_count),
-                      "most_matched_names": dict(alias_count.most_common(12)),
-                      "demo_candidates": meta["demo_candidates"],
-                      "concept_stats": meta["concept_stats"]}, indent=1))
+    write_sample([r for r in recs if r["dataset"] == "heldout"], held, a.seed)
+    print(json.dumps({"reports_written": len(keep) + len(clean), "heldout_severity": dict(sev_count),
+                      "status": meta["scan"]["papers_by_dataset_type_status"], "heldout_by_tier": dict(tier_count),
+                      "most_flagged_lines": dict(name_count.most_common(15)),
+                      "demo_candidates": meta["demo_candidates"], "concept_stats": meta["concept_stats"]}, indent=1))
 
 
 def wilson(k, n, z=1.96):
@@ -374,31 +450,42 @@ def pick_demos(flagged, clean):
 
 
 def write_sample(recs, reports, seed):
+    """~50 rows from the HELD-OUT set only. Strata are reported separately when computing precision/recall:
+    A1 general-sample detections, A2 targeted-search detections (unseen papers, biased to the searched names),
+    B general papers where a listed name appears outside Methods but nothing was flagged (recall check),
+    C general papers with no hit at all (control)."""
     rnd = random.Random(seed)
     by_id = {slug(r): r for r in recs}
-    gen = [r for r in reports if r["selection"] == "general" and r["methods_status"] == "ok"]
-    A = [r for r in gen if r["severity"] not in ("none", "info")]
-    B = [r for r in gen if r["severity"] in ("none", "info") and by_id[r["id"]]["whole_text_hits"]]
+    ok = [r for r in reports if r["methods_status"] == "ok"]
+    det = lambda r: r["severity"] not in ("none", "info")
+    gen = [r for r in ok if r["selection"] == "general"]
+    A1 = [r for r in gen if det(r)]
+    A2 = [r for r in ok if r["selection"].startswith("targeted") and det(r)]
+    B = [r for r in gen if not det(r) and by_id[r["id"]]["whole_text_hits"]]
     C = [r for r in gen if r["severity"] == "none" and not by_id[r["id"]]["whole_text_hits"]]
-    pick = lambda L, n: rnd.sample(L, min(n, len(L)))
-    chosen = [("A_flagged", r) for r in pick(A, 25)] + [("B_name_in_text_not_flagged", r) for r in pick(B, 15)]
-    chosen += [("C_random_no_hit", r) for r in pick(C, 50 - len(chosen))]
+    pick = lambda L, n: rnd.sample(L, max(0, min(n, len(L))))
+    chosen = [("A1_general_detection", r) for r in pick(A1, 25)]
+    chosen += [("A2_targeted_detection", r) for r in pick(A2, 38 - len(chosen))]
+    chosen += [("B_name_outside_methods_not_flagged", r) for r in pick(B, 8)]
+    chosen += [("C_no_hit_control", r) for r in pick(C, 50 - len(chosen))]
     SAMPLE_PATH.parent.mkdir(parents=True, exist_ok=True)
     with SAMPLE_PATH.open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["sample_id", "stratum", "europepmc_id", "doi", "title", "url", "auto_severity", "auto_flags",
-                    "auto_cell_lines", "auto_first_sentence", "name_hits_outside_methods",
-                    "human_label_uses_problematic_line (yes/no/unsure)", "human_label_str_claim_contradiction (yes/no/na)",
-                    "human_notes", "labeller"])
+        w.writerow(["sample_id", "stratum", "doc_type", "europepmc_id", "doi", "title", "url", "auto_severity",
+                    "auto_confidence", "auto_flags", "auto_cell_lines", "auto_matched_text", "auto_evidence_type",
+                    "auto_first_sentence", "name_hits_outside_methods",
+                    "human_label_uses_problematic_line (yes/no/unsure)",
+                    "human_label_str_claim_contradiction (yes/no/na)", "human_notes", "labeller"])
         for i, (st, r) in enumerate(chosen, 1):
             f = [x for x in r["findings"] if x["severity"] != "info"] or r["findings"]
-            outside = ", ".join(f"{a}" for a in by_id[r["id"]]["whole_text_hits"].values())
-            w.writerow([i, st, r["europepmc_id"], r["doi"], r["title"], r["url"], r["severity"],
-                        ";".join(sorted({fl for x in r["findings"] for fl in x["flags"]})),
-                        ";".join(x["cell_line"] for x in f),
-                        (f[0]["evidence"][0]["sentence"][:300] if f else ""), outside, "", "", "", ""])
-    print(f"[scan] validation sample: {len(chosen)} rows (A={min(25, len(A))}, B={min(15, len(B))}) -> {SAMPLE_PATH}",
-          file=sys.stderr)
+            ev = f[0]["evidence"][0] if f else {}
+            outside = ", ".join(sorted(set(by_id[r["id"]]["whole_text_hits"].values())))
+            w.writerow([i, st, r.get("doc_type"), r["europepmc_id"], r["doi"], r["title"], r["url"], r["severity"],
+                        f[0]["confidence"] if f else "", ";".join(sorted({fl for x in f for fl in x["flags"]})),
+                        ";".join(x["cell_line"] for x in f), ev.get("matched_text", ""), ev.get("evidence_type", ""),
+                        ev.get("sentence", "")[:300], outside, "", "", "", ""])
+    counts = collections.Counter(st for st, _ in chosen)
+    print(f"[scan] validation sample: {len(chosen)} rows {dict(counts)} -> {SAMPLE_PATH}", file=sys.stderr)
 
 
 # ----------------------------------------------------------------------------- single paper / PDF
@@ -491,11 +578,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fetch")
-    f.add_argument("--per-month", type=int, default=120)
-    f.add_argument("--per-target", type=int, default=40)
+    f.add_argument("--per-month-journals", type=int, default=12)
+    f.add_argument("--per-month-preprints", type=int, default=3)
+    f.add_argument("--per-target", type=int, default=6)
+    f.add_argument("--no-counts", dest="counts", action="store_false")
     f.add_argument("--targeted", nargs="*", default=["L-02", "HL-7702", "SMMC-7721", "BT-20", "HEp-2", "Chang liver",
                                                        "MDA-MB-435", "HBL-100", "INT 407"])
-    f.add_argument("--workers", type=int, default=8)
+    f.add_argument("--workers", type=int, default=10)
     f.set_defaults(fn=cmd_fetch)
     s = sub.add_parser("scan")
     s.add_argument("--no-openalex", action="store_true")

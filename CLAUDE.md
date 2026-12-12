@@ -4,7 +4,8 @@ Written for: AI coding agents working in this repo (Claude Code, parallel sub-ag
 
 ## 1. What we are building
 
-CellLedger is an open web tool that watches new biomedical preprints (bioRxiv, medRxiv) for use of misidentified or cross-contaminated cell lines, using the official ICLAC v14 register. It also audits a single paper on demand (DOI, PMID, or uploaded PDF) and gives lab staff a pre-order check on a cell line.
+CellLedger is an open web tool that watches recent open-access biomedical literature (journal articles and bioRxiv/medRxiv preprints, 2025-2026, via Europe PMC) for use of misidentified or cross-contaminated cell lines, using the official ICLAC v14 register. It also audits a single paper on demand (DOI, PMID, or uploaded PDF) and gives lab staff a pre-order check on a cell line.
+Subtitle: "Open-Access Biomedical Literature & Cell-Line Integrity Watch". Team decision 2026-12-12 after Incident 1: Europe PMC has full text for only about 7% of preprints, and the problematic lines appear mostly in journals (see `docs/INCIDENT_01_FAUX_POSITIFS.md`).
 
 Problem (the "neglected" angle): contaminated cell lines made headlines around 2017, then left the news. The problem is still open. Example from our own sources: the contaminated liver line L-02 went from 263 papers (2022) to 666 (March 2025). Figures in this file are unverified until a source is attached (see section 10).
 
@@ -43,18 +44,18 @@ Decision of the team (2026-12-12). Two raw files, both kept OUT of the public re
 - Tiers: `CRITICAL_NO_STOCK` (ICLAC Table 1), `ACTIONABLE_REPLACEMENT` (ICLAC Table 2, show `Authentic Stock Location` only when it is a bank + catalogue number, never invent one), `CELLOSAURUS_CONTAMINATED` (flagged by Cellosaurus, absent from ICLAC v14 Table 1/2).
 - `CELLOSAURUS_CONTAMINATED` is NOT "ahead of ICLAC". Most entries are derived from a contaminated parent line (`via_parent_line`) and most carry no PubMed evidence in the Cellosaurus comment. Say "listed by Cellosaurus, not in ICLAC v14", never "new discovery", unless a source proves it.
 - Join key: `CVCL_` accession. Normalise with NFKC (full-width underscore `CVCL＿ZV94`) and split cells holding several ACs (`CVCL_1637 / CVCL_X507`; `CVCL_X507` does not exist in the OBO).
-- Name matching (implemented in `scripts/audit_preprints.py`):
-  - Aliases = Cellosaurus name + synonyms. Cellosaurus disambiguation suffixes `[...]` are stripped and mark the entry `homonym`.
-  - An alias shared with another Cellosaurus line is ambiguous: flag `HOMONYM_VERIFY_ID`, show "Verify Cellosaurus AC", never reach `critical`. Ambiguity is judged on the alias found in the paper (`HL-7702` is unambiguous, `L-02` is not: CVCL_YD61 shares it).
-  - Short names (fewer than 4 characters, all-digit names, plus 4-letter alphabetic names such as `WISH`): case-sensitive exact alias, plus a cell-culture word (`cells`, `cell line`, `ATCC`, `cultured`) within 80 characters.
-  - Separators are ignored (`BT-20` = `BT 20` = `BT20`).
+- Detection engine: `scripts/detector.py` (v2, rules frozen in commit `9ff0f42`). Do not loosen a rule without re-running the tuning set AND telling the user: precision is a public claim.
+  - Alias modes come from the database: `off` (numbers only, descriptive phrases, misspelling or much more cited homonym, curated `HEK`), `strict` (5 characters or fewer, or a common English word: exact case + strong evidence), `normal`.
+  - Every accepted mention needs cell-line evidence: RRID, a source (ATCC, cell bank, purchased from), a cell noun right after, a list introduced by "cell lines", or a key-resources table row. Every rejected candidate gets a written reason, counted in `reports.json`.
+  - Homonyms: alias shared with a line outside the database -> `HOMONYM_VERIFY_ID`; several database lines -> `MULTIPLE_DB_CANDIDATES`; an RRID settles both.
+  - Tuning set (`data/raw/tuning_cache.jsonl`) is never used for statistics. Held-out set: `data/raw/methods_cache.jsonl`.
 - Only scan the Methods section: XML `<sec>` elements with `sec-type` or title matching `method`, `experimental`, `materials`. Not the abstract, not the discussion. A sentence that criticises the line (misidentified, ICLAC, avoid, not used...) is `FALSE_POSITIVE_AVOIDED`, severity `info`.
 - `IMPOSSIBLE_STR_CLAIM`: Table 1 line + a positive STR/authentication claim in Methods (not negated). `scope: local` (within 2 sentences) gives `critical`, `paper_wide` gives `high`. It is a contradiction candidate for a human, not proof: a paper may have used STR to find the contamination.
 
 ## 5. Architecture
 
 - Backend (Python 3): `scripts/audit_preprints.py`.
-  - Europe PMC REST: `SRC:PPR AND OPEN_ACCESS:Y AND HAS_FT:Y`, preprints from 2025–2026.
+  - Europe PMC REST: journals `SRC:MED AND OPEN_ACCESS:Y AND HAS_FT:Y` + preprints `SRC:PPR AND OPEN_ACCESS:Y AND HAS_FT:Y` (bioRxiv, medRxiv), 2025–2026. Full text by PMCID / PPR id. bioRxiv's own XML is behind bot protection: never bypass it.
   - Single lookup by DOI or PMID.
   - PDF text extraction with `pypdf`.
   - OpenAlex lookup for `cited_by_count`.
@@ -128,6 +129,7 @@ Priority rule from the team: a working workflow beats a big idea that does not w
 
 - Count of 1 in 5 cell lines misidentified (cited as Weiskirchen, 2026): find the paper.
 - L-02 counts (263 in 2022, 666 in March 2025), and 32,755 studies built on contaminated cells: find the source for each.
+- VERIFIED, reproducible (Europe PMC full-text search, measured 2026-12-12, queries in `data/literature_counts.json`): open-access journal articles 2025-2026 mentioning SMMC-7721: 769, L-02: 347, HL-7702: 261, BT-20: 310; preprints: 0, 1, 0, 1. These are MENTIONS, not confirmed uses: always say so.
 - 67 % of OpenAlex records incomplete: find the source.
 - SMMC-7721 retraction, dated 6 Dec 2026: find the notice.
 - Table sizes 560 and 48: CONFIRMED on the xlsx (2026-12-12).
