@@ -175,3 +175,102 @@ export const reportsFile = z.object({
   reports: z.array(report),
 });
 export type ReportsFile = z.infer<typeof reportsFile>;
+
+// ---------------------------------------------------------------------------------------------------------
+// public/descendants.json (scripts/citation_descendants.py, SCHEMA_VERSION = 1)
+export const DESCENDANTS_SCHEMA_VERSION = 1;
+export const CITING_GROUPS = ["same_line", "other_line", "no_listed_line", "not_read"] as const;
+export type CitingGroup = (typeof CITING_GROUPS)[number];
+
+const citingLine = z.object({
+  cell_line: z.string(),
+  ac: z.string(),
+  tier,
+  severity,
+  sentence: z.string().nullish(),
+  match: z.tuple([z.number(), z.number()]).nullish(),
+  section: z.string().nullish(),
+  review: z.enum(["pending", "confirmed", "unsure", "rejected"]),
+});
+export type CitingLine = z.infer<typeof citingLine>;
+
+const citingPaper = z.object({
+  openalex_id: z.string().nullish(),
+  doi: z.string().nullish(),
+  pmcid: z.string().nullish(),
+  title: z.string().nullish(),
+  year: z.number().nullish(),
+  type: z.string().nullish(),
+  group: z.enum(CITING_GROUPS),
+  reason: z.string().nullish(),
+  europepmc_url: z.string().nullish(),
+  lines: z.array(citingLine),
+  other_lines: z.array(z.string()),
+});
+export type CitingPaper = z.infer<typeof citingPaper>;
+
+const descendantsEntry = z.object({
+  openalex_id: z.string().nullish(),
+  published_year: z.string().nullish(),
+  status: z.enum(["ok", "unavailable"]),
+  note: z.string().nullish(),
+  flagged_lines: z.array(z.string()),
+  children: z.array(citingPaper),
+});
+export type DescendantsEntry = z.infer<typeof descendantsEntry>;
+
+export const descendantsFile = z.object({
+  schema_version: z.literal(DESCENDANTS_SCHEMA_VERSION),
+  generated_at: z.string(),
+  engine_version: z.string(),
+  sources: z.record(z.string(), z.string()),
+  limitations: z.array(z.string()),
+  funnel: z.object({
+    reports: z.number(),
+    reports_cited: z.number(),
+    citing_links: z.number(),
+    citing_papers: z.number(),
+    citing_papers_with_pmcid: z.number(),
+    citing_papers_methods_read: z.number(),
+    citing_papers_same_line: z.number(),
+    citing_papers_other_line: z.number(),
+    same_line_review: z.object({ confirmed: z.number(), pending: z.number(), unsure: z.number() }),
+    rejected_by_review: z.number(),
+  }).loose(),
+  by_report: z.record(z.string(), descendantsEntry),
+}).loose();
+export type DescendantsFile = z.infer<typeof descendantsFile>;
+
+// ---------------------------------------------------------------------------------------------------------
+// public/literature_trend.json (scripts/literature_trend.py, SCHEMA_VERSION = 1)
+export const TREND_SCHEMA_VERSION = 1;
+const trendPoint = z.object({
+  year: z.number(),
+  mentions: z.number(),
+  pool: z.number(),
+  per_100k: z.number().nullable(),
+  complete: z.boolean(),
+});
+export type TrendPoint = z.infer<typeof trendPoint>;
+
+export const trendFile = z.object({
+  schema_version: z.literal(TREND_SCHEMA_VERSION),
+  measured_on: z.string(),
+  source: z.string(),
+  meaning: z.string(),
+  pool: z.string(),
+  incomplete_year: z.number(),
+  reference: z.object({ year: z.number(), label: z.string(), citation: z.string(), url: z.string() }),
+  queries: z.record(z.string(), z.string()),
+  series: z.array(z.object({
+    name: z.string(),
+    label: z.string(),
+    cellosaurus_ac: z.string(),
+    iclac_id: z.string(),
+    claimed_identity: z.string(),
+    actual_identity: z.string(),
+    query: z.string(),
+    points: z.array(trendPoint),
+  })).min(1),
+}).loose();
+export type TrendFile = z.infer<typeof trendFile>;

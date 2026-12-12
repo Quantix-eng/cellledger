@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CitingPapers } from "@/components/evidence/CitingPapers";
 import { FindingCard } from "@/components/evidence/FindingCard";
 import { NextSteps } from "@/components/evidence/NextSteps";
 import { PaperFacts } from "@/components/evidence/PaperFacts";
@@ -11,6 +12,7 @@ import { DataState } from "@/components/ui/DataState";
 import { docTypeLabel, ON_DEMAND, REPORT } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
 import { getLiveReport } from "@/lib/audits/store";
+import { loadDescendants } from "@/lib/extras";
 import { countedFindings, findReport, loadReports } from "@/lib/reports";
 
 // Rendered per request: the id can belong to the offline scan (public/reports.json) or to a report a
@@ -50,6 +52,7 @@ export default async function ReportPage({ params }: Props) {
 
   const counted = countedFindings(rep);
   const notCounted = rep.findings.filter((f) => f.severity === "info");
+  const desc = loadDescendants();
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
@@ -104,6 +107,13 @@ export default async function ReportPage({ params }: Props) {
           {rep.findings.length === 0 && (
             <p className="text-sm text-muted">No sentence to show: nothing from the register was named in the Methods.</p>
           )}
+
+          <CitingPapers
+            rep={rep}
+            entry={desc.state === "ok" ? desc.data.by_report[rep.id] : undefined}
+            fileState={desc.state}
+            generatedAt={desc.state === "ok" ? desc.data.generated_at : undefined}
+          />
         </div>
 
         <PaperFacts rep={rep} scannedAt={r.data.meta.generated_at} />

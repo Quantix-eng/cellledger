@@ -11,9 +11,10 @@ const nextConfig: NextConfig = {
     "/admin": ["./public/reports.json"],
     "/admin/**": ["./public/reports.json"],
     "/api/admin/**": ["./public/reports.json"],
-    "/": ["./public/reports.json"],
+    "/": ["./public/reports.json", "./public/literature_trend.json"],
     "/dashboard": ["./public/reports.json"],
-    "/report/[id]": ["./public/reports.json"],
+    "/report/[id]": ["./public/reports.json", "./public/descendants.json"],
+    "/methodology": ["./public/reports.json", "./public/descendants.json"],
     "/api/audit": ["./public/reports.json"],
   },
   async redirects() {

@@ -42,7 +42,6 @@ export const loadReports = cache((): ReportsState => {
 
 export const sevRank = (r: Pick<Report, "severity">) => SEVERITIES.indexOf(r.severity);
 
-/** Reports with at least one counted finding (excludes clean papers and criticism-only mentions). */
 /** OpenAlex coverage of the published reports, for the method page. Measured, never typed by hand. */
 export function citationCoverage(data: ReportsFile) {
   const total = data.reports.length;
@@ -57,6 +56,7 @@ export function citationCoverage(data: ReportsFile) {
     from: dates[0] ?? null, to: dates[dates.length - 1] ?? null };
 }
 
+/** Reports with at least one counted finding (excludes clean papers and criticism-only mentions). */
 export function flagged(data: ReportsFile) {
   return data.reports.filter((r) => r.severity !== "none" && r.severity !== "info");
 }

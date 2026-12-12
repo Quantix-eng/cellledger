@@ -67,7 +67,7 @@ def build(today):
                    "mentions, not confirmed uses",
         "pool": POOL,
         "incomplete_year": today.year,
-        "reference": {"year": 2017, "label": "2017: 32,755 papers found built on misidentified cells",
+        "reference": {"year": 2017, "label": "2017: 32,755 papers on misidentified cells counted",
                       "citation": "Horbach SPJM, Halffman W. The ghosts of HeLa: How cell line misidentification "
                                   "contaminates the scientific literature. PLoS ONE 2017;12(10):e0186281.",
                       "url": "https://doi.org/10.1371/journal.pone.0186281"},

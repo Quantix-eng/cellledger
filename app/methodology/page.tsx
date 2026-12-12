@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { CitingFunnel } from "@/components/evidence/CitingFunnel";
 import { CITATION_EXPOSURE, DATA_ATTRIBUTION, OPENALEX_LABEL, PUBLICATION, SOURCES } from "@/lib/copy";
+import { loadDescendants } from "@/lib/extras";
 import { citationCoverage, flagged, loadReports } from "@/lib/reports";
 import type { ValidationMetrics } from "@/lib/schemas";
 
@@ -129,6 +131,7 @@ function Measured({ m }: { m: ValidationMetrics }) {
 
 export default function Methodology() {
   const r = loadReports();
+  const desc = loadDescendants();
   const pr = r.state === "ok" ? r.data.meta.honesty?.precision_recall : undefined;
 
   return (
@@ -173,6 +176,8 @@ export default function Methodology() {
           <p className="mt-3 text-ink-2">{pr}</p>
         </section>
       )}
+
+      {desc.state === "ok" && <CitingFunnel d={desc.data} />}
 
       {r.state === "ok" && (
         <section aria-labelledby="limits" className="mt-10">

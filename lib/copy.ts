@@ -643,3 +643,44 @@ export const PUBLICATION = {
     `${plural(n, "STR contradiction flag")} removed after human review: the paper did not claim STR authentication of the line.`,
   statsNote: "Precision and other measures are computed on the engine output before this review, so the review does not improve them.",
 };
+
+// Papers citing a report (public/descendants.json). A citation is never presented as a transfer of cells.
+export const CITING = {
+  title: "Papers citing this one",
+  intro:
+    "One level of citations, from OpenAlex. When a citing paper has open full text in Europe PMC, the same engine reads its Methods section and checks for the line flagged here.",
+  center: "This paper",
+  zero: (year: string | null | undefined) =>
+    `0 citations indexed in OpenAlex yet${year ? ` (published in ${year})` : ""}.`,
+  zeroNote: "Recent papers have had little time to be cited. This section fills in at the next scan.",
+  group: {
+    same_line: { label: "Names the same line in its Methods", short: "Same line" },
+    other_line: { label: "Names a different listed line in its Methods", short: "Other listed line" },
+    no_listed_line: { label: "Methods read, no listed line", short: "No listed line" },
+    not_read: { label: "Methods not read (no open full text in Europe PMC, or no Methods section)", short: "Not read" },
+  } as const,
+  review: {
+    pending: "Human review pending",
+    confirmed: "Confirmed by human review",
+    unsure: "Reviewer unsure",
+    rejected: "Rejected by human review",
+  } as const,
+  caveat: "A citation is not a transfer of cells: two labs can buy the same line independently.",
+  missing: "Citing papers have not been computed for this report yet.",
+  unavailable: "OpenAlex could not be reached for this report at scan time.",
+  invalid: "The citing-papers file could not be read, so nothing is shown.",
+  source: (date: string) => `Citations: OpenAlex, retrieved ${date}. Full text: Europe PMC, Methods section only.`,
+  funnelTitle: "Papers citing a flagged report",
+};
+
+// Home page trend chart (public/literature_trend.json).
+export const TREND = {
+  title: "Still in the literature years after the headlines",
+  intro:
+    "Europe PMC records that mention two HeLa-derived lines sold as liver cells, per 100,000 records published the same year.",
+  label: "mentions, not confirmed uses",
+  axis: "per 100,000 records",
+  incomplete: (year: number, date: string) => `${year} incomplete (to ${date})`,
+  table: "Show the data table",
+  undercount: "HL-7702 is also sold as L-02; only the name HL-7702 is counted (L-02 has many homonyms), so that line is undercounted.",
+};
