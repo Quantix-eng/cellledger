@@ -3,7 +3,7 @@ import type { ReportsState } from "@/lib/reports";
 // Explicit message when reports.json is absent or does not match the schema.
 export function DataState({ state }: { state: Exclude<ReportsState, { state: "ok" }> }) {
   return (
-    <div role="status" className="rounded-md border border-dashed border-rule-strong px-5 py-6 text-sm text-ink-2">
+    <div role="status" className="card px-5 py-6 text-sm text-ink-2">
       {state.state === "missing" ? (
         <p>No scan has been published yet. The ledger appears here after the first offline scan.</p>
       ) : (

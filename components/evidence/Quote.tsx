@@ -3,13 +3,13 @@ export function Quote({ sentence, match, section }: { sentence: string; match?: 
   const [a, b] = match ?? [0, 0];
   const valid = match && a >= 0 && b > a && b <= sentence.length;
   return (
-    <figure className="border-l-2 border-ink pl-4">
-      <blockquote className="font-serif text-[17px] leading-relaxed text-ink">
+    <figure className="rounded-r-lg border-l-[3px] border-brand bg-brand-soft/50 py-2.5 pr-3 pl-4">
+      <blockquote className="text-[15.5px] leading-relaxed text-ink">
         “
         {valid ? (
           <>
             {sentence.slice(0, a)}
-            <mark className="rounded-sm bg-mark px-0.5 text-ink">{sentence.slice(a, b)}</mark>
+            <mark className="rounded bg-brand/15 px-1 font-medium text-brand-strong">{sentence.slice(a, b)}</mark>
             {sentence.slice(b)}
           </>
         ) : (

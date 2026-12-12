@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import Link from "next/link";
 import { STATUS } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
@@ -9,30 +10,29 @@ export function lineNames(r: Report) {
   return [...new Set(counted)];
 }
 
-// One row of the ledger: date, severity, cell lines, title. Status is "Detected" until a
-// reviewed e-mail has actually been sent; the scan output carries no "contacted" field yet.
+// One row of the ledger. Status is "Detected" until a reviewed e-mail has actually been sent;
+// the scan output carries no "contacted" field yet.
 export function LedgerRow({ report }: { report: Report }) {
   const names = lineNames(report);
+  const href = `/report/${encodeURIComponent(report.id)}`;
   return (
-    <li className="border-b border-rule">
-      <Link
-        href={`/report/${encodeURIComponent(report.id)}`}
-        className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[7.5rem_7rem_1fr_auto] sm:items-baseline"
-      >
-        <span className="font-mono text-xs text-muted">{formatDate(report.date)}</span>
-        <span><SeverityMark severity={report.severity} /></span>
-        <span className="min-w-0">
-          <span className="block font-mono text-[13px] text-ink">{names.join(", ") || "—"}</span>
-          <span className="mt-0.5 block truncate font-serif text-[17px] text-ink-2 group-hover:text-ink">
-            {cleanTitle(report.title)}
-          </span>
-          <span className="block text-xs text-muted">{report.server ?? "Preprint"}</span>
-        </span>
-        <span className="text-sm text-muted">
-          {STATUS.detected}
-          <span aria-hidden className="ml-3 inline-block transition-transform group-hover:translate-x-0.5">→</span>
-        </span>
-      </Link>
+    <li className="flex items-center gap-4 px-5 py-4">
+      <span aria-hidden className="hidden size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand sm:grid">
+        <FileText className="size-[18px]" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <Link href={href} className="block truncate text-[15px] font-medium text-ink hover:text-brand-strong">
+          {cleanTitle(report.title)}
+        </Link>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span className="rounded-md border border-rule bg-paper px-1.5 py-0.5 font-mono">{report.server ?? "Preprint"}</span>
+          <SeverityMark severity={report.severity} />
+          {names.length > 0 && <span className="font-mono text-ink-2">{names.join(", ")}</span>}
+          <span className="tnum">{formatDate(report.date)}</span>
+          <span>· {STATUS.detected}</span>
+        </div>
+      </div>
+      <Link href={href} className="btn hidden shrink-0 sm:inline-flex">View report</Link>
     </li>
   );
 }

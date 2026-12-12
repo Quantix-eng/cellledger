@@ -61,12 +61,12 @@ export default async function ReportPage({ params }: Props) {
             </>
           )}
         </p>
-        <h1 className="mt-3 font-serif text-3xl leading-tight tracking-tight sm:text-[2.1rem]">
+        <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">
           {cleanTitle(rep.title)}
         </h1>
       </header>
 
-      <section aria-label="Summary" className="mt-8 rounded-md border border-rule bg-surface px-5 py-4">
+      <section aria-label="Summary" className="card mt-8 px-5 py-4">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
           <SeverityMark severity={rep.severity} />
           <p className="text-[15px] text-ink">{verdict(rep)}</p>

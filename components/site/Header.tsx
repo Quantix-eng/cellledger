@@ -1,43 +1,37 @@
+import { Dna } from "lucide-react";
 import Link from "next/link";
 import { APP_NAME, KEY_PHRASE } from "@/lib/copy";
+import { NavPills } from "./NavPills";
 
 export function KeyPhraseBanner() {
   return (
-    <div className="border-b border-rule bg-ink text-paper">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-3 gap-y-1 px-5 py-2 text-[13px]">
-        <span className="font-serif italic">{KEY_PHRASE}.</span>
-        <span className="text-paper/75">
-          Misidentified cell lines left the news years ago. They are still named in new preprints.
-        </span>
-        <Link href="/dashboard" className="text-paper/90 underline decoration-paper/40 underline-offset-2 hover:decoration-paper">
-          See the ledger
-        </Link>
+    <div className="border-b border-brand/10 bg-brand-soft text-[13px] text-ink-2">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5 px-5 py-2 text-center">
+        <span className="font-medium text-brand-strong">{KEY_PHRASE}.</span>
+        <span>Misidentified cell lines left the news years ago. They are still named in new preprints.</span>
+        <Link href="/dashboard" className="link">See the ledger</Link>
       </div>
     </div>
   );
 }
 
-export function Header({ demoHref }: { demoHref: string | null }) {
+export function Header({ demoHref }: { demoHref: string }) {
   return (
-    <header className="border-b border-rule">
-      <div className="mx-auto flex max-w-6xl items-center gap-8 px-5 py-4">
-        <Link href="/" className="font-serif text-xl tracking-tight">
+    <header className="sticky top-0 z-20 border-b border-rule bg-surface/85 backdrop-blur">
+      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 py-3">
+        <Link href="/" className="flex items-center gap-2 justify-self-start text-[17px] font-semibold tracking-tight">
+          <Dna aria-hidden className="size-5 text-brand" strokeWidth={2} />
           {APP_NAME}
         </Link>
-        <nav aria-label="Main" className="hidden gap-6 text-sm text-ink-2 sm:flex">
-          <Link href="/dashboard" className="hover:text-ink">Ledger</Link>
-          <Link href="/cell-check" className="hover:text-ink">Cell line check</Link>
-          <Link href="/methodology" className="hover:text-ink">Method &amp; limits</Link>
-        </nav>
-        <div className="ml-auto flex items-center gap-2 text-sm">
-          {demoHref && (
-            <Link href={demoHref} className="rounded-md px-3 py-1.5 text-ink-2 hover:bg-rule/60 hover:text-ink">
-              View demo
-            </Link>
-          )}
-          <Link href="/admin" className="rounded-md border border-rule-strong px-3 py-1.5 hover:border-ink">
-            Log in
+        <NavPills />
+        <div className="flex items-center gap-2 justify-self-end text-sm">
+          <Link
+            href={demoHref}
+            className="rounded-full border border-brand/20 bg-brand-soft px-3 py-1 text-[13px] font-medium text-brand-strong hover:border-brand/40"
+          >
+            View demo
           </Link>
+          <Link href="/admin" className="btn py-1.5">Log in</Link>
         </div>
       </div>
     </header>

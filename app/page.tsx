@@ -1,10 +1,32 @@
+import { ArrowDown, BadgeCheck, FlaskConical, ScanSearch, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { CheckForm, type IndexEntry } from "@/components/check/CheckForm";
 import { LedgerRow } from "@/components/ledger/LedgerRow";
+import { DotWave } from "@/components/site/DotWave";
 import { DataState } from "@/components/ui/DataState";
+import { APP_NAME } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
 import { flagged, latestFlagged, loadReports } from "@/lib/reports";
+
+const CARDS = [
+  {
+    icon: ScanSearch,
+    title: "How it works",
+    body: "Reads only the Methods section and matches each cell line name against ICLAC v14 and Cellosaurus. Every flag quotes the exact sentence.",
+  },
+  {
+    icon: Users,
+    title: "Who it's for",
+    body: "Reviewers and editors checking a manuscript, lab staff before ordering a line, and anyone following the literature.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Validity",
+    body: "Each flag is a candidate for human review, not a verdict. Detection precision has not been measured yet.",
+    href: "/methodology",
+  },
+];
 
 export default function Home() {
   const r = loadReports();
@@ -19,112 +41,125 @@ export default function Home() {
     })) ?? [];
   const demos = data ? demoCases(data) : [];
   const latest = data ? latestFlagged(data, 3) : [];
-  const counts = data?.meta.database.counts;
+  const total = data ? flagged(data).length : 0;
 
   return (
     <>
       {/* 1. The main use: check one preprint */}
-      <section id="check" className="mx-auto max-w-6xl scroll-mt-8 px-5 pt-16 pb-14 sm:pt-24">
-        <div className="max-w-3xl">
-          <h1 className="font-serif text-4xl leading-[1.1] tracking-tight sm:text-5xl">
-            Does this preprint use a misidentified cell line?
+      <section id="check" className="relative scroll-mt-16 overflow-hidden">
+        <DotWave className="absolute inset-x-0 top-0 h-full w-full opacity-80" />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center px-5 pt-20 pb-14 text-center sm:pt-28">
+          <h1 className="bg-gradient-to-r from-[#24346f] via-brand to-brand-2 bg-clip-text pb-1 text-5xl font-semibold tracking-tight text-transparent sm:text-6xl">
+            {APP_NAME}
           </h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-2">
-            Paste a bioRxiv or medRxiv link. CellLedger reads the Methods section and checks each cell line it names
-            against the ICLAC register of misidentified cell lines and against Cellosaurus.
-          </p>
-          <div className="mt-8">
+          <p className="mt-3 text-lg text-ink-2 sm:text-xl">Does this preprint use a misidentified cell line?</p>
+
+          <div className="mt-9 w-full max-w-2xl">
             <CheckForm index={index} scanLabel={data ? formatStamp(data.meta.generated_at) : null} />
           </div>
 
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Link href="/cell-check" className="btn">
+              <FlaskConical aria-hidden className="size-4 text-brand" />
+              Check by cell line
+            </Link>
+          </div>
+
           {demos.length > 0 && (
-            <div id="examples" className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-2 text-sm">
-              <span className="mr-1 text-muted">Examples from the scan:</span>
+            <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
+              <span>Examples:</span>
               {demos.map((d) => (
                 <Link
                   key={d.key}
                   href={`/report/${encodeURIComponent(d.id)}`}
                   title={d.hint}
-                  className="rounded-full border border-rule-strong px-3 py-1 text-ink-2 hover:border-ink hover:text-ink"
+                  className="rounded-md border border-rule bg-surface/80 px-2 py-0.5 text-xs text-ink-2 hover:border-brand/40 hover:text-brand-strong"
                 >
                   {d.label}
                 </Link>
               ))}
             </div>
           )}
+
+          <a href="#latest" className="mt-14 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
+            <ArrowDown aria-hidden className="size-3.5" />
+            Scroll
+          </a>
         </div>
       </section>
 
-      {/* 2. The ledger */}
-      <section aria-labelledby="latest" className="mx-auto max-w-6xl px-5">
-        <div className="flex items-baseline justify-between border-b border-ink pb-3">
-          <h2 id="latest" className="font-serif text-2xl">Latest detected and contacted preprints</h2>
-          {data && (
-            <p className="hidden text-xs text-muted sm:block">
-              Last scan {formatStamp(data.meta.generated_at)}
-            </p>
-          )}
-        </div>
-        {r.state !== "ok" ? (
-          <div className="mt-6"><DataState state={r} /></div>
-        ) : latest.length === 0 ? (
-          <p className="py-6 text-sm text-ink-2">The last scan flagged no preprint.</p>
-        ) : (
-          <>
-            <ul>{latest.map((x) => <LedgerRow key={x.id} report={x} />)}</ul>
-            <div className="mt-6">
-              <Link href="/dashboard" className="inline-block rounded-md border border-rule-strong px-4 py-2 text-sm hover:border-ink">
-                View full dashboard ({plural(flagged(r.data).length, "preprint")})
-              </Link>
-            </div>
-          </>
-        )}
-      </section>
-
-      {/* 3. What the last scan covered, read from reports.json */}
-      {data && counts && (
-        <section aria-labelledby="scope" className="mx-auto mt-20 max-w-6xl px-5">
-          <h2 id="scope" className="eyebrow">Scope of the last scan</h2>
-          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-rule bg-rule sm:grid-cols-4">
-            {[
-              [data.meta.scan.papers_cached, "preprints fetched", "bioRxiv and medRxiv, open access, Europe PMC"],
-              [data.meta.scan.methods_status.ok ?? 0, "Methods sections read", "the only section scanned"],
-              [flagged(data).length, "preprints flagged", "at least one listed line, before human review"],
-              [counts.entries, "cell lines in the reference list", "ICLAC v14 Tables 1–2 and Cellosaurus flags"],
-            ].map(([n, label, note]) => (
-              <div key={label as string} className="bg-surface px-4 py-4">
-                <dt className="sr-only">{label}</dt>
-                <dd>
-                  <span className="block font-serif text-3xl">{(n as number).toLocaleString("en-US")}</span>
-                  <span className="mt-1 block text-sm text-ink">{label}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{note}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 text-xs text-muted">
-            Updated by an offline scan, not in real time. Detection precision has not been measured yet: see{" "}
-            <Link href="/methodology" className="link">method and limits</Link>.
-          </p>
-        </section>
-      )}
-
-      {/* 4. The three uses, one per audience */}
-      <section aria-labelledby="uses" className="mx-auto mt-20 max-w-6xl px-5">
-        <h2 id="uses" className="eyebrow">Use it to</h2>
-        <ul className="mt-4 grid gap-px overflow-hidden rounded-md border border-rule bg-rule sm:grid-cols-3">
-          {[
-            ["Review a paper", "For reviewers and editors. Paste a preprint link above to see the exact Methods sentence and the register entry.", "/#check", "Check a preprint"],
-            ["Check a line before ordering", "For lab staff. Search a cell line name or catalogue number before an experiment.", "/cell-check", "Cell line check"],
-            ["Follow the literature", "For everyone. Every flagged preprint from the scan, with its evidence.", "/dashboard", "Open the ledger"],
-          ].map(([title, body, href, cta]) => (
-            <li key={title} className="flex flex-col bg-surface px-5 py-5">
-              <h3 className="font-medium">{title}</h3>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-2">{body}</p>
-              <Link href={href} className="link mt-4 text-sm">{cta}</Link>
+      {/* 2. What it does, for whom, how far to trust it */}
+      <section aria-label="About" className="mx-auto max-w-6xl px-5">
+        <ul className="grid gap-5 sm:grid-cols-3">
+          {CARDS.map(({ icon: Icon, title, body, href }) => (
+            <li key={title} className="card p-6">
+              <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-brand-soft text-brand">
+                <Icon className="size-5" />
+              </span>
+              <h2 className="mt-4 text-[17px] font-semibold">{title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                {body}
+                {href && (
+                  <>
+                    {" "}
+                    <Link href={href} className="link">Read the limits</Link>
+                  </>
+                )}
+              </p>
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* 3. The ledger */}
+      <section aria-labelledby="latest-h" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5" id="latest">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="latest-h" className="text-2xl font-semibold tracking-tight">Latest detected and contacted preprints</h2>
+          {data && <p className="text-[13px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
+        </div>
+        <div className="mt-4">
+          {r.state !== "ok" ? (
+            <DataState state={r} />
+          ) : latest.length === 0 ? (
+            <p className="card px-5 py-6 text-sm text-ink-2">The last scan flagged no preprint.</p>
+          ) : (
+            <>
+              <ul className="card divide-y divide-rule">{latest.map((x) => <LedgerRow key={x.id} report={x} />)}</ul>
+              <p className="mt-4 text-center text-sm">
+                <Link href="/dashboard" className="text-ink-2 hover:text-brand-strong">
+                  … view all {plural(total, "flagged preprint")}
+                </Link>
+              </p>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Method, limits, AI disclosure: short, sourced, linked */}
+      <section aria-labelledby="method" className="mx-auto mt-16 max-w-6xl px-5">
+        <div className="card p-6">
+          <h2 id="method" className="flex items-center gap-2 text-[17px] font-semibold">
+            <ShieldCheck aria-hidden className="size-5 text-brand" />
+            Method, limits and AI disclosure
+          </h2>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-2 marker:text-rule-strong">
+            {data && (
+              <li>
+                Reference list of {data.meta.database.counts.entries.toLocaleString("en-US")} cell lines: ICLAC
+                register v14 (Tables 1 and 2) and Cellosaurus 57.0 flags.
+              </li>
+            )}
+            <li>Only the Methods section is read. A name match is not proof that the cells were the misidentified stock.</li>
+            {data && (
+              <li>
+                Offline scan of {plural(data.meta.scan.papers_cached, "bioRxiv and medRxiv preprint")} from Europe PMC,
+                not real time.
+              </li>
+            )}
+            <li>Built with Claude Code. No AI model decides a flag.</li>
+          </ul>
+          <Link href="/methodology" className="link mt-4 inline-block text-sm">Full method and sources</Link>
+        </div>
       </section>
     </>
   );

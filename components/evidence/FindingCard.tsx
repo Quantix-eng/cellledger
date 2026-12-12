@@ -16,8 +16,8 @@ export function FindingCard({ f }: { f: Finding }) {
   const flags = f.flags.filter((x) => FLAG[x]);
   const [first, ...more] = f.evidence;
   return (
-    <article className="rounded-md border border-rule bg-surface">
-      <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-rule px-5 py-4">
+    <article className="card overflow-hidden">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule bg-paper/60 px-5 py-4">
         <h3 className="font-mono text-lg font-medium">{f.cell_line}</h3>
         <a href={cellosaurusUrl(f.ac)} className="link font-mono text-sm text-ink-2">{f.ac}</a>
         <span className="rounded border border-rule-strong px-2 py-0.5 text-xs text-ink-2">{TIER[f.tier].long}</span>

@@ -12,7 +12,7 @@ export default function Dashboard() {
   const r = loadReports();
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <h1 className="font-serif text-3xl tracking-tight">Ledger</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Ledger</h1>
       {r.state !== "ok" ? (
         <div className="mt-8"><DataState state={r} /></div>
       ) : (
