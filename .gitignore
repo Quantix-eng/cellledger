@@ -1,0 +1,17 @@
+# Secrets : jamais versionnés
+.env
+.env.*
+!.env.example
+
+# Dépendances et builds
+node_modules/
+.next/
+out/
+.vercel/
+.venv/
+__pycache__/
+*.pyc
+
+# Système et logs
+.DS_Store
+*.log
