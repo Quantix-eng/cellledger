@@ -29,10 +29,10 @@ Commandes : `scripts/audit_preprints.py fetch` puis `scan`. Tests : `.venv/bin/p
 - [x] Europe PMC accessible (9 137 preprints bioRxiv / medRxiv, texte intégral libre, 2025-2026, au moment du test).
 - [x] Extraction de la section Methods seule (`<sec>` par `sec-type` ou titre). Papier sans section Methods ou sans XML : compté à part, jamais scanné ailleurs.
 - [x] Phrase exacte de preuve conservée avec la position du match.
-- [x] Noms courts : sensibles à la casse, mot exact, mot de culture cellulaire proche (80 caractères). Les noms de 4 lettres (WISH) sont aussi protégés : le brief dit "moins de 4" mais cite WISH, qui en a 4.
-- [x] Homonymes : `HOMONYM_VERIFY_ID`, jugé sur l'alias trouvé dans le papier, jamais `critical`.
+- [ ] **ÉCHEC constaté sur données réelles (voir Incident 1).** Noms courts : sensibles à la casse, mot exact, mot de culture cellulaire proche (80 caractères). Les noms de 4 lettres (WISH) sont aussi protégés : le brief dit "moins de 4" mais cite WISH, qui en a 4.
+- [ ] **Insuffisant (Incident 1).** Homonymes : `HOMONYM_VERIFY_ID`, jugé sur l'alias trouvé dans le papier, jamais `critical`.
 - [x] Faux positif évité : phrase qui critique la lignée (misidentified, ICLAC, "not used"...) -> `FALSE_POSITIVE_AVOIDED`.
-- [x] 13 tests hors-ligne passent (noms courts, homonymes, critique, STR, extraction Methods, entrées invalides en 4xx).
+- [x] 13 tests hors-ligne passent, **mais ils ne couvraient pas les vrais cas d'erreur** (Incident 1) (noms courts, homonymes, critique, STR, extraction Methods, entrées invalides en 4xx).
 - [x] `IMPOSSIBLE_STR_CLAIM` : ligne Table 1 + affirmation STR positive dans les Methods. `local` (2 phrases) -> critical, `paper_wide` -> high.
 - [ ] OpenAlex : code écrit, **pas encore testé en conditions réelles** (à valider au `scan`). Libellé obligatoire : "citation attention, not confirmed reuse".
 - [ ] Scan à grande échelle : essai en cours, puis scan complet.
@@ -54,6 +54,13 @@ Fichier : `data/validation_sample_50.csv` (colonnes de label vides, à remplir p
 - [ ] 50 lignes générées. Trois strates : A = détectés (précision), B = nom présent hors Methods mais non détecté (rappel / faux négatifs possibles), C = tirage au hasard sans nom (contrôle).
 - [ ] Étiquetage humain fait.
 - [ ] Précision et rappel calculés.
+
+## Incident 1 (2026-12-12, soir) : faux positifs massifs + couverture insuffisante
+
+Constat (cache de 866 preprints, 403 lisibles) : 122 papiers signalés sur 403 (30 %), surtout des erreurs. Exemples : `horse serum` -> lignée Horse, `HEK 293T` -> lignée ICLAC HEK, `[19]` (référence) -> JHU-019, `T1` (point de temps), `GmbH & Co.` -> CO, `McCoy's 5A` (milieu), `Mass Spectrometry (MS)`.
+Prototype de règles strictes : 23 papiers signalés sur 403, surtout des cas plausibles (MA104, SK-N-MC, U87MG, MDA-MB-435S, H157). Il reste des erreurs (CHO K1, DH10B T1, OE, YAP).
+Couverture : Europe PMC n'a le texte intégral que d'environ 7 % des preprints bioRxiv/medRxiv, avec 1 à 2 mois de retard. Les erreurs 500 tombent par mois entiers. Recherche plein texte 2025-2026 : SMMC-7721 apparaît dans 769 articles de revues en accès ouvert et dans 0 preprint ; L-02 dans 347 contre 1.
+Scan arrêté à 866 papiers. Plan de correction : voir la réponse de l'agent du 2026-12-12, à valider.
 
 ## Questions de validation du concept
 
