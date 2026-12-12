@@ -59,6 +59,8 @@ def http_get(url, params=None, retries=3, timeout=40, as_json=False):
         except urllib.error.HTTPError as e:
             if e.code in (404, 400):
                 raise ApiError(e.code, f"{e.code} from {urllib.parse.urlsplit(url).netloc}")
+            if e.code == 500 and "fullTextXML" in url:  # Europe PMC answers 500 for some texts; do not hammer
+                raise ApiError(502, "Europe PMC full text unavailable (500)")
             last = e
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             last = e
@@ -353,7 +355,7 @@ def rec_meta(r, selection):
 
 def fetch_one(meta, matcher):
     try:
-        xml = http_get(f"{EPMC}/{meta['id']}/fullTextXML")
+        xml = http_get(f"{EPMC}/{meta['id']}/fullTextXML", retries=2, timeout=60)
         root = ET.fromstring(xml)
     except ApiError as e:
         return {**meta, "status": f"fulltext_unavailable_{e.status}", "blocks": [], "whole_text_hits": {}}
@@ -403,7 +405,7 @@ def cmd_fetch(a):
         for rec in ex.map(lambda t: fetch_one(t, matcher), list(uniq.values())):
             out.write(json.dumps(rec, ensure_ascii=False) + "\n")
             n += 1
-            if n % 100 == 0:
+            if n % 20 == 0:
                 out.flush()
                 print(f"[fetch] {n}/{len(uniq)}", file=sys.stderr)
     print(f"[fetch] done: {n} papers appended to {CACHE_PATH}", file=sys.stderr)
@@ -650,7 +652,7 @@ def main():
     f.add_argument("--per-target", type=int, default=40)
     f.add_argument("--targeted", nargs="*", default=["L-02", "HL-7702", "SMMC-7721", "BT-20", "HEp-2", "Chang liver",
                                                        "MDA-MB-435", "HBL-100", "INT 407"])
-    f.add_argument("--workers", type=int, default=4)
+    f.add_argument("--workers", type=int, default=8)
     f.set_defaults(fn=cmd_fetch)
     s = sub.add_parser("scan")
     s.add_argument("--no-openalex", action="store_true")
