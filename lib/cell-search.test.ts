@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildSearchIndex, exactHits, identityOf, isAuthenticStock, normKey, search, type CellLine } from "./cell-search.ts";
+import { bankLink, buildSearchIndex, exactHits, identityOf, isAuthenticStock, normKey, search, shardFor, type CellLine } from "./cell-search.ts";
 
 // Same mapping as lib/cell-lines.ts (server-only, so not importable here), reduced to what search needs.
 const db = JSON.parse(readFileSync(new URL("../data/cell_lines_db.json", import.meta.url), "utf-8"));
@@ -68,4 +68,37 @@ test("identity: Cellosaurus-only lines fall back to the comment, never to a gues
     assert.notEqual(id.source, "iclac");
     if (id.source === "none") assert.equal(id.claimed, null);
   }
+});
+
+test("Cellosaurus shards: 2-character prefix, longer where the build split it", () => {
+  const split = new Set(["gm", "gm1"]);
+  assert.equal(shardFor("a", split), null);
+  assert.equal(shardFor("a549", split), "a5");
+  assert.equal(shardFor("gm", split), "gm");
+  assert.equal(shardFor("gm12878", split), "gm12");
+  assert.equal(shardFor("αb", split), "_b");
+});
+
+test("bank links follow the template; RIKEN is the Cellosaurus RCB entry; no template, no link", () => {
+  const banks = {
+    ATCC: { label: "ATCC", name: "", url: "https://www.atcc.org/products/%s" },
+    RCB: { label: "RIKEN", name: "", url: "https://cellbank.brc.riken.jp/cell_bank/CellInfo/?cellNo=%s&lang=En" },
+    KCB: { label: "KCB", name: "", url: null },
+  };
+  assert.equal(bankLink(banks, "ATCC", "CCL-185"), "https://www.atcc.org/products/CCL-185");
+  assert.equal(bankLink(banks, "RIKEN", "RCB0098"), "https://cellbank.brc.riken.jp/cell_bank/CellInfo/?cellNo=RCB0098&lang=En");
+  assert.equal(bankLink(banks, "KCB", "x"), null);
+  assert.equal(bankLink(null, "ATCC", "x"), null);
+});
+
+test("the committed Cellosaurus extract: A549 is there, not flagged, with bank stocks; flagged lines are not", () => {
+  const meta = JSON.parse(readFileSync(new URL("../public/cellosaurus/meta.json", import.meta.url), "utf-8"));
+  const split = new Set<string>(meta.split_prefixes);
+  const keys = JSON.parse(readFileSync(new URL(`../public/cellosaurus/k/${shardFor("a549", split)}.json`, import.meta.url), "utf-8"));
+  assert.ok(keys.some((r: unknown[]) => r[0] === "a549" && r[1] === "CVCL_0023" && r[4] === 0));
+  const e = JSON.parse(readFileSync(new URL("../public/cellosaurus/e/23.json", import.meta.url), "utf-8"));
+  assert.ok(e.CVCL_0023.cat.some((c: unknown[]) => c[0] === "ATCC" && c[1] === "CCL-185" && c[2] === 0));
+  assert.equal(e.CVCL_0023.warn, undefined);
+  const smmc = JSON.parse(readFileSync(new URL("../public/cellosaurus/e/34.json", import.meta.url), "utf-8"));
+  assert.equal(smmc.CVCL_0534, undefined, "flagged lines live only in cell_lines_db.json");
 });

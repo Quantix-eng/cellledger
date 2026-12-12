@@ -1,0 +1,232 @@
+{
+ "schema_version": 2,
+ "generated_at": "2026-12-12T22:40:30+00:00",
+ "source": {
+  "name": "Cellosaurus",
+  "version": "57.0",
+  "date": "10:22:2026 12:00",
+  "license": "CC BY 4.0",
+  "url": "https://www.cellosaurus.org/",
+  "note": "Extract with changes: lines not flagged as contaminated or misidentified, re-structured."
+ },
+ "bank_links_source": "https://ftp.expasy.org/databases/cellosaurus/cellosaurus_xrefs.txt (v57.0)",
+ "banks": {
+  "ATCC": {
+   "label": "ATCC",
+   "name": "American Type Culture Collection",
+   "url": "https://www.atcc.org/products/%s"
+  },
+  "DSMZ": {
+   "label": "DSMZ",
+   "name": "Deutsche Sammlung von Mikroorganismen und Zellkulturen",
+   "url": "https://www.dsmz.de/collection/catalogue/details/culture/%s"
+  },
+  "ECACC": {
+   "label": "ECACC",
+   "name": "European Collection of Authenticated Cell Cultures",
+   "url": "https://www.culturecollections.org.uk/products/celllines/detail.jsp?refId=%s"
+  },
+  "JCRB": {
+   "label": "JCRB",
+   "name": "Japanese Collection of Research Bioresources Cell Bank",
+   "url": "https://cellbank.nibn.go.jp/~cellbank/en/search_res_det.cgi?RNO=%s"
+  },
+  "RCB": {
+   "label": "RIKEN",
+   "name": "RIKEN BioResource Research Center Cell Bank",
+   "url": "https://cellbank.brc.riken.jp/cell_bank/CellInfo/?cellNo=%s&lang=En"
+  },
+  "CLS": {
+   "label": "CLS",
+   "name": "Cell Lines Service (Cytion)",
+   "url": "https://www.cytion.com/%s"
+  },
+  "KCLB": {
+   "label": "KCLB",
+   "name": "Korean Cell Line Bank",
+   "url": "https://cellbank.snu.ac.kr/cellline/search?sc=y&q=%s"
+  },
+  "BCRC": {
+   "label": "BCRC",
+   "name": "Bioresource Collection and Research Center (Taiwan)",
+   "url": "https://catalog.bcrc.firdi.org.tw/BcrcContent?bid=%s"
+  },
+  "BCRJ": {
+   "label": "BCRJ",
+   "name": "Banco de Células do Rio de Janeiro",
+   "url": "https://bcrj.org.br/pesquisa/?search=%s"
+  },
+  "CBA": {
+   "label": "CBA",
+   "name": "CellBank Australia",
+   "url": "https://www.cellbankaustralia.com/%s"
+  },
+  "ICLC": {
+   "label": "ICLC",
+   "name": "Interlab Cell Line Collection",
+   "url": "http://www.iclc.it/details/det_list.php?line_id=%s"
+  },
+  "Coriell": {
+   "label": "Coriell",
+   "name": "Coriell Institute Biorepositories",
+   "url": "https://catalog.coriell.org/0/Sections/Search/Sample_Detail.aspx?Ref=%s&Product=CC"
+  },
+  "EBiSC": {
+   "label": "EBiSC",
+   "name": "European Bank for induced pluripotent Stem Cells",
+   "url": "https://cells.ebisc.org/%s"
+  },
+  "WiCell": {
+   "label": "WiCell",
+   "name": "WiCell Research Institute",
+   "url": "https://www.wicell.org/home/stem-cells/catalog-of-stem-cell-lines/%s.cmsx?closable=true"
+  },
+  "DSHB": {
+   "label": "DSHB",
+   "name": "Developmental Studies Hybridoma Bank",
+   "url": "https://dshb.biology.uiowa.edu/%s"
+  },
+  "BEI_Resources": {
+   "label": "BEI Resources",
+   "name": "BEI Resources",
+   "url": "https://www.beiresources.org/Catalog/cellBanks/%s.aspx"
+  },
+  "NHCDR": {
+   "label": "NHCDR",
+   "name": "NINDS Human Cell and Data Repository",
+   "url": "https://stemcells.nindsgenetics.org?line=%s"
+  },
+  "CCLV": {
+   "label": "CCLV",
+   "name": "Collection of Cell Lines in Veterinary Medicine",
+   "url": null
+  },
+  "CCTCC": {
+   "label": "CCTCC",
+   "name": "China Center for Type Culture Collection",
+   "url": null
+  },
+  "KCB": {
+   "label": "KCB",
+   "name": "Kunming Cell Bank",
+   "url": null
+  },
+  "IBRC": {
+   "label": "IBRC",
+   "name": "Iranian Biological Research Center",
+   "url": null
+  },
+  "NCBI_Iran": {
+   "label": "NCBI Iran",
+   "name": "National Cell Bank of Iran",
+   "url": null
+  },
+  "IZSLER": {
+   "label": "IZSLER",
+   "name": "Istituto Zooprofilattico Sperimentale della Lombardia e dell'Emilia Romagna",
+   "url": null
+  },
+  "NCI-DCTD": {
+   "label": "NCI-DCTD",
+   "name": "NCI Developmental Therapeutics Program",
+   "url": null
+  }
+ },
+ "shard_prefix_length": 2,
+ "split_prefixes": [
+  "ab",
+  "abc",
+  "abca",
+  "abcam",
+  "ag",
+  "ba",
+  "bay",
+  "bayg",
+  "bayge",
+  "baygen",
+  "baygeno",
+  "baygenom",
+  "baygenomi",
+  "baygenomic",
+  "baygenomics",
+  "baygenomicse",
+  "baygenomicses",
+  "baygenomicsesc",
+  "baygenomicsesce",
+  "baygenomicsescel",
+  "baygenomicsescell",
+  "baygenomicsescelll",
+  "baygenomicsescellli",
+  "baygenomicsescelllin",
+  "baygenomicsescellline",
+  "baygenomicsescellliner",
+  "baygenomicsescelllinerr",
+  "cr",
+  "crl",
+  "da",
+  "da0",
+  "gm",
+  "gm0",
+  "gm1",
+  "gm2",
+  "ha",
+  "hap",
+  "hap1",
+  "hg",
+  "hp",
+  "hps",
+  "hu",
+  "hum",
+  "huma",
+  "human",
+  "hz",
+  "hzg",
+  "hzgh",
+  "hzghc",
+  "hzghc0",
+  "hzghc00",
+  "nd",
+  "nd0",
+  "nd1",
+  "rr",
+  "ub",
+  "ubi",
+  "ubig",
+  "ubige",
+  "ubigen",
+  "ubigene"
+ ],
+ "counts": {
+  "terms_in_obo": 169026,
+  "entries": 167844,
+  "flagged_skipped": 1182,
+  "with_active_bank_catalogue": 64441,
+  "keys": 290837,
+  "key_files": 1845,
+  "entry_files": 975,
+  "weaker_warnings": {
+   "Misclassified": 126,
+   "Probably contaminated": 17,
+   "Possibly misidentified": 14,
+   "Retracted": 13,
+   "Possibly misclassified": 11,
+   "Partially contaminated": 9,
+   "Probably misclassified": 9,
+   "Possibly contaminated": 9,
+   "Probably misidentified": 6,
+   "Contaminated/misidentified": 4,
+   "Possibly misidentified/contaminated": 4,
+   "May be misclassified": 2,
+   "Probably misclassified/misidentified": 2,
+   "Parent cell line (HONE-1) seems to bear part of the HeLa genomic sequence and may be a derivative of HeLa and another cell of unknown origin": 2,
+   "Probably misidentified/contaminated": 2,
+   "Authors of PubMed=26934856 have only been able to detect 3 out of 16 STR loci": 1,
+   "Possibly misidentified: Not certain if this a midgut carcinoid cell line (PubMed=20959409)": 1,
+   "As this cell line is reported in a patent originating from authors who have retracted their papers based on the same type of techniques, this cell line origin is doubtful": 1,
+   "Possibly misidentified: Not certain if this a human or mouse cell line": 1,
+   "Potentially contaminated": 1
+  },
+  "iclac_withdrawn": 1
+ },
+ "attribution": "Contains data from Cellosaurus (CC BY 4.0, https://www.cellosaurus.org/), changes made."
+}

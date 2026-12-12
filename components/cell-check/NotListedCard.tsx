@@ -4,17 +4,37 @@ import type { CellIndex, Hit } from "@/lib/cell-search";
 import { CELL_BADGE, CELL_CHECK, cellosaurusSearchUrl } from "@/lib/copy";
 
 // A name that is not in the merged register. Says what was checked, and what that does not prove.
-export function NotListedCard({ query, similar, data, onPick }: { query: string; similar: Hit[]; data: CellIndex; onPick: (ac: string) => void }) {
+// `full`: the whole Cellosaurus list was searched, so the name matches no cell line at all.
+export function NotListedCard({
+  query,
+  similar,
+  data,
+  full,
+  total,
+  onPick,
+}: {
+  query: string;
+  similar: Hit[];
+  data: CellIndex;
+  full: boolean;
+  total: number;
+  onPick: (ac: string) => void;
+}) {
   return (
     <article aria-labelledby="not-listed" className="card flex overflow-hidden">
       <div aria-hidden className="w-1.5 shrink-0 bg-sev-info" />
       <div className="min-w-0 flex-1 p-6 sm:p-8">
-        <SeverityMark severity="info" label={CELL_BADGE.notListed(data.iclac_version, data.cellosaurus_version)} />
+        <SeverityMark
+          severity="info"
+          label={full ? CELL_CHECK.notFoundBadge(data.cellosaurus_version) : CELL_BADGE.notListed(data.iclac_version, data.cellosaurus_version)}
+        />
         <h2 id="not-listed" className="mt-4 text-2xl font-semibold tracking-tight">
-          {CELL_CHECK.notListedTitle(query)}
+          {full ? CELL_CHECK.notFoundTitle(query) : CELL_CHECK.notListedTitle(query)}
         </h2>
-        <p className="mt-3 max-w-3xl text-[15px] text-ink-2">{CELL_CHECK.notListedScope(data.iclac_version, data.cellosaurus_version)}</p>
-        <p className="mt-2 max-w-3xl text-sm text-muted">{CELL_CHECK.notListedCaveat}</p>
+        <p className="mt-3 max-w-3xl text-[15px] text-ink-2">
+          {full ? CELL_CHECK.notFoundScope(total, data.cellosaurus_version) : CELL_CHECK.notListedScope(data.iclac_version, data.cellosaurus_version)}
+        </p>
+        <p className="mt-2 max-w-3xl text-sm text-muted">{full ? CELL_CHECK.notFoundCaveat : CELL_CHECK.notListedCaveat}</p>
 
         <div className="mt-5 flex max-w-3xl gap-3 rounded-lg border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-ink">
           <Microscope aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />

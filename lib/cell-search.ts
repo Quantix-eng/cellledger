@@ -66,6 +66,8 @@ export type CellIndex = {
   lines: CellLine[];
   /** ac -> papers of the last scan that name this line in Methods. */
   studies: Record<string, Study[]>;
+  /** Bank link templates, added in the browser from /cellosaurus/meta.json (not served by the route). */
+  banks?: Record<string, BankInfo> | null;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -211,4 +213,176 @@ export function identityOf(line: CellLine): LineIdentity {
     };
   }
   return { source: "none", claimed: null, actual: null, contaminant: null, claimedShort: null, actualShort: null };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cellosaurus extract: every line NOT in the flagged register, served as static shards from
+// public/cellosaurus/ (built by scripts/build_cellosaurus_index.py). Loaded on demand, cached.
+
+export const CLEAN_INDEX_VERSION = 2;
+
+export type BankInfo = { label: string; name: string; url: string | null };
+export type CleanMeta = {
+  schema_version: number;
+  source: { version: string; date: string };
+  banks: Record<string, BankInfo>;
+  split_prefixes: string[];
+  counts: { entries: number; terms_in_obo: number };
+  bank_links_source: string;
+};
+
+type RawRecord = {
+  n: string;
+  s?: string[];
+  sp?: string[];
+  sx?: string;
+  c?: string;
+  d?: string[];
+  site?: string;
+  cat?: [string, string, 0 | 1][];
+  p?: [string, string];
+  warn?: { status: string; evidence: string; pubmed: string[] };
+  iw?: string;
+};
+
+/** A line Cellosaurus does not flag as contaminated or misidentified (or only with a weaker warning). */
+export type CleanLine = {
+  ac: string;
+  name: string;
+  synonyms: string[];
+  species: string[];
+  sex: string | null;
+  category: string | null;
+  disease: string[];
+  site: string | null;
+  catalogue: { bank: string; id: string; discontinued: boolean }[];
+  parent: { ac: string; name: string } | null;
+  warn: { status: string; evidence: string; pubmed: string[] } | null;
+  iclac_withdrawn: string | null;
+};
+
+export type CleanHit = { ac: string; label: string; kind: "n" | "s" | "c"; exact: boolean; warn: boolean };
+
+const BANK_ALIAS: Record<string, string> = { RIKEN: "RCB" };
+
+/** Catalogue page of a bank, from the Cellosaurus link templates. Null when the bank has none. */
+export function bankLink(banks: Record<string, BankInfo> | null | undefined, bank: string, id: string) {
+  const b = banks?.[bank] ?? banks?.[BANK_ALIAS[bank]];
+  return b?.url ? b.url.replace("%s", encodeURIComponent(id)) : null;
+}
+export const bankLabel = (banks: Record<string, BankInfo> | null | undefined, bank: string) =>
+  banks?.[bank]?.label ?? bank;
+
+/** Shard file for a normalised query: 2-character prefix, longer where the build split a shard. */
+export function shardFor(q: string, split: Set<string>) {
+  if (q.length < 2) return null;
+  let p = q.slice(0, 2);
+  while (split.has(p) && q.length > p.length) p = q.slice(0, p.length + 1);
+  return p.replace(/[^a-z0-9]/g, "_");
+}
+
+const AC_RE = /^cvcl[0-9a-z]{4}$/;
+const KIND_RANK = { n: 0, s: 1, c: 2 } as const;
+
+export class CleanStore {
+  readonly meta: CleanMeta;
+  readonly split: Set<string>;
+  private bankKeys: [string, string][]; // [normalised bank label, bank key]
+  private keyFiles = new Map<string, Promise<[string, string, string, CleanHit["kind"], 0 | 1][]>>();
+  private entryFiles = new Map<string, Promise<Record<string, RawRecord>>>();
+
+  private constructor(meta: CleanMeta) {
+    this.meta = meta;
+    this.split = new Set(meta.split_prefixes);
+    this.bankKeys = Object.entries(meta.banks).flatMap(([k, b]) => [
+      [normKey(b.label), k] as [string, string],
+      [normKey(k), k] as [string, string],
+    ]);
+  }
+
+  static async load(): Promise<{ ok: true; store: CleanStore } | { ok: false; reason: string }> {
+    try {
+      const res = await fetch("/cellosaurus/meta.json");
+      if (!res.ok) return { ok: false, reason: `HTTP ${res.status}` };
+      const meta = (await res.json()) as CleanMeta;
+      if (meta?.schema_version !== CLEAN_INDEX_VERSION) return { ok: false, reason: `version ${String(meta?.schema_version)}` };
+      return { ok: true, store: new CleanStore(meta) };
+    } catch {
+      return { ok: false, reason: "network error" };
+    }
+  }
+
+  private file<T>(cache: Map<string, Promise<T>>, url: string, empty: T): Promise<T> {
+    let p = cache.get(url);
+    if (!p) {
+      p = fetch(url)
+        .then((r) => (r.ok ? (r.json() as Promise<T>) : empty))
+        .catch(() => {
+          cache.delete(url); // retry on the next keystroke
+          return empty;
+        });
+      cache.set(url, p);
+    }
+    return p;
+  }
+
+  /** Prefix search over names, synonyms and catalogue numbers ("ATCC CCL-185" works too). */
+  async search(query: string, limit = 8): Promise<CleanHit[]> {
+    const q = normKey(query);
+    if (q.length < 2) return [];
+    const byAc = new Map<string, CleanHit & { len: number }>();
+    const add = (h: CleanHit, len: number) => {
+      const cur = byAc.get(h.ac);
+      if (!cur || Number(h.exact) > Number(cur.exact) || (h.exact === cur.exact && KIND_RANK[h.kind] < KIND_RANK[cur.kind]))
+        byAc.set(h.ac, { ...h, len });
+    };
+
+    if (AC_RE.test(q)) {
+      const l = await this.line(q.toUpperCase().replace(/^CVCL/, "CVCL_"));
+      if (l) add({ ac: l.ac, label: l.name, kind: "n", exact: true, warn: !!l.warn }, 0);
+    }
+    // Catalogue number typed with its bank: "atccccl185" -> look up "ccl185" among that bank's numbers.
+    const variants: { q: string; bank: string | null }[] = [{ q, bank: null }];
+    for (const [label, bank] of this.bankKeys) {
+      if (q.startsWith(label) && q.length - label.length >= 2) variants.push({ q: q.slice(label.length), bank });
+    }
+    await Promise.all(
+      variants.map(async (v) => {
+        const f = shardFor(v.q, this.split);
+        if (!f) return;
+        const rows = await this.file(this.keyFiles, `/cellosaurus/k/${f}.json`, []);
+        const bankLbl = v.bank ? this.meta.banks[v.bank]?.label : null;
+        for (const [key, ac, label, kind, w] of rows) {
+          if (!key.startsWith(v.q)) continue;
+          if (bankLbl && !(kind === "c" && label.startsWith(bankLbl + " "))) continue;
+          add({ ac, label, kind, exact: key === v.q, warn: w === 1 }, key.length);
+        }
+      }),
+    );
+    return [...byAc.values()]
+      .sort((a, b) => Number(b.exact) - Number(a.exact) || KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.len - b.len || a.label.localeCompare(b.label))
+      .slice(0, limit)
+      .map(({ len: _len, ...h }) => h);
+  }
+
+  async line(ac: string): Promise<CleanLine | null> {
+    const AC = ac.trim().toUpperCase();
+    const recs = await this.file(this.entryFiles, `/cellosaurus/e/${AC.slice(-2).toLowerCase().replace(/[^a-z0-9]/g, "_")}.json`, {});
+    const r = recs[AC];
+    if (!r) return null;
+    return {
+      ac: AC,
+      name: r.n,
+      synonyms: r.s ?? [],
+      species: r.sp ?? [],
+      sex: r.sx ?? null,
+      category: r.c ?? null,
+      disease: r.d ?? [],
+      site: r.site ?? null,
+      catalogue: (r.cat ?? []).map(([bank, id, d]) => ({ bank, id, discontinued: d === 1 })),
+      parent: r.p ? { ac: r.p[0], name: r.p[1] } : null,
+      warn: r.warn ?? null,
+      iclac_withdrawn: r.iw ?? null,
+    };
+  }
 }

@@ -435,14 +435,17 @@ export const CELL_CHECK = {
   loading: "Loading the register…",
   scope: (n: number, iclac: string, cello: string) =>
     `${n.toLocaleString("en-US")} lines: ICLAC v${iclac} Tables 1 and 2, plus lines that Cellosaurus v${cello} marks Contaminated or Misidentified.`,
+  scopeAll: (all: number, flagged: number, iclac: string, cello: string) =>
+    `All ${all.toLocaleString("en-US")} cell lines of Cellosaurus v${cello}, of which ${flagged.toLocaleString("en-US")} are flagged (ICLAC v${iclac} Tables 1 and 2, or Cellosaurus Contaminated / Misidentified).`,
+  cleanUnavailable: "The full Cellosaurus list could not be loaded: only flagged lines can be checked right now.",
   examples: "Try:",
   quick: [
     { q: "SMMC-7721", label: "SMMC-7721", hint: "Table 1 · Critical" },
     { q: "BT-20", label: "BT-20", hint: "Table 2 · Stock available" },
-    { q: "A549", label: "A549", hint: "Not listed" },
+    { q: "A549", label: "A549", hint: "Not flagged" },
   ],
   noSuggestion: "No line in the register starts with this. Press Enter to check it anyway.",
-  several: (q: string) => `“${q}” is a name used by several lines in the register. Pick the one on your vial or order:`,
+  several: (q: string) => `“${q}” matches several cell lines. Pick the one on your vial or order (check the accession):`,
 
   identityTitle: "Claimed versus actual identity",
   claimed: "Claimed identity",
@@ -512,6 +515,11 @@ export const CELL_CHECK = {
     `Not listed as misidentified or contaminated in ICLAC v${iclac} (Tables 1 and 2), and not marked Contaminated or Misidentified in Cellosaurus v${cello}.`,
   notListedCaveat:
     "This is not an authentication. Cellosaurus may still carry a weaker warning that this check leaves out (Possibly or Probably contaminated, Partially contaminated, Misclassified), the name may be spelled differently, and any culture can become contaminated in the lab.",
+  notFoundBadge: (cello: string) => `Not found in Cellosaurus v${cello}`,
+  notFoundTitle: (q: string) => `“${q}” matches no cell line`,
+  notFoundScope: (n: number, cello: string) =>
+    `No name, synonym, accession or catalogue number among the ${n.toLocaleString("en-US")} lines of Cellosaurus v${cello} starts with this. Check the spelling, or try the catalogue number on your vial.`,
+  notFoundCaveat: "A line missing from Cellosaurus cannot be checked against any register. Authenticate it before use.",
   notListedStr: "Authenticate by STR profiling when the cells arrive and before you publish, and compare the profile with the Cellosaurus reference.",
   notListedLink: (q: string) => `Look up ${q} in Cellosaurus`,
   similar: "Similar names in the register:",
@@ -558,3 +566,49 @@ export function usageAdvice(
   }
   return { invalid: [], usable: [] };
 }
+
+// Lines that are not flagged (Cellosaurus extract). Wording rule: the absence of a known problem is
+// never presented as proof of identity.
+export const CLEAN = {
+  badge: (iclac: string, cello: string) => `Not flagged in ICLAC v${iclac} or Cellosaurus v${cello}`,
+  badgeWarn: (cello: string, status: string) => `Cellosaurus v${cello} caution: ${status.length > 48 ? status.slice(0, 47) + "…" : status}`,
+  badgeShort: "Not flagged",
+  lead: "No known identity problem. This is not an authentication: check your own vials.",
+  record: (v: string) => `Cellosaurus v${v} record`,
+  from: (site: string) => `from ${site.toLowerCase()}`,
+  evidenceTitle: "Why no problem is known",
+  notInIclac: (v: string) => `Not in ICLAC v${v} Tables 1 and 2 (lines known to be misidentified).`,
+  withdrawn: (id: string) =>
+    `Reviewed by ICLAC and withdrawn from the register (${id}, Table 3): initially believed to be misidentified, then shown not to be.`,
+  noWarn: (v: string) => `No “Problematic cell line” comment in Cellosaurus v${v}.`,
+  warn: (v: string, status: string) => `Cellosaurus v${v} carries a weaker warning: ${status}.`,
+  parentOk: "Derived from a parent line that is not flagged either:",
+  parentFlagged: "Derived from a parent line that IS flagged. Check this line's own STR profile:",
+  banks: (n: number) => `Distributed by ${n} cell bank${n === 1 ? "" : "s"} (below).`,
+  noBank: "No cell bank in Cellosaurus distributes it: it comes from the originating laboratory.",
+  caveat:
+    "This is the absence of a known problem, not proof of identity: any vial can be mislabelled or contaminated. Compare the STR profile of your vials with the Cellosaurus reference, when one exists.",
+  clastr: "Compare an STR profile (CLASTR)",
+  entry: "Open the Cellosaurus entry",
+  stockTitle: "Where to get a reference stock",
+  stockIntro: "Cell banks that distribute this line, according to Cellosaurus:",
+  stockAdvice: "Ask the bank for its certificate of analysis with the STR profile, and profile your vials on arrival.",
+  stockLinks: "Links follow the Cellosaurus link templates.",
+  stockNoLink: "no web page",
+  discontinued: "No longer distributed",
+  noStock: "No cell bank distributes this line. Ask the originating laboratory for an STR profile before use.",
+  usage: (identity: string | null, warn: string | null) => ({
+    invalid: [
+      "Experiments with vials of unknown source that were never STR-profiled.",
+      ...(identity ? [`Claims beyond its recorded identity (${identity}).`] : []),
+      ...(warn ? [`Conclusions that depend on the point Cellosaurus flags: ${warn}.`] : []),
+    ],
+    usable: [
+      identity
+        ? `Models of ${identity}, once the STR profile of your vials matches the reference.`
+        : "Its recorded use, once the STR profile of your vials matches the reference.",
+      "Stocks ordered from a cell bank, with the certificate kept with your records.",
+    ],
+  }),
+};
+export const CLASTR_URL = "https://www.cellosaurus.org/str-search/";

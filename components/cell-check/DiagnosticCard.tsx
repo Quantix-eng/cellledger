@@ -1,7 +1,7 @@
 import { ArrowRight, Building2, ExternalLink, FileText, Search, ShieldAlert, TriangleAlert, XCircle } from "lucide-react";
 import Link from "next/link";
 import { SeverityMark, TIER_SEVERITY } from "@/components/ledger/SeverityMark";
-import { identityOf, isAuthenticStock, type CellIndex, type CellLine, type Via } from "@/lib/cell-search";
+import { bankLink, identityOf, isAuthenticStock, type CellIndex, type CellLine, type Via } from "@/lib/cell-search";
 import {
   bankUrl,
   CELL_BADGE,
@@ -32,6 +32,9 @@ const VIA_LABEL: Record<Via["kind"], string> = {
   alias: "Matched on the synonym",
   catalogue: "Matched on the catalogue number",
 };
+
+/** Cellosaurus link templates when loaded, else the short verified list in lib/copy.ts. */
+const linkFor = (data: CellIndex, bank: string, id: string) => bankLink(data.banks, bank, id) ?? bankUrl(bank, id);
 
 export function tierBadge(tier: Tier, cello: string) {
   return tier === "CELLOSAURUS_CONTAMINATED" ? CELL_BADGE.CELLOSAURUS_CONTAMINATED(cello) : CELL_BADGE[tier];
@@ -110,7 +113,7 @@ export function DiagnosticCard({ line, via, data, onPick }: Props) {
           <Exposure line={line} data={data} />
           <Studies studies={studies} data={data} />
         </div>
-        <Identifiers line={line} />
+        <Identifiers line={line} data={data} />
       </div>
     </article>
   );
@@ -210,7 +213,7 @@ function Homonyms({ line, onPick }: { line: CellLine; onPick: (ac: string) => vo
   );
 }
 
-function AdviceCol({ tone, title, items }: { tone: "invalid" | "usable"; title: string; items: string[] }) {
+export function AdviceCol({ tone, title, items }: { tone: "invalid" | "usable"; title: string; items: string[] }) {
   const invalid = tone === "invalid";
   const Icon = invalid ? XCircle : TriangleAlert;
   return (
@@ -231,7 +234,7 @@ function AdviceCol({ tone, title, items }: { tone: "invalid" | "usable"; title: 
   );
 }
 
-function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+export function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <section className="card px-5 py-5 sm:px-6">
       <h3 className="flex items-center gap-2.5 text-[15px] font-semibold">
@@ -252,7 +255,7 @@ function Stock({ line, via, data, claimedType }: { line: CellLine; via: Via | nu
           <p>{CELL_CHECK.stockIntro(data.iclac_version)}</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {line.authentic_stock.map((s) => {
-              const url = bankUrl(s.bank, s.id);
+              const url = linkFor(data, s.bank, s.id);
               return (
                 <li key={s.bank + s.id}>
                   {url ? (
@@ -271,7 +274,7 @@ function Stock({ line, via, data, claimedType }: { line: CellLine; via: Via | nu
               );
             })}
           </ul>
-          {line.authentic_stock.some((s) => !bankUrl(s.bank, s.id)) && <p className="mt-2 text-xs text-muted">{CELL_CHECK.stockNoLink}</p>}
+          {line.authentic_stock.some((s) => !linkFor(data, s.bank, s.id)) && <p className="mt-2 text-xs text-muted">{CELL_CHECK.stockNoLink}</p>}
           <p className="mt-3">{CELL_CHECK.stockOrder}</p>
           {searched && (
             <p className="mt-2 font-medium text-ink">
@@ -449,7 +452,7 @@ function StudyList({ items }: { items: CellIndex["studies"][string] }) {
   );
 }
 
-function Identifiers({ line }: { line: CellLine }) {
+function Identifiers({ line, data }: { line: CellLine; data: CellIndex }) {
   const synonyms = line.aliases.filter((a) => a !== line.name);
   return (
     <aside className="card h-fit px-5 py-5 text-sm">
@@ -470,7 +473,7 @@ function Identifiers({ line }: { line: CellLine }) {
           <Row label={CELL_CHECK.catalogue}>
             <ul className="space-y-0.5">
               {line.catalogue.map((c) => {
-                const url = bankUrl(c.bank, c.id);
+                const url = linkFor(data, c.bank, c.id);
                 return (
                   <li key={c.bank + c.id} className={c.discontinued ? "text-muted" : ""}>
                     <span className="text-muted">{c.bank}</span>{" "}
@@ -491,7 +494,7 @@ function Identifiers({ line }: { line: CellLine }) {
   );
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+export function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
       <dt className="text-xs text-muted">{label}</dt>

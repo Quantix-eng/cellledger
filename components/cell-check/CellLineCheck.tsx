@@ -5,26 +5,44 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { SeverityMark, TIER_SEVERITY } from "@/components/ledger/SeverityMark";
 import {
   buildSearchIndex,
+  CleanStore,
   exactHits,
   fetchCellIndex,
   findByAc,
   search,
   type CellIndex,
   type CellLine,
+  type CleanHit,
+  type CleanLine,
   type Hit,
   type SearchIndex,
   type Via,
 } from "@/lib/cell-search";
-import { CELL_CHECK } from "@/lib/copy";
+import { CELL_CHECK, CLEAN } from "@/lib/copy";
+import type { Severity } from "@/lib/schemas";
+import { CleanCard } from "./CleanCard";
 import { DiagnosticCard, tierBadge } from "./DiagnosticCard";
 import { NotListedCard } from "./NotListedCard";
 
 type Loaded = { status: "loading" } | { status: "error"; reason: string } | { status: "ready"; data: CellIndex; ix: SearchIndex };
+type Store = { status: "loading" } | { status: "error" } | { status: "ready"; store: CleanStore };
+
+/** One suggestion: a flagged line (register, local) or a Cellosaurus line (loaded on demand). */
+type Option = {
+  ac: string;
+  title: string;
+  sub: string;
+  exact: boolean;
+  badge: { severity: Severity; label: string };
+  flagged: { line: CellLine; via: Via } | null;
+  viaText: string | null;
+};
 
 type Result =
   | { kind: "line"; line: CellLine; via: Via | null }
-  | { kind: "several"; query: string; hits: Hit[] }
-  | { kind: "not_listed"; query: string; similar: Hit[] };
+  | { kind: "clean"; line: CleanLine; viaText: string | null }
+  | { kind: "several"; query: string; options: Option[] }
+  | { kind: "not_listed"; query: string; similar: Hit[]; full: boolean };
 
 /** Keeps the page URL in step with the result, so a check can be shared. No navigation, no reload. */
 function writeUrl(params: Record<string, string | null>) {
@@ -34,20 +52,92 @@ function writeUrl(params: Record<string, string | null>) {
   window.history.replaceState(window.history.state, "", u);
 }
 
+function flaggedOption(h: Hit, cello: string): Option {
+  const v = h.via;
+  return {
+    ac: h.line.ac,
+    title: h.line.name,
+    sub:
+      v.kind === "catalogue"
+        ? `${v.bank} ${v.text}${v.discontinued ? ` (${CELL_CHECK.discontinued})` : ""}`
+        : v.kind === "alias"
+          ? `synonym: ${v.text} · ${h.line.ac}`
+          : h.line.ac,
+    exact: h.exact,
+    badge: { severity: TIER_SEVERITY[h.line.tier], label: tierBadge(h.line.tier, cello) },
+    flagged: { line: h.line, via: v },
+    viaText: null,
+  };
+}
+
+function cleanOption(h: CleanHit): Option {
+  return {
+    ac: h.ac,
+    title: h.label,
+    sub: h.kind === "s" ? `synonym · ${h.ac}` : h.ac,
+    exact: h.exact,
+    badge: h.warn ? { severity: "low", label: "Cellosaurus caution" } : { severity: "none", label: CLEAN.badgeShort },
+    flagged: null,
+    viaText: h.kind === "n" ? null : h.label,
+  };
+}
+
+/** Exact matches first; within each group the register lines come before the rest of Cellosaurus. */
+function merge(flagged: Option[], clean: Option[], limit = 8) {
+  const seen = new Set<string>();
+  const out: Option[] = [];
+  for (const o of [...flagged.filter((o) => o.exact), ...clean.filter((o) => o.exact), ...flagged, ...clean]) {
+    if (seen.has(o.ac)) continue;
+    seen.add(o.ac);
+    out.push(o);
+  }
+  return out.slice(0, limit);
+}
+
 export function CellLineCheck() {
   const inputId = useId();
   const listId = useId();
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
+  const [cello, setCello] = useState<Store>({ status: "loading" });
   const [query, setQuery] = useState("");
+  const [cleanHits, setCleanHits] = useState<{ q: string; options: Option[] }>({ q: "", options: [] });
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [result, setResult] = useState<Result | null>(null);
+  const [busy, setBusy] = useState(false);
   const pending = useRef<{ q: string; ac: string | null } | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const scrollOnResult = useRef(false);
+  const ticket = useRef(0);
 
   const ix = loaded.status === "ready" ? loaded.ix : null;
-  const hits = useMemo(() => (ix && query.trim() ? search(ix, query, 8) : []), [ix, query]);
+  const store = cello.status === "ready" ? cello.store : null;
+  const data = useMemo(
+    () => (loaded.status === "ready" ? { ...loaded.data, banks: store?.meta.banks ?? null } : null),
+    [loaded, store],
+  );
+
+  const flaggedOptions = useMemo(
+    () => (ix && data && query.trim() ? search(ix, query, 8).map((h) => flaggedOption(h, data.cellosaurus_version)) : []),
+    [ix, data, query],
+  );
+  const options = useMemo(
+    () => merge(flaggedOptions, cleanHits.q === query ? cleanHits.options : []),
+    [flaggedOptions, cleanHits, query],
+  );
+
+  // Cellosaurus suggestions: fetched per prefix shard, after a short pause in typing.
+  useEffect(() => {
+    if (!store || !query.trim()) return;
+    let live = true;
+    const t = setTimeout(() => {
+      store.search(query, 8).then((hits) => live && setCleanHits({ q: query, options: hits.map(cleanOption) }));
+    }, 90);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [store, query]);
 
   const show = useCallback((r: Result, scroll = true) => {
     setResult(r);
@@ -55,33 +145,64 @@ export function CellLineCheck() {
     setActive(-1);
     scrollOnResult.current = scroll;
     if (r.kind === "line") writeUrl({ line: r.line.ac, q: r.via && r.via.kind !== "name" ? r.via.text : null });
+    else if (r.kind === "clean") writeUrl({ line: r.line.ac, q: r.viaText });
     else writeUrl({ q: r.query });
   }, []);
 
-  /** Exact name, synonym, accession or catalogue number -> its card; several -> a choice; none -> not listed. */
-  const resolve = useCallback(
-    (q: string, index: SearchIndex, scroll = true) => {
-      const text = q.trim();
-      if (!text) return;
-      const exact = exactHits(index, text);
-      if (exact.length === 1) return show({ kind: "line", line: exact[0].line, via: exact[0].via }, scroll);
-      if (exact.length > 1) return show({ kind: "several", query: text, hits: exact }, scroll);
-      show({ kind: "not_listed", query: text, similar: search(index, text, 5) }, scroll);
-    },
-    [show],
-  );
-
-  const pickAc = useCallback(
-    (ac: string, via: Via | null = null) => {
+  /** Opens any accession: the register card if flagged, else the Cellosaurus card. */
+  const openAc = useCallback(
+    async (ac: string, o: { via?: Via | null; viaText?: string | null; scroll?: boolean } = {}) => {
       const line = ix && findByAc(ix, ac);
-      if (!line) return;
-      setQuery(line.name);
-      show({ kind: "line", line, via });
+      if (line) {
+        setQuery(o.viaText ?? line.name);
+        return show({ kind: "line", line, via: o.via ?? null }, o.scroll ?? true);
+      }
+      if (!store) return;
+      const t = ++ticket.current;
+      setBusy(true);
+      const clean = await store.line(ac);
+      setBusy(false);
+      if (t !== ticket.current || !clean) return;
+      setQuery(o.viaText ?? clean.name);
+      show({ kind: "clean", line: clean, viaText: o.viaText ?? null }, o.scroll ?? true);
     },
-    [ix, show],
+    [ix, store, show],
   );
 
-  // Load the static index once; resolve a check that arrived before it (URL or quick button).
+  /** Exact name, synonym, accession or catalogue number -> its card; several -> a choice; none -> not found. */
+  const resolve = useCallback(
+    async (q: string, scroll = true) => {
+      const text = q.trim();
+      if (!text || !ix || !data) return;
+      const t = ++ticket.current;
+      const flagged = exactHits(ix, text).map((h) => flaggedOption(h, data.cellosaurus_version));
+      setBusy(true);
+      const clean = store ? (await store.search(text, 30)).filter((h) => h.exact).map(cleanOption) : [];
+      setBusy(false);
+      if (t !== ticket.current) return;
+      const all = merge(flagged, clean, 30);
+      if (all.length === 1) {
+        const o = all[0];
+        return o.flagged ? show({ kind: "line", line: o.flagged.line, via: o.flagged.via }, scroll) : openAc(o.ac, { viaText: o.viaText, scroll });
+      }
+      if (all.length > 1) return show({ kind: "several", query: text, options: all }, scroll);
+      show({ kind: "not_listed", query: text, similar: search(ix, text, 5), full: !!store }, scroll);
+    },
+    [ix, data, store, show, openAc],
+  );
+
+  const choose = useCallback(
+    (o: Option) => {
+      if (o.flagged) {
+        setQuery(o.flagged.line.name);
+        return show({ kind: "line", line: o.flagged.line, via: o.flagged.via });
+      }
+      void openAc(o.ac, { viaText: o.viaText });
+    },
+    [show, openAc],
+  );
+
+  // Load the register (small, local search) and the Cellosaurus shard map in parallel.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const q = p.get("q");
@@ -92,25 +213,26 @@ export function CellLineCheck() {
     }
     let live = true;
     fetchCellIndex().then((r) => {
-      if (!live) return;
-      setLoaded(r.ok ? { status: "ready", data: r.data, ix: buildSearchIndex(r.data.lines) } : { status: "error", reason: r.reason });
+      if (live) setLoaded(r.ok ? { status: "ready", data: r.data, ix: buildSearchIndex(r.data.lines) } : { status: "error", reason: r.reason });
+    });
+    CleanStore.load().then((r) => {
+      if (live) setCello(r.ok ? { status: "ready", store: r.store } : { status: "error" });
     });
     return () => {
       live = false;
     };
   }, []);
 
+  // A check that arrived before the data (shared URL or an early click) runs once both are loaded.
   useEffect(() => {
-    if (!ix || !pending.current) return;
+    if (!ix || cello.status === "loading" || !pending.current) return;
     const { q, ac } = pending.current;
     pending.current = null;
-    const line = ac ? findByAc(ix, ac) : null;
-    if (line) {
-      const via = q ? exactHits(ix, q).find((h) => h.line.ac === line.ac)?.via ?? null : null;
-      setQuery(q || line.name);
-      show({ kind: "line", line, via }, false);
-    } else if (q) resolve(q, ix, false);
-  }, [ix, resolve, show]);
+    if (ac) {
+      const via = q ? exactHits(ix, q).find((h) => h.line.ac === ac.toUpperCase())?.via ?? null : null;
+      void openAc(ac, { via, viaText: q || null, scroll: false });
+    } else if (q) void resolve(q, false);
+  }, [ix, cello.status, resolve, openAc]);
 
   useEffect(() => {
     if (result && scrollOnResult.current) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -118,17 +240,17 @@ export function CellLineCheck() {
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault();
-    if (open && active >= 0 && hits[active]) return pickAc(hits[active].line.ac, hits[active].via);
-    if (!ix) {
+    if (open && active >= 0 && options[active]) return choose(options[active]);
+    if (!ix || cello.status === "loading") {
       pending.current = { q: query, ac: null };
       return;
     }
-    resolve(query, ix);
+    void resolve(query);
   }
 
   function quick(q: string) {
     setQuery(q);
-    if (ix) resolve(q, ix);
+    if (ix && cello.status !== "loading") void resolve(q);
     else pending.current = { q, ac: null };
   }
 
@@ -136,7 +258,7 @@ export function CellLineCheck() {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setOpen(true);
-      setActive((i) => Math.min(i + 1, hits.length - 1));
+      setActive((i) => Math.min(i + 1, options.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, -1));
@@ -146,8 +268,8 @@ export function CellLineCheck() {
     }
   }
 
-  const showList = open && query.trim().length > 0 && loaded.status === "ready";
-  const data = loaded.status === "ready" ? loaded.data : null;
+  const showList = open && query.trim().length > 0 && !!data;
+  const waiting = loaded.status === "loading" || busy;
 
   return (
     <>
@@ -184,11 +306,7 @@ export function CellLineCheck() {
               aria-label="Check this cell line"
               className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-2 text-white shadow-[0_2px_8px_rgb(67_97_238/0.35)] transition-opacity hover:opacity-90"
             >
-              {loaded.status === "loading" ? (
-                <Loader2 className="size-[18px] animate-spin" />
-              ) : (
-                <ArrowRight className="size-[18px]" />
-              )}
+              {waiting ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px]" />}
             </button>
           </div>
 
@@ -199,34 +317,28 @@ export function CellLineCheck() {
               aria-label="Matching cell lines"
               className="absolute inset-x-0 top-full z-30 mt-2 max-h-[22rem] overflow-y-auto rounded-xl border border-rule bg-surface p-1.5 text-left shadow-card"
             >
-              {hits.length === 0 ? (
+              {options.length === 0 ? (
                 <li className="px-3 py-2.5 text-sm text-muted">{CELL_CHECK.noSuggestion}</li>
               ) : (
-                hits.map((h, i) => (
+                options.map((o, i) => (
                   <li
-                    key={h.line.ac}
+                    key={o.ac}
                     id={`${listId}-${i}`}
                     role="option"
                     aria-selected={i === active}
                     // mousedown, not click: fires before the input blur closes the list.
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      pickAc(h.line.ac, h.via);
+                      choose(o);
                     }}
                     onMouseEnter={() => setActive(i)}
                     className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${i === active ? "bg-brand-soft" : ""}`}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium text-ink">{h.line.name}</span>
-                      <span className="block truncate text-xs text-muted">
-                        {h.via.kind === "catalogue"
-                          ? `${h.via.bank} ${h.via.text}${h.via.discontinued ? ` (${CELL_CHECK.discontinued})` : ""}`
-                          : h.via.kind === "alias"
-                            ? `synonym: ${h.via.text}`
-                            : h.line.ac}
-                      </span>
+                      <span className="block truncate text-[15px] font-medium text-ink">{o.title}</span>
+                      <span className="block truncate text-xs text-muted">{o.sub}</span>
                     </span>
-                    <SeverityMark severity={TIER_SEVERITY[h.line.tier]} label={tierBadge(h.line.tier, data!.cellosaurus_version)} />
+                    <SeverityMark severity={o.badge.severity} label={o.badge.label} />
                   </li>
                 ))
               )}
@@ -250,8 +362,12 @@ export function CellLineCheck() {
 
         <p aria-live="polite" className="mt-3 text-center text-xs text-muted">
           {loaded.status === "loading" && CELL_CHECK.loading}
-          {data && CELL_CHECK.scope(data.lines.length, data.iclac_version, data.cellosaurus_version)}
+          {data &&
+            (store
+              ? CELL_CHECK.scopeAll(store.meta.counts.terms_in_obo, data.lines.length, data.iclac_version, data.cellosaurus_version)
+              : CELL_CHECK.scope(data.lines.length, data.iclac_version, data.cellosaurus_version))}
         </p>
+        {cello.status === "error" && data && <p className="mt-1 text-center text-xs text-sev-medium">{CELL_CHECK.cleanUnavailable}</p>}
         {loaded.status === "error" && (
           <div role="status" className="card mt-4 px-5 py-4 text-sm text-ink-2">
             <p>The register could not be loaded, so no result is shown.</p>
@@ -261,26 +377,38 @@ export function CellLineCheck() {
       </div>
 
       <div ref={resultRef} aria-live="polite" className="mx-auto mt-12 w-full max-w-6xl scroll-mt-24">
-        {data && result?.kind === "line" && <DiagnosticCard line={result.line} via={result.via} data={data} onPick={(ac) => pickAc(ac)} />}
+        {data && result?.kind === "line" && (
+          <DiagnosticCard line={result.line} via={result.via} data={data} onPick={(ac) => void openAc(ac)} />
+        )}
+        {data && result?.kind === "clean" && (
+          <CleanCard line={result.line} viaText={result.viaText} data={data} onPick={(ac) => void openAc(ac)} />
+        )}
         {data && result?.kind === "not_listed" && (
-          <NotListedCard query={result.query} similar={result.similar} data={data} onPick={(ac) => pickAc(ac)} />
+          <NotListedCard
+            query={result.query}
+            similar={result.similar}
+            data={data}
+            full={result.full}
+            total={store?.meta.counts.terms_in_obo ?? 0}
+            onPick={(ac) => void openAc(ac)}
+          />
         )}
         {data && result?.kind === "several" && (
           <section className="card p-6">
             <p className="text-[15px] text-ink">{CELL_CHECK.several(result.query)}</p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-              {result.hits.map((h) => (
-                <li key={h.line.ac}>
+              {result.options.map((o) => (
+                <li key={o.ac}>
                   <button
                     type="button"
-                    onClick={() => pickAc(h.line.ac, h.via)}
+                    onClick={() => choose(o)}
                     className="flex w-full items-center gap-3 rounded-lg border border-rule px-3.5 py-2.5 text-left transition-colors hover:border-brand/50 hover:bg-brand-soft"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-ink">{h.line.name}</span>
-                      <span className="block font-mono text-xs text-muted">{h.line.ac}</span>
+                      <span className="block font-medium text-ink">{o.title}</span>
+                      <span className="block font-mono text-xs text-muted">{o.ac}</span>
                     </span>
-                    <SeverityMark severity={TIER_SEVERITY[h.line.tier]} label={tierBadge(h.line.tier, data.cellosaurus_version)} />
+                    <SeverityMark severity={o.badge.severity} label={o.badge.label} />
                   </button>
                 </li>
               ))}
