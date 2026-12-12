@@ -37,7 +37,6 @@ UA = "CellLedger-hackathon/0.1 (open research tool)"  # generic on purpose, no p
 SCHEMA_VERSION = 1
 OPENALEX_LABEL = "citation attention, not confirmed reuse"
 
-SEVERITY_ORDER = ["none", "info", "low", "medium", "high", "critical"]
 
 # ----------------------------------------------------------------------------- HTTP
 class ApiError(Exception):
@@ -68,86 +67,12 @@ def http_get(url, params=None, retries=3, timeout=40, as_json=False):
     raise ApiError(502, f"upstream unreachable: {last}")
 
 
-# ----------------------------------------------------------------------------- database + matcher
-def norm_key(s):
-    return re.sub(r"[\s\-_]", "", s).lower()
+# ----------------------------------------------------------------------------- database + engine
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from detector import (Detector, analyse_blocks, max_sev, norm_text, split_sentences,  # noqa: E402
+                      SEVERITY_ORDER, ENGINE_VERSION)
 
-
-CELL_CONTEXT = re.compile(r"\b(cells?|cell lines?|ATCC|cultured)\b", re.I)
-# Sentence criticises / discusses the line instead of using it.
-CRITICISM = re.compile(
-    r"misidentif|cross[- ]?contaminat|\bICLAC\b|HeLa (derivative|contaminat)|known to be|"
-    r"problematic|\bavoid|not (been )?used|were not used|was not used|excluded|"
-    r"(?:is|are|was|were) (?:a |an )?(?:contaminated|misidentified)|replaced",
-    re.I)
-CLEAN_CONTAM = re.compile(r"(free (of|from)|no|without|negative for|absence of)\s+(cross[- ]?)?contaminat", re.I)
-
-STR_CLAIM = re.compile(
-    r"\bSTR\b|short[- ]tandem[- ]repeats?|microsatellite (?:profil|analysis|typing|genotyp)|"
-    r"authenticat|cell line verification|DNA fingerprint|genotyp(?:ed|ing) .{0,30}cell", re.I)
-STR_NEGATIVE = re.compile(
-    r"\b(not|never|without|no)\b[^.]{0,40}(authenticat|STR|profil|tested|verified)|"
-    r"(authenticat\w*|STR|profil\w*)[^.]{0,30}\b(was|were|has|have|is|are)\s+not\b|"
-    r"(lack of|absence of)\s+(authenticat|STR)", re.I)
-STR_GENERIC = re.compile(r"\ball\b|\bcell lines\b|\bwere authenticated\b|\bhave been authenticated\b", re.I)
-WORD = re.compile(r"[^\s,;:()\[\]{}\"“”<>=|]+")
-
-
-class Matcher:
-    def __init__(self, db):
-        self.entries = {e["ac"]: e for e in db["cell_lines"]}
-        self.index = collections.defaultdict(list)  # norm key -> [(ac, alias, strict)]
-        self.max_words = 1
-        for e in db["cell_lines"]:
-            strict_set = set(e["strict_aliases"])
-            for alias in e["aliases"]:
-                compact = alias.replace(" ", "")
-                # DB rule: <4 chars. Extra rule added here: 4-letter alphabetic names (e.g. WISH) are also strict,
-                # because the brief lists WISH as a short name although it has 4 characters.
-                strict = alias in strict_set or (len(compact) == 4 and compact.isalpha())
-                k = norm_key(alias)
-                if len(k) < 2:
-                    continue
-                self.index[k].append((e["ac"], alias, strict))
-                self.max_words = max(self.max_words, len(alias.split()))
-        self.max_words = min(self.max_words, 4)
-
-    def find(self, sentence):
-        """Yield dict(ac, alias, start, end, span, strict, ok) for each distinct line found in a sentence."""
-        toks = []
-        for m in WORD.finditer(sentence):
-            s, e = m.start(), m.end()
-            t = sentence[s:e]
-            while t and t[-1] in ".'’”\"*":
-                t, e = t[:-1], e - 1
-            if t.endswith(("'s", "’s")):
-                t, e = t[:-2], e - 2
-            t2 = t.lstrip("'’“\"")
-            s += len(t) - len(t2)
-            if t2:
-                toks.append((s, e, t2))
-        seen, out = set(), []
-        for i in range(len(toks)):
-            for n in range(self.max_words, 0, -1):
-                if i + n > len(toks):
-                    continue
-                s, e = toks[i][0], toks[i + n - 1][1]
-                span = sentence[s:e]
-                hits = self.index.get(norm_key(span))
-                if not hits:
-                    continue
-                for ac, alias, strict in hits:
-                    if ac in seen:
-                        continue
-                    ok = True
-                    if strict:
-                        ctx = sentence[max(0, s - 80): e + 80]
-                        ok = (span == alias) and bool(CELL_CONTEXT.search(ctx)) \
-                            and bool(re.search(r"[A-Za-z0-9]", span))
-                    if ok and len(norm_key(span)) >= 2:
-                        seen.add(ac)
-                        out.append({"ac": ac, "alias": alias, "start": s, "end": e, "span": span, "strict": strict})
-        return out
+Matcher = Detector  # backwards-compatible name
 
 
 def load_db(path=DB_PATH):
@@ -157,7 +82,6 @@ def load_db(path=DB_PATH):
 
 
 # ----------------------------------------------------------------------------- text extraction
-SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[])")
 METHOD_TITLE = re.compile(r"\b(methods?|materials|experimental (procedures?|methods?|section|design)|"
                           r"star methods|online methods)\b", re.I)
 
@@ -227,84 +151,7 @@ def body_text_blocks(root):
     return out
 
 
-def split_sentences(text):
-    parts = SENT_SPLIT.split(text)
-    return [p for p in parts if p.strip()]
-
-
 # ----------------------------------------------------------------------------- analysis
-def tier_base(tier):
-    return {"CRITICAL_NO_STOCK": "high", "ACTIONABLE_REPLACEMENT": "medium",
-            "CELLOSAURUS_CONTAMINATED": "low"}[tier]
-
-
-def analyse_blocks(blocks, matcher):
-    """blocks: [{'section','text','kind'}] from the Methods section only."""
-    sentences = []  # (block_idx, sent_idx, text, section)
-    for bi, b in enumerate(blocks):
-        for si, s in enumerate(split_sentences(b["text"]) if b["kind"] == "p" else [b["text"]]):
-            sentences.append((bi, si, s, b["section"]))
-    # STR claims (positive only)
-    claims = []
-    for k, (bi, si, s, sec) in enumerate(sentences):
-        if STR_CLAIM.search(s) and not STR_NEGATIVE.search(s):
-            claims.append(k)
-    findings = {}
-    for k, (bi, si, s, sec) in enumerate(sentences):
-        for h in matcher.find(s):
-            e = matcher.entries[h["ac"]]
-            f = findings.setdefault(h["ac"], {"ac": h["ac"], "evidence": [], "mentions": 0, "_k": []})
-            f["mentions"] += 1
-            f["_k"].append(k)
-            critic = bool(CRITICISM.search(s)) and not CLEAN_CONTAM.search(s)
-            if len(f["evidence"]) < 3:
-                f["evidence"].append({"sentence": s[:700], "match": [h["start"], h["end"]],
-                                      "matched_text": h["span"], "alias": h["alias"], "section": sec,
-                                      "criticism_context": critic})
-    out = []
-    for ac, f in findings.items():
-        e = matcher.entries[ac]
-        used = [ev for ev in f["evidence"] if not ev["criticism_context"]]
-        all_critic = not used
-        # ambiguity is judged on the alias actually found in the paper (HL-7702 is unambiguous, L-02 is not)
-        ambiguous = any(ev["alias"] in e["shared_aliases"] or (ev["alias"] == e["name"] and e["homonym"])
-                        for ev in f["evidence"])
-        flags = []
-        sev = tier_base(e["tier"])
-        str_claim = None
-        if all_critic:
-            sev, flags = "info", ["FALSE_POSITIVE_AVOIDED"]
-        else:
-            if ambiguous:
-                flags.append("HOMONYM_VERIFY_ID")  # keeps its severity but cannot reach "critical"
-            if e["tier"] == "CRITICAL_NO_STOCK" and claims:
-                local = [c for c in claims if any(abs(c - k) <= 2 for k in f["_k"])]
-                chosen = local[:1] or [c for c in claims if STR_GENERIC.search(sentences[c][2])][:1]
-                if chosen:
-                    c = chosen[0]
-                    str_claim = {"sentence": sentences[c][2][:700], "scope": "local" if local else "paper_wide"}
-                    flags.append("IMPOSSIBLE_STR_CLAIM")
-                    sev = "critical" if (local and not ambiguous) else "high"
-            if e["tier"] == "CRITICAL_NO_STOCK":
-                flags.append("CRITICAL_NO_STOCK")
-            elif e["tier"] == "ACTIONABLE_REPLACEMENT":
-                flags.append("ACTIONABLE_REPLACEMENT")
-            else:
-                flags.append("CELLOSAURUS_CONTAMINATED")
-        out.append({
-            "cell_line": e["name"], "ac": ac, "tier": e["tier"], "iclac_id": e["iclac_id"],
-            "severity": sev, "flags": flags, "needs_verification": ambiguous,
-            "mentions": f["mentions"], "evidence": f["evidence"], "str_claim": str_claim,
-            "cellosaurus_status": e["cellosaurus_status"], "via_parent_line": e["via_parent_line"],
-            "cellosaurus_evidence": e["cellosaurus_evidence"], "evidence_pubmed": e["evidence_pubmed"],
-            "authentic_stock": e["authentic_stock"],
-            "catalogue": [c for c in e["catalogue"] if not c["discontinued"]][:6],
-            "shared_with": sorted({a for al, v in e["shared_aliases"].items() for a in v})[:3] if ambiguous else [],
-        })
-    out.sort(key=lambda x: -SEVERITY_ORDER.index(x["severity"]))
-    return out, {"sentences": len(sentences), "str_claims": len(claims)}
-
-
 def whole_text_hits(blocks, matcher):
     hits = {}
     for t in blocks:
@@ -312,10 +159,6 @@ def whole_text_hits(blocks, matcher):
             for h in matcher.find(s):
                 hits[h["ac"]] = h["alias"]
     return hits
-
-
-def max_sev(findings):
-    return max((f["severity"] for f in findings), key=SEVERITY_ORDER.index, default="none")
 
 
 # ----------------------------------------------------------------------------- OpenAlex

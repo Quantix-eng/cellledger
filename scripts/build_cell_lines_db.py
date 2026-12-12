@@ -110,6 +110,40 @@ def clean_name(n):
     return BRACKET.sub("", n).strip()
 
 
+# Aliases never used for matching, with the reason (documented in docs/INCIDENT_01_FAUX_POSITIFS.md).
+CURATED_OFF = {
+    "HEK": "in practice 'HEK' almost always means HEK293, which is not this ICLAC line",
+    "Human embryonic kidney": "descriptive phrase, used for HEK293",
+    "human embryonic kidney": "descriptive phrase, used for HEK293",
+}
+
+
+def load_words():
+    """System word list (macOS/Linux). Missing file -> empty set (rules still work, less strict)."""
+    for p in ("/usr/share/dict/words", "/usr/dict/words"):
+        try:
+            return {w.strip().lower() for w in open(p, encoding="utf-8", errors="ignore") if w.strip()}
+        except OSError:
+            continue
+    return set()
+
+
+def alias_mode(alias, words):
+    """off = never matched; strict = exact case + strong context; normal = case/separator-insensitive."""
+    compact = alias.replace(" ", "")
+    if re.fullmatch(r"[\d.\-/]+", compact):
+        return "off", "numbers only (years, references, wavelengths)"
+    toks = alias.split()
+    is_dict = bool(toks) and all(re.fullmatch(r"[A-Za-z]+", t) and t.lower() in words for t in toks)
+    if is_dict and len(toks) >= 2 and len(alias) >= 12 and not re.search(r"[A-Z]{2}", alias):
+        return "off", "descriptive phrase made of common words"
+    if len(compact) <= 5:
+        return "strict", "short name (5 characters or fewer)"
+    if is_dict:
+        return "strict", "common English word"
+    return "normal", ""
+
+
 def iter_terms(path):
     cur = None
     with open(path, encoding="utf-8") as fh:
@@ -163,12 +197,14 @@ def main():
     a = ap.parse_args()
 
     iclac = load_iclac(a.iclac)
+    words = load_words()
     t1, t2, t3 = ({ac: r for r in iclac[k] for ac in r["acs"]} for k in ("table1", "table2", "table3"))
     # an AC in Table 3 only is dropped; one in T1/T2 wins over T3
     withdrawn_only = {ac for ac in t3 if ac not in t1 and ac not in t2}
 
     # Pass 1: stream the OBO, keep a global name index (for homonyms) and candidates.
     name_index = collections.defaultdict(set)
+    pubmed_count = {}
     candidates = {}
     status_counter = collections.Counter()
     n_terms = 0
@@ -176,6 +212,7 @@ def main():
     for t in iter_terms(a.obo):
         n_terms += 1
         ac = t["id"]
+        pubmed_count[ac] = sum(x.startswith("PubMed:") for x in t["xref"])
         for n in [t.get("name", "")] + t["syn"]:
             if n:
                 name_index[norm_key(clean_name(n))].add(ac)
@@ -211,12 +248,31 @@ def main():
         miss = []
         for c in t["comments"]:
             miss += re.findall(r"Misspelling: ([^;]+);", c)
+        miss = sorted(set(m.strip() for m in miss))
         strict = [n for n in aliases if len(n.replace(" ", "")) < 4 or n.replace(" ", "").isdigit()]
         shared = {}
-        for n in aliases:
+        match_aliases = []
+        for n in aliases + [m for m in miss if m not in aliases]:
             others = sorted(name_index[norm_key(n)] - {ac})
-            if others:
+            if others and n in aliases:
                 shared[n] = others[:3]
+            mode, reason = alias_mode(n, words)
+            outside = [o for o in others if o not in candidates]
+            own = pubmed_count.get(ac, 0)
+            dom = max(outside, key=lambda o: pubmed_count.get(o, 0), default=None)
+            if mode != "off" and dom and pubmed_count.get(dom, 0) >= 20 and pubmed_count[dom] >= 3 * max(own, 1):
+                mode, reason = "off", (f"a much more cited homonym exists ({dom}: {pubmed_count[dom]} PubMed refs "
+                                       f"in Cellosaurus vs {own})")
+            elif mode != "off" and n not in aliases and outside:
+                mode, reason = "off", "Cellosaurus misspelling that is also the name of another line"
+            if n in CURATED_OFF:
+                mode, reason = "off", CURATED_OFF[n]
+            match_aliases.append({
+                "text": n, "mode": mode, "reason": reason, "misspelling": n not in aliases,
+                # shared with a Cellosaurus line that is NOT in this database -> may be a clean homonym
+                "shared_outside_db": [o for o in others if o not in candidates][:3],
+                "shared_inside_db": [o for o in others if o in candidates][:3],
+            })
         iclac_rec = t1.get(ac) or t2.get(ac)
         tier = "CRITICAL_NO_STOCK" if ac in t1 else "ACTIONABLE_REPLACEMENT" if ac in t2 \
             else "CELLOSAURUS_CONTAMINATED"
@@ -241,13 +297,15 @@ def main():
         sex = next((SEX_SUBSETS[s] for s in t["subset"] if s in SEX_SUBSETS), None)
         entry = {
             "ac": ac,
+            "pubmed_refs_in_cellosaurus": pubmed_count.get(ac, 0),
             "name": name,
             "aliases": aliases,
             "strict_aliases": strict,
             "shared_aliases": shared,
             "disambiguation": disambiguation,
             "homonym": bool(shared.get(name)) or bool(disambiguation) or bool(iclac_rec and iclac_rec["homonym_tag"]),
-            "misspellings": sorted(set(m.strip() for m in miss)),
+            "misspellings": miss,
+            "match_aliases": match_aliases,
             "tier": tier,
             "cellosaurus_status": status,
             "cellosaurus_evidence": evidence,
@@ -281,6 +339,9 @@ def main():
             "cellosaurus_statuses_seen": dict(status_counter.most_common()),
             "iclac_table3_dropped": True,
             "strict_alias_rule": "alias shorter than 4 characters (spaces ignored) or all digits",
+            "match_alias_modes": "off = numbers only, descriptive common-word phrase, curated list; strict = 5 characters "
+                                 "or fewer or a common English word; normal = the rest. Misspellings listed by "
+                                 "Cellosaurus are matchable too.",
         },
         "counts": {
             "terms_in_obo": n_terms,
