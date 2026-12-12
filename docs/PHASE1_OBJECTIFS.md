@@ -34,7 +34,7 @@ Commandes : `scripts/audit_preprints.py fetch` puis `scan`. Tests : `.venv/bin/p
 - [x] Faux positif évité : phrase qui critique la lignée (misidentified, ICLAC, "not used"...) -> `FALSE_POSITIVE_AVOIDED`.
 - [x] 13 tests hors-ligne passent, **mais ils ne couvraient pas les vrais cas d'erreur** (Incident 1) (noms courts, homonymes, critique, STR, extraction Methods, entrées invalides en 4xx).
 - [x] `IMPOSSIBLE_STR_CLAIM` : ligne Table 1 + affirmation STR positive dans les Methods. `local` (2 phrases) -> critical, `paper_wide` -> high.
-- [ ] OpenAlex : code écrit, **pas encore testé en conditions réelles** (à valider au `scan`). Libellé obligatoire : "citation attention, not confirmed reuse".
+- [x] OpenAlex : testé en conditions réelles le 2026-12-12 (scan sur copie : 37 rapports, 37 trouvés par DOI). Recherche DOI puis PMID puis PMCID, cache 24 h dans `data/raw/openalex_cache.jsonl`, date de récupération affichée. Libellé obligatoire : "bibliographic attention, not confirmed reuse".
 - [ ] Scan à grande échelle : essai en cours, puis scan complet.
 - [ ] Recherche par DOI / PMID et PDF : code écrit, pas encore exécuté sur un vrai cas.
 

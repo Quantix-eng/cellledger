@@ -50,6 +50,8 @@ const openalex = z.object({
   label: z.string(),
   status: z.string(),
   openalex_id: z.string().nullish(),
+  matched_by: z.enum(["doi", "pmid", "pmcid"]).nullish(),
+  retrieved_at: z.string().nullish(),
 });
 
 export const report = z.object({
@@ -57,6 +59,7 @@ export const report = z.object({
   europepmc_id: z.string().nullish(),
   doi: z.string().nullish(),
   pmid: z.string().nullish(),
+  pmcid: z.string().nullish(),
   title: z.string().nullish(),
   server: z.string().nullish(),
   date: z.string().nullish(),

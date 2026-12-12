@@ -30,7 +30,7 @@ No public free tool combines three things in near real time: the ICLAC v14 regis
   - Table 3 — withdrawn entries. Ignore completely.
 - Cellosaurus: the cell-line database. Accession IDs look like `CVCL_XXXX`.
 - STR profiling: short tandem repeat authentication. A paper that uses a Table 1 line AND claims STR authentication is contradictory. Flag `IMPOSSIBLE_STR_CLAIM`.
-- OpenAlex `cited_by_count` measures citation attention only. It does NOT prove reuse of the cells. Always label it "citation attention, not confirmed reuse".
+- OpenAlex `cited_by_count` measures bibliographic attention only. It does NOT prove reuse of the cells. Always label it "bibliographic attention, not confirmed reuse" (user decision 2026-12-12, replaces "citation attention"). On a report it is shown as "Citation exposure (OpenAlex): Cited by X papers (bibliographic attention, not confirmed reuse)", with the retrieval date.
 - Other tools to compare against (research section only): ICLAC, Cellosaurus, SciScore (paid after submission), Seek & Blastn (DNA sequences), celltag (raw data), Cell Line Verifier.
 
 ## 4. Data
@@ -185,7 +185,7 @@ Status: the Python side exists (`scripts/`, `data/`, `tests/`). The frontend is 
 - Every JSON file carries a `schema_version`. `lib/schemas.ts` validates it on load. On a mismatch, show an explicit error state. Never crash, never show stale data as current.
 - The home page shows the last scan date and the number of preprints scanned, read from `reports.json`. Never claim "real time" in the UI: the data is refreshed by an offline scan.
 - Wording comes from `lib/copy.ts` only, so the honesty rules are applied in one place:
-  - "citation attention, not confirmed reuse" for OpenAlex counts;
+  - "bibliographic attention, not confirmed reuse" for OpenAlex counts;
   - "listed by Cellosaurus, absent from ICLAC v14" for tier 3 (never "new contamination" without a source);
   - "contradiction to verify" for `IMPOSSIBLE_STR_CLAIM` (never "impossible" alone).
 - Severity is never shown by colour alone. Each tier has a text label and an icon (accessibility).

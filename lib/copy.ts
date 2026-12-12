@@ -7,7 +7,19 @@ export const APP_NAME = "CellLedger"; // provisional (CLAUDE.md section 12)
 export const KEY_PHRASE = "After the headlines";
 export const KEY_SENTENCE = "Build for a problem that left the news but never really got solved.";
 
-export const OPENALEX_LABEL = "citation attention, not confirmed reuse";
+export const OPENALEX_LABEL = "bibliographic attention, not confirmed reuse";
+
+// Citation exposure line at the top of a report (OpenAlex cited_by_count of the paper itself).
+export const CITATION_EXPOSURE = {
+  title: "Citation exposure (OpenAlex)",
+  // No count is ever shown as 0 when OpenAlex could not be read.
+  status: {
+    not_indexed: "not found in OpenAlex",
+    no_identifier: "no DOI, PMID or PMCID to look up",
+    unavailable: "OpenAlex unavailable at scan time",
+    missing: "not looked up yet",
+  } as Record<string, string>,
+};
 
 export const TIER: Record<Tier, { short: string; long: string; advice: string }> = {
   CRITICAL_NO_STOCK: {

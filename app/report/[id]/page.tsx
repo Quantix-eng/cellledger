@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CitationExposure } from "@/components/evidence/CitationExposure";
 import { FindingCard } from "@/components/evidence/FindingCard";
 import { lineNames } from "@/components/ledger/LedgerRow";
 import { SeverityMark } from "@/components/ledger/SeverityMark";
 import { DataState } from "@/components/ui/DataState";
-import { europepmcUrl, METHODS_STATUS, OPENALEX_LABEL, STATUS } from "@/lib/copy";
+import { europepmcUrl, METHODS_STATUS, STATUS } from "@/lib/copy";
 import { cleanTitle, formatDate, formatStamp, plural } from "@/lib/format";
 import { countedFindings, findReport, loadReports } from "@/lib/reports";
 import type { Report } from "@/lib/schemas";
@@ -45,7 +46,6 @@ export default async function ReportPage({ params }: Props) {
 
   const counted = countedFindings(rep);
   const notCounted = rep.findings.filter((f) => f.severity === "info");
-  const oa = rep.openalex;
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
@@ -75,21 +75,7 @@ export default async function ReportPage({ params }: Props) {
         <dl className="mt-3 grid gap-x-6 gap-y-1 border-t border-rule pt-3 text-sm sm:grid-cols-2">
           <div><dt className="inline text-muted">Scanned: </dt><dd className="inline">{METHODS_STATUS[rep.methods_status] ?? rep.methods_status}</dd></div>
           <div><dt className="inline text-muted">Scan date: </dt><dd className="inline">{formatStamp(r.data.meta.generated_at)}</dd></div>
-          {oa && (
-            <div className="sm:col-span-2">
-              <dt className="inline text-muted">Cited by: </dt>
-              <dd className="inline">
-                {oa.cited_by_count != null ? (
-                  <>
-                    {oa.openalex_id ? <a className="link" href={oa.openalex_id}>{oa.cited_by_count}</a> : oa.cited_by_count}{" "}
-                    <span className="text-muted">(OpenAlex, {OPENALEX_LABEL})</span>
-                  </>
-                ) : (
-                  <span className="text-muted">not available</span>
-                )}
-              </dd>
-            </div>
-          )}
+          <CitationExposure oa={rep.openalex} />
           {rep.europepmc_id && (
             <div className="sm:col-span-2">
               <dt className="inline text-muted">Full text: </dt>

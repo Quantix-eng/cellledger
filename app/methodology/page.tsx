@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SOURCES } from "@/lib/copy";
+import { OPENALEX_LABEL, SOURCES } from "@/lib/copy";
 import { loadReports } from "@/lib/reports";
 
 export const metadata: Metadata = { title: "Method and limits" };
@@ -35,8 +35,9 @@ export default function Methodology() {
           </li>
           <li>
             Preprints and full text: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a> REST API
-            (bioRxiv, medRxiv). Citation counts: <a className="link" href={SOURCES.openalex.url}>OpenAlex</a>,
-            citation attention, not confirmed reuse.
+            (bioRxiv, medRxiv). Citation exposure: <a className="link" href={SOURCES.openalex.url}>OpenAlex</a>{" "}
+            <code>cited_by_count</code> of each paper, a dated snapshot of {OPENALEX_LABEL}. Recent papers have had
+            little time to be cited.
           </li>
         </ul>
       </section>
