@@ -15,6 +15,7 @@ import collections
 import csv
 import datetime
 import hashlib
+import html
 import json
 import os
 import random
@@ -380,7 +381,8 @@ def build_report(rec, matcher, with_openalex=False):
     doi = rec.get("doi")
     rep = {
         "id": slug(rec), "europepmc_id": rec.get("id"), "doi": doi, "pmid": rec.get("pmid"), "pmcid": rec.get("pmcid"),
-        "title": rec.get("title"), "server": rec.get("server"), "date": rec.get("date"),
+        "title": ws(re.sub(r"<[^>]+>", "", html.unescape(html.unescape(rec.get("title") or "")))),
+        "server": rec.get("server"), "date": rec.get("date"),
         "url": (f"https://doi.org/{doi}" if doi else None),
         "selection": rec.get("selection"), "methods_status": rec["status"],
         "severity": max_sev(findings), "findings": findings, "stats": stats,

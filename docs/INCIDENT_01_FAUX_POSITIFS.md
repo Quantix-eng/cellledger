@@ -79,6 +79,19 @@ Chaque mention candidate est maintenant soit **acceptée** avec un type de preuv
 3. Séparer réglage et validation dès le départ, et le dater par un commit.
 4. Mesurer la couverture d'une source avant de bâtir le produit dessus.
 
-## 7. Résultats sur l'échantillon de validation
+## 7. Résultats sur le jeu de validation (moteur v2 figé)
 
-À compléter après le `scan` (section mise à jour automatiquement par l'agent, chiffres copiés de `public/reports.json`).
+Jeu de validation : 350 papiers téléchargés **après** le commit `9ff0f42`, aucun en commun avec le jeu de réglage. 340 articles de revues, 10 preprints ; 306 avec une section Methods lisible.
+
+- Échantillon général (256 lisibles) : 24 papiers signalés (9,4 %), dont 9 avec une lignée Table 1 (3,5 %, IC 95 % 1,9-6,6 %). Détail dans `docs/PHASE1_OBJECTIFS.md`, Q1.
+- Rejets par règle sur ce jeu : `no_cell_line_evidence` 181, liste de vocabulaire de labo 86, contexte de réactif 35, abréviation définie 22, préfixe de nom 21, code lettre+chiffre sans source 21, espèce 19, nom qui continue 3.
+- Lignées les plus signalées (tous jeux) : U-87MG 11, BT-20 10, L-02 7, HEp-2 6, MDA-MB-435 6, SMMC-7721 6, Intestine 407 6.
+
+**Détections douteuses vues à la lecture (non corrigées, pour ne pas biaiser la validation) :**
+
+1. Un article qui *liste* des lignées contaminées avec leurs synonymes (« QGY-7703 (also known as QGY7703...), BGC-823, BEL-7402, L-02... ») est signalé comme s'il les utilisait. La phrase ne contient aucun mot de critique reconnu.
+2. « Human keratinocytes were obtained from the NCCS » est lu comme la lignée Huker : alias descriptif non reconnu comme tel, car « keratinocytes » est absent du dictionnaire système.
+3. « the U87 cell line is part of the DepMap dataset » : une mention de données, pas de cellules en culture.
+4. **Subtilité de données U-87MG :** ICLAC Table 2 renvoie à CVCL_GP63 (la lignée d'origine d'Uppsala). Or la lignée réellement distribuée par l'ATCC, CVCL_0022, n'est pas la tumeur d'origine. Un papier qui donne `RRID:CVCL_0022` reçoit donc le niveau « Cellosaurus seul » (sévérité basse), ce qui sous-estime le problème.
+
+**Mesure de précision :** en attente de l'étiquetage humain de `data/validation_sample_50.csv` (38 détections, 8 cas de rappel, 4 contrôles).
