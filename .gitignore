@@ -22,3 +22,4 @@ __pycache__/
 # Données brutes volumineuses (Cellosaurus OBO = 118 Mo, > limite GitHub 100 Mo)
 cellosaurus.obo.txt
 data/raw/
+Cross-Contaminations_v14_distribution.xlsx

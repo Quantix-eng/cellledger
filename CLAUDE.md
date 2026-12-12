@@ -34,13 +34,22 @@ No public free tool combines three things in near real time: the ICLAC v14 regis
 
 ## 4. Data
 
-- Source file: `data/iclac_v14.csv`. NOT YET IN REPO. Do not invent its content. If it is missing, stop and ask.
-- Parse the three tables by their headers, not by row position. Record the row count per table and check it against the expected counts: 560 (Table 1), 48 (Table 2). These counts come from the team's notes; confirm them on the real file.
-- Name matching:
-  - Use the main name plus synonyms in parentheses. Example: `2008/C13*5.25 (C13, OV2008/C13)` gives aliases `C13` and `OV2008/C13`.
-  - Strip the `[Multiple cell lines with same name, see Cellosaurus]` tag and mark the entry `HOMONYM_VERIFY_ID`. Show "Verify Cellosaurus AC" in the UI.
-  - For short names (fewer than 4 characters, e.g. `KB`, `WISH`): case-sensitive, whole-word match, plus a nearby cell-culture word (`cells`, `cell line`, `ATCC`, `cultured`).
-- Only scan the Methods section: XML `<sec>` elements with `sec-type` or title matching `method`, `experimental`, `materials`. Not the abstract, not the discussion. Papers that criticise a contaminated line must not be flagged as using it.
+Decision of the team (2026-12-12). Two raw files, both kept OUT of the public repo (gitignored): `cellosaurus.obo.txt` (118 MB, v57.0) and `Cross-Contaminations_v14_distribution.xlsx` (the ICLAC register; it replaces the `iclac_v14.csv` of the first brief).
+
+- Main base: Cellosaurus OBO, license CC BY 4.0 (stated in the file header). A derived extract may be redistributed with attribution and a "changes made" note.
+- ICLAC v14 xlsx: read in memory only to classify. License reported by the team as CC BY-NC-ND: unverified, the file itself carries no license text. Never commit the raw file. Parse the sheets by their headers: 560 rows (Table 1), 48 (Table 2), 1 (Table 3), checked by the build script.
+- Committed deliverable: `data/cell_lines_db.json`, built by `scripts/build_cell_lines_db.py`. Never edit it by hand.
+- Selection: Cellosaurus `Problematic cell line` with status exactly `Contaminated`, `Misidentified` or `Misidentified/contaminated`. Excluded: Partially/Probably/Possibly..., Misclassified, Retracted, anything else. Every ICLAC Table 1 and 2 line is kept even if Cellosaurus does not flag it. Table 3 is dropped entirely.
+- Tiers: `CRITICAL_NO_STOCK` (ICLAC Table 1), `ACTIONABLE_REPLACEMENT` (ICLAC Table 2, show `Authentic Stock Location` only when it is a bank + catalogue number, never invent one), `CELLOSAURUS_CONTAMINATED` (flagged by Cellosaurus, absent from ICLAC v14 Table 1/2).
+- `CELLOSAURUS_CONTAMINATED` is NOT "ahead of ICLAC". Most entries are derived from a contaminated parent line (`via_parent_line`) and most carry no PubMed evidence in the Cellosaurus comment. Say "listed by Cellosaurus, not in ICLAC v14", never "new discovery", unless a source proves it.
+- Join key: `CVCL_` accession. Normalise with NFKC (full-width underscore `CVCL＿ZV94`) and split cells holding several ACs (`CVCL_1637 / CVCL_X507`; `CVCL_X507` does not exist in the OBO).
+- Name matching (implemented in `scripts/audit_preprints.py`):
+  - Aliases = Cellosaurus name + synonyms. Cellosaurus disambiguation suffixes `[...]` are stripped and mark the entry `homonym`.
+  - An alias shared with another Cellosaurus line is ambiguous: flag `HOMONYM_VERIFY_ID`, show "Verify Cellosaurus AC", never reach `critical`. Ambiguity is judged on the alias found in the paper (`HL-7702` is unambiguous, `L-02` is not: CVCL_YD61 shares it).
+  - Short names (fewer than 4 characters, all-digit names, plus 4-letter alphabetic names such as `WISH`): case-sensitive exact alias, plus a cell-culture word (`cells`, `cell line`, `ATCC`, `cultured`) within 80 characters.
+  - Separators are ignored (`BT-20` = `BT 20` = `BT20`).
+- Only scan the Methods section: XML `<sec>` elements with `sec-type` or title matching `method`, `experimental`, `materials`. Not the abstract, not the discussion. A sentence that criticises the line (misidentified, ICLAC, avoid, not used...) is `FALSE_POSITIVE_AVOIDED`, severity `info`.
+- `IMPOSSIBLE_STR_CLAIM`: Table 1 line + a positive STR/authentication claim in Methods (not negated). `scope: local` (within 2 sentences) gives `critical`, `paper_wide` gives `high`. It is a contradiction candidate for a human, not proof: a paper may have used STR to find the contamination.
 
 ## 5. Architecture
 
@@ -71,15 +80,16 @@ Level 1 — core, required. Nothing else until these work end to end:
 
 Level 2 — differentiators:
 
-6. Evidence Card at `/report/[id]`.
+6. Evidence Card at `/report/[id]`: exact quoted sentence with the cell line highlighted, claimed identity versus actual identity (e.g. "breast cancer" claimed, melanoma real), Cellosaurus AC link, and a "Copy Polite Self-Audit Draft" button (copy only, nothing is sent).
 7. OpenAlex exposure count with the honest label.
 8. Paper & PDF auditor (DOI, PMID, or upload).
 9. Research and honesty section, with our measured precision and recall on 50 preprints.
+10. Pre-experiment cell check: search by name OR catalogue number (ATCC, DSMZ, ECACC, JCRB, RIKEN). Shows the validity advice and the stock link (Table 2) or an alternative line (Table 1).
+11. Admin panel on the home page (password from `.env`): review detections, then send a neutral author e-mail via Resend with one click. Human validation before every send. Only a reviewed case is sent.
 
 Level 3 — only if ahead of schedule:
 
-10. Pre-experiment cell check with the stock link (ATCC, DSMZ, ECACC, JCRB, RIKEN catalogue numbers).
-11. Polite author draft and admin send via Resend.
+12. Extra polish on the Level 2 features (no new data sources).
 
 Level 4 — video "next steps" only, do not build: browser extension, antibody and DNA-sequence checks, open editorial webhook.
 
@@ -119,5 +129,9 @@ Priority rule from the team: a working workflow beats a big idea that does not w
 - L-02 counts (263 in 2022, 666 in March 2025), and 32,755 studies built on contaminated cells: find the source for each.
 - 67 % of OpenAlex records incomplete: find the source.
 - SMMC-7721 retraction, dated 6 Dec 2026: find the notice.
-- Table sizes 560 and 48: confirm on `data/iclac_v14.csv`.
+- Table sizes 560 and 48: CONFIRMED on the xlsx (2026-12-12).
+- "More than 1,100 contaminated or misidentified lines" (mission statement): this is the count of the merged base (ICLAC Tables 1 and 2 plus Cellosaurus flags). Use the exact number printed by `scripts/build_cell_lines_db.py`, not a rounded claim, and say which sources it combines.
+- "SMMC-7721 study retracted after 195 citations", and the name "The Ghosts of HeLa" for the 2017 coverage: find the notice and the article.
+- The 2017 figure of 32,755 flawed studies and the L-02 numbers: same as above, find the source for each.
+- ICLAC license (CC BY-NC-ND per the team): find the statement on iclac.org.
 - Tool comparison (SciScore pricing, what each tool does): verify on each tool's own site before stating it.
