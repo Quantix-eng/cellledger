@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckForm, type IndexEntry } from "@/components/check/CheckForm";
 import { LedgerRow } from "@/components/ledger/LedgerRow";
 import { DotWave } from "@/components/site/DotWave";
+import { HeroSearch } from "@/components/site/HeroSearch";
 import { DataState } from "@/components/ui/DataState";
 import { contactedIds } from "@/lib/contacts/public";
 import { APP_NAME } from "@/lib/copy";
@@ -66,47 +67,54 @@ export default async function Home() {
   return (
     <>
       {/* 1. The main use: check one preprint */}
-      <section id="check" className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden">
-        <DotWave className="absolute inset-0 h-full w-full" />
-        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pt-12 pb-6 text-center">
-          <h1 className="bg-gradient-to-r from-[#24346f] via-brand to-brand-2 bg-clip-text pb-1 text-5xl font-semibold tracking-tight text-transparent sm:text-6xl">
-            {APP_NAME}
-          </h1>
-          <p className="mt-3 text-lg text-ink-2 sm:text-xl">Does this preprint use a misidentified cell line?</p>
-
-          <div className="mt-9 w-full max-w-2xl">
-            <CheckForm index={index} scanLabel={data ? formatStamp(data.meta.generated_at) : null} />
-          </div>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <Link href="/cell-line-check" className="btn">
-              <FlaskConical aria-hidden className="size-4 text-brand" />
-              Check by cell line
-            </Link>
-          </div>
-
-          {demos.length > 0 && (
-            <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
-              <span>Examples:</span>
-              {demos.map((d) => (
-                <Link
-                  key={d.key}
-                  href={`/report/${encodeURIComponent(d.id)}`}
-                  title={d.hint}
-                  className="rounded-md border border-rule-strong bg-surface px-2 py-0.5 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
-                >
-                  {d.label}
-                </Link>
-              ))}
+      <HeroSearch
+        id="check"
+        background={<DotWave className="absolute inset-0 h-full w-full" />}
+        heading={
+          <>
+            <h1 className="bg-gradient-to-r from-[#24346f] via-brand to-brand-2 bg-clip-text pb-1 text-5xl font-semibold tracking-tight text-transparent sm:text-6xl">
+              {APP_NAME}
+            </h1>
+            <p className="mt-3 text-lg text-ink-2 sm:text-xl">Does this preprint use a misidentified cell line?</p>
+          </>
+        }
+        bar={<CheckForm index={index} scanLabel={data ? formatStamp(data.meta.generated_at) : null} />}
+        below={
+          <>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link href="/cell-line-check" className="btn">
+                <FlaskConical aria-hidden className="size-4 text-brand" />
+                Check by cell line
+              </Link>
             </div>
-          )}
 
-        </div>
-        <a href="#about" className="relative mx-auto mb-8 inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
-          <ArrowDown aria-hidden className="size-3.5 motion-safe:animate-bounce" />
-          Scroll
-        </a>
-      </section>
+            {demos.length > 0 && (
+              <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
+                <span>Examples:</span>
+                {demos.map((d) => (
+                  <Link
+                    key={d.key}
+                    href={`/report/${encodeURIComponent(d.id)}`}
+                    title={d.hint}
+                    className="rounded-md border border-rule-strong bg-surface px-2 py-0.5 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
+                  >
+                    {d.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </>
+        }
+        overlay={
+          <a
+            href="#about"
+            className="absolute bottom-8 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 text-[13px] text-muted hover:text-ink"
+          >
+            <ArrowDown aria-hidden className="size-3.5 motion-safe:animate-bounce" />
+            Scroll
+          </a>
+        }
+      />
 
       {/* 2. What it does, for whom, how far to trust it */}
       <section id="about" aria-label="About" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-8">

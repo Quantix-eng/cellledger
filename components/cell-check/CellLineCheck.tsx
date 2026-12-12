@@ -22,6 +22,7 @@ import { CELL_CHECK, CLEAN } from "@/lib/copy";
 import type { Severity } from "@/lib/schemas";
 import { CleanCard } from "./CleanCard";
 import { DiagnosticCard, tierBadge } from "./DiagnosticCard";
+import { HeroSearch } from "@/components/site/HeroSearch";
 import { NotListedCard } from "./NotListedCard";
 
 type Loaded = { status: "loading" } | { status: "error"; reason: string } | { status: "ready"; data: CellIndex; ix: SearchIndex };
@@ -94,7 +95,7 @@ function merge(flagged: Option[], clean: Option[], limit = 8) {
   return out.slice(0, limit);
 }
 
-export function CellLineCheck() {
+export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
   const inputId = useId();
   const listId = useId();
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
@@ -183,7 +184,9 @@ export function CellLineCheck() {
       const all = merge(flagged, clean, 30);
       if (all.length === 1) {
         const o = all[0];
-        return o.flagged ? show({ kind: "line", line: o.flagged.line, via: o.flagged.via }, scroll) : openAc(o.ac, { viaText: o.viaText, scroll });
+        return o.flagged
+          ? show({ kind: "line", line: o.flagged.line, via: o.flagged.via }, scroll)
+          : openAc(o.ac, { viaText: o.viaText, scroll });
       }
       if (all.length > 1) return show({ kind: "several", query: text, options: all }, scroll);
       show({ kind: "not_listed", query: text, similar: search(ix, text, 5), full: !!store }, scroll);
@@ -213,7 +216,10 @@ export function CellLineCheck() {
     }
     let live = true;
     fetchCellIndex().then((r) => {
-      if (live) setLoaded(r.ok ? { status: "ready", data: r.data, ix: buildSearchIndex(r.data.lines) } : { status: "error", reason: r.reason });
+      if (live)
+        setLoaded(
+          r.ok ? { status: "ready", data: r.data, ix: buildSearchIndex(r.data.lines) } : { status: "error", reason: r.reason },
+        );
     });
     CleanStore.load().then((r) => {
       if (live) setCello(r.ok ? { status: "ready", store: r.store } : { status: "error" });
@@ -229,9 +235,9 @@ export function CellLineCheck() {
     const { q, ac } = pending.current;
     pending.current = null;
     if (ac) {
-      const via = q ? exactHits(ix, q).find((h) => h.line.ac === ac.toUpperCase())?.via ?? null : null;
-      void openAc(ac, { via, viaText: q || null, scroll: false });
-    } else if (q) void resolve(q, false);
+      const via = q ? (exactHits(ix, q).find((h) => h.line.ac === ac.toUpperCase())?.via ?? null) : null;
+      void openAc(ac, { via, viaText: q || null });
+    } else if (q) void resolve(q);
   }, [ix, cello.status, resolve, openAc]);
 
   useEffect(() => {
@@ -273,110 +279,127 @@ export function CellLineCheck() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-2xl">
-        <form onSubmit={submit} role="search" className="relative">
-          <div className="flex items-center gap-2 rounded-2xl border border-rule-strong bg-surface p-2 shadow-bar transition-colors focus-within:border-brand/60">
-            <span aria-hidden className="ml-1 grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-              <FlaskConical className="size-[18px]" />
-            </span>
-            <label htmlFor={inputId} className="sr-only">{CELL_CHECK.label}</label>
-            <input
-              id={inputId}
-              role="combobox"
-              aria-expanded={showList}
-              aria-controls={listId}
-              aria-autocomplete="list"
-              aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setOpen(true);
-                setActive(-1);
-              }}
-              onFocus={() => setOpen(true)}
-              onBlur={() => setOpen(false)}
-              onKeyDown={onKeyDown}
-              placeholder={CELL_CHECK.placeholder}
-              autoComplete="off"
-              spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] placeholder:text-muted focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="Check this cell line"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-2 text-white shadow-[0_2px_8px_rgb(67_97_238/0.35)] transition-opacity hover:opacity-90"
-            >
-              {waiting ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px]" />}
-            </button>
+      <HeroSearch
+        heading={heading}
+        bar={
+          // pb-3 matches the message line under the home page bar (CheckForm, mt-3), so both bars sit
+          // at the same height and the page does not jump when switching tabs.
+          <form onSubmit={submit} role="search" className="relative pb-3 text-left">
+            <div className="flex items-center gap-2 rounded-2xl border border-rule-strong bg-surface p-2 shadow-bar transition-colors focus-within:border-brand/60">
+              <span aria-hidden className="ml-1 grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                <FlaskConical className="size-[18px]" />
+              </span>
+              <label htmlFor={inputId} className="sr-only">
+                {CELL_CHECK.label}
+              </label>
+              <input
+                id={inputId}
+                role="combobox"
+                aria-expanded={showList}
+                aria-controls={listId}
+                aria-autocomplete="list"
+                aria-activedescendant={showList && active >= 0 ? `${listId}-${active}` : undefined}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setOpen(true);
+                  setActive(-1);
+                }}
+                onFocus={() => setOpen(true)}
+                onBlur={() => setOpen(false)}
+                onKeyDown={onKeyDown}
+                placeholder={CELL_CHECK.placeholder}
+                autoComplete="off"
+                spellCheck={false}
+                className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] placeholder:text-muted focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Check this cell line"
+                className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-2 text-white shadow-[0_2px_8px_rgb(67_97_238/0.35)] transition-opacity hover:opacity-90"
+              >
+                {waiting ? <Loader2 className="size-[18px] animate-spin" /> : <ArrowRight className="size-[18px]" />}
+              </button>
+            </div>
+
+            {showList && (
+              <ul
+                id={listId}
+                role="listbox"
+                aria-label="Matching cell lines"
+                className="absolute inset-x-0 top-[calc(100%-0.75rem)] z-30 mt-2 max-h-[22rem] overflow-y-auto rounded-xl border border-rule bg-surface p-1.5 text-left shadow-card"
+              >
+                {options.length === 0 ? (
+                  <li className="px-3 py-2.5 text-sm text-muted">{CELL_CHECK.noSuggestion}</li>
+                ) : (
+                  options.map((o, i) => (
+                    <li
+                      key={o.ac}
+                      id={`${listId}-${i}`}
+                      role="option"
+                      aria-selected={i === active}
+                      // mousedown, not click: fires before the input blur closes the list.
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        choose(o);
+                      }}
+                      onMouseEnter={() => setActive(i)}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${i === active ? "bg-brand-soft" : ""}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-medium text-ink">{o.title}</span>
+                        <span className="block truncate text-xs text-muted">{o.sub}</span>
+                      </span>
+                      <SeverityMark severity={o.badge.severity} label={o.badge.label} />
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
+          </form>
+        }
+        below={
+          <div className="mx-auto w-full max-w-2xl">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
+              <span>{CELL_CHECK.examples}</span>
+              {CELL_CHECK.quick.map((b) => (
+                <button
+                  key={b.q}
+                  type="button"
+                  onClick={() => quick(b.q)}
+                  className="rounded-md border border-rule-strong bg-surface px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
+                >
+                  <span className="font-medium text-ink">{b.label}</span> <span className="text-muted">({b.hint})</span>
+                </button>
+              ))}
+            </div>
+
+            <p aria-live="polite" className="mt-3 text-center text-xs text-muted">
+              {loaded.status === "loading" && CELL_CHECK.loading}
+              {data &&
+                (store
+                  ? CELL_CHECK.scopeAll(
+                      store.meta.counts.terms_in_obo,
+                      data.lines.length,
+                      data.iclac_version,
+                      data.cellosaurus_version,
+                    )
+                  : CELL_CHECK.scope(data.lines.length, data.iclac_version, data.cellosaurus_version))}
+            </p>
+            {cello.status === "error" && data && (
+              <p className="mt-1 text-center text-xs text-sev-medium">{CELL_CHECK.cleanUnavailable}</p>
+            )}
+            {loaded.status === "error" && (
+              <div role="status" className="card mt-4 px-5 py-4 text-sm text-ink-2">
+                <p>The register could not be loaded, so no result is shown.</p>
+                <p className="mt-1 font-mono text-xs text-muted">{loaded.reason}</p>
+              </div>
+            )}
           </div>
+        }
+      />
 
-          {showList && (
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label="Matching cell lines"
-              className="absolute inset-x-0 top-full z-30 mt-2 max-h-[22rem] overflow-y-auto rounded-xl border border-rule bg-surface p-1.5 text-left shadow-card"
-            >
-              {options.length === 0 ? (
-                <li className="px-3 py-2.5 text-sm text-muted">{CELL_CHECK.noSuggestion}</li>
-              ) : (
-                options.map((o, i) => (
-                  <li
-                    key={o.ac}
-                    id={`${listId}-${i}`}
-                    role="option"
-                    aria-selected={i === active}
-                    // mousedown, not click: fires before the input blur closes the list.
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      choose(o);
-                    }}
-                    onMouseEnter={() => setActive(i)}
-                    className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${i === active ? "bg-brand-soft" : ""}`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium text-ink">{o.title}</span>
-                      <span className="block truncate text-xs text-muted">{o.sub}</span>
-                    </span>
-                    <SeverityMark severity={o.badge.severity} label={o.badge.label} />
-                  </li>
-                ))
-              )}
-            </ul>
-          )}
-        </form>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
-          <span>{CELL_CHECK.examples}</span>
-          {CELL_CHECK.quick.map((b) => (
-            <button
-              key={b.q}
-              type="button"
-              onClick={() => quick(b.q)}
-              className="rounded-md border border-rule-strong bg-surface px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
-            >
-              <span className="font-medium text-ink">{b.label}</span> <span className="text-muted">({b.hint})</span>
-            </button>
-          ))}
-        </div>
-
-        <p aria-live="polite" className="mt-3 text-center text-xs text-muted">
-          {loaded.status === "loading" && CELL_CHECK.loading}
-          {data &&
-            (store
-              ? CELL_CHECK.scopeAll(store.meta.counts.terms_in_obo, data.lines.length, data.iclac_version, data.cellosaurus_version)
-              : CELL_CHECK.scope(data.lines.length, data.iclac_version, data.cellosaurus_version))}
-        </p>
-        {cello.status === "error" && data && <p className="mt-1 text-center text-xs text-sev-medium">{CELL_CHECK.cleanUnavailable}</p>}
-        {loaded.status === "error" && (
-          <div role="status" className="card mt-4 px-5 py-4 text-sm text-ink-2">
-            <p>The register could not be loaded, so no result is shown.</p>
-            <p className="mt-1 font-mono text-xs text-muted">{loaded.reason}</p>
-          </div>
-        )}
-      </div>
-
-      <div ref={resultRef} aria-live="polite" className="mx-auto mt-12 w-full max-w-6xl scroll-mt-24">
+      <div ref={resultRef} aria-live="polite" className="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pb-20 empty:hidden">
         {data && result?.kind === "line" && (
           <DiagnosticCard line={result.line} via={result.via} data={data} onPick={(ac) => void openAc(ac)} />
         )}
