@@ -12,6 +12,8 @@
 
 [Ledger](https://cellledger.vercel.app/dashboard) · [Check a cell line](https://cellledger.vercel.app/cell-line-check) · [Public API](https://cellledger.vercel.app/editors) · [Method and limits](https://cellledger.vercel.app/methodology)
 
+### [▶️ Demo video](https://www.youtube.com/watch?v=ijHRNgNFEzA)
+
 No sign-in needed. Try it: [SMMC-7721 in the API](https://cellledger.vercel.app/api/v1/check?cell=SMMC-7721)
 
 </div>
@@ -32,7 +34,7 @@ Cell lines are the raw material of a large share of biomedical research. When a 
 
 ## 2. Who else is working on it?
 
-**What we looked for:** free tools that check *published papers* against the ICLAC register, say whether an authentic stock exists, and keep watching new literature. We searched tool registries (RRID), the literature (Europe PMC, PubMed, arXiv) and the web, and read each tool's own description or abstract.
+**What we looked for:** free tools that check *published papers* against the ICLAC register, say whether an authentic stock exists, and keep watching new literature. We searched tool registries (RRID), the literature (Europe PMC, PubMed, arXiv) and the web, also with AI research tools such as Perplexity, and read each tool's own description or abstract.
 
 | Tool | What it does | What is missing for this problem |
 |---|---|---|
