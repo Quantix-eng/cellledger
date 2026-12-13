@@ -18,8 +18,11 @@ const TAIL =
   "results|results (?:and|&) discussion|discussion|references|bibliography|acknowledg(?:e)?ments?|" +
   "conclusions?|data availability(?: statement)?|author contributions?|funding|competing interests?|" +
   "conflicts? of interests?|figure legends|supplementary (?:information|materials?|figures?)";
-const START = new RegExp(`^\\s*(?:\\d+[.)]?\\s*)?(?:${HEAD})\\s*[.:]?\\s*$`, "gim");
-const END = new RegExp(`^\\s*(?:\\d+[.)]?\\s*)?(?:${TAIL})\\s*[.:]?\\s*$`, "gim");
+// A margin line number may survive next to a heading ("75 2. Materials and Methods", "... Methods 75").
+const LN_BEFORE = "(?:\\d{1,4}\\s+)?";
+const LN_AFTER = "(?:\\s+\\d{1,4})?";
+const START = new RegExp(`^\\s*${LN_BEFORE}(?:\\d+[.)]?\\s*)?(?:${HEAD})\\s*[.:]?${LN_AFTER}\\s*$`, "gim");
+const END = new RegExp(`^\\s*${LN_BEFORE}(?:\\d+[.)]?\\s*)?(?:${TAIL})\\s*[.:]?${LN_AFTER}\\s*$`, "gim");
 
 const ws = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -28,17 +31,38 @@ const TRAIL_DIGITS = /(\d+)\s*$/; // may be glued to the text: pdf.js gives "MET
 
 type Option = [value: number, cut: number];
 
-/** Possible line numbers at one edge of a line (mirror of _edge_options in Python). */
+/** Possible line numbers at one edge of a line, longest first (mirror of _edge_options in Python). A number set
+ * apart by a space is taken whole; only a number glued to the text ("METHODS19", "CO227") may be split. */
 function edgeOptions(line: string, lead: boolean): Option[] {
   const m = (lead ? LEAD_DIGITS : TRAIL_DIGITS).exec(line);
   if (!m) return [];
   const ds = m[1];
   const start = m.index + m[0].indexOf(ds);
+  const end = start + ds.length;
+  const glued = lead ? end < line.length && !/\s/.test(line[end]) : start > 0 && !/\s/.test(line[start - 1]);
+  const sizes = glued ? Array.from({ length: Math.min(4, ds.length) }, (_, i) => Math.min(4, ds.length) - i) : ds.length <= 4 ? [ds.length] : [];
   const out: Option[] = [];
-  for (let k = Math.min(4, ds.length); k >= 1; k--) {
-    out.push(lead ? [Number(ds.slice(0, k)), start + k] : [Number(ds.slice(-k)), start + ds.length - k]);
+  for (const k of sizes) {
+    const v = Number(lead ? ds.slice(0, k) : ds.slice(-k));
+    if (v > 0) out.push([v, lead ? start + k : end - k]);
   }
   return out;
+}
+
+const follows = (a: number, b: number) => b - a >= 1 && b - a <= 3;
+
+/** A start or restart at v on line i counts only if the next numbered lines continue it, with whole numbers only:
+ * pdf.js glues every line number ("affect54") and its last digit must not confirm a page number (mirror of _confirmed). */
+function confirmed(options: Option[][], i: number, v: number): boolean {
+  let cur = v;
+  let seen = 0;
+  for (const opts of options.slice(i + 1, i + 6)) {
+    const nxt = opts.slice(0, 1).find(([w]) => follows(cur, w));
+    if (!nxt) continue;
+    cur = nxt[0];
+    if (++seen === 2) return true;
+  }
+  return false;
 }
 
 /** Candidate that continues the numbering, per line (mirror of _in_sequence in Python). */
@@ -47,7 +71,9 @@ function inSequence(options: Option[][]): (number | null)[] {
   let last: number | null = null;
   options.forEach((opts, i) => {
     for (const [v, cut] of opts) {
-      if (last === null || (v - last >= 1 && v - last <= 3) || (v <= 2 && last > 5)) {
+      const ok =
+        (last !== null && follows(last, v)) || ((last === null || (v <= 2 && last > 5)) && confirmed(options, i, v));
+      if (ok) {
         chosen[i] = cut;
         last = v;
         break;

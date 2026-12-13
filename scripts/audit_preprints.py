@@ -744,32 +744,61 @@ _PDF_HEAD = (r"materials? (?:and|&) methods|methods (?:and|&) materials?|materia
 _PDF_TAIL = (r"results|results (?:and|&) discussion|discussion|references|bibliography|acknowledg(?:e)?ments?|"
              r"conclusions?|data availability(?: statement)?|author contributions?|funding|competing interests?|"
              r"conflicts? of interests?|figure legends|supplementary (?:information|materials?|figures?)")
-PDF_START = re.compile(rf"^\s*(?:\d+[.)]?\s*)?(?:{_PDF_HEAD})\s*[.:]?\s*$", re.I | re.M)
-PDF_END = re.compile(rf"^\s*(?:\d+[.)]?\s*)?(?:{_PDF_TAIL})\s*[.:]?\s*$", re.I | re.M)
+# A margin line number may survive next to a heading ("75 2. Materials and Methods", "2. Materials and Methods 75"):
+# the heading is still recognised.
+_LN_BEFORE = r"(?:\d{1,4}\s+)?"
+_LN_AFTER = r"(?:\s+\d{1,4})?"
+PDF_START = re.compile(rf"^\s*{_LN_BEFORE}(?:\d+[.)]?\s*)?(?:{_PDF_HEAD})\s*[.:]?{_LN_AFTER}\s*$", re.I | re.M)
+PDF_END = re.compile(rf"^\s*{_LN_BEFORE}(?:\d+[.)]?\s*)?(?:{_PDF_TAIL})\s*[.:]?{_LN_AFTER}\s*$", re.I | re.M)
 
 _LEAD_DIGITS = re.compile(r"^\s*(\d+)")
-_TRAIL_DIGITS = re.compile(r"(\d+)\s*$")  # may be glued to the text: pdf.js gives "METHODS19", "CO227"
+_TRAIL_DIGITS = re.compile(r"(\d+)\s*$")
 
 
 def _edge_options(line, lead):
-    """Possible line numbers at one edge of a line: (value, cut). The digits may be glued to a number of the
-    text ("CO2" + "27" = "CO227"), so every 1-4 digit prefix (lead) or suffix (trail) is a candidate."""
+    """Possible line numbers at one edge of a line: (value, cut), longest first. A number set apart by a space
+    is taken whole ("... overall 40"). Only a number glued to the text ("METHODS19", "CO2" + "27" = "CO227")
+    may be split, since part of it can belong to the text."""
     m = (_LEAD_DIGITS.match if lead else _TRAIL_DIGITS.search)(line)
     if not m:
         return []
     ds = m.group(1)
+    glued = (m.end(1) < len(line) and not line[m.end(1)].isspace()) if lead else \
+            (m.start(1) > 0 and not line[m.start(1) - 1].isspace())
+    sizes = range(min(4, len(ds)), 0, -1) if glued else ([len(ds)] if len(ds) <= 4 else [])
     if lead:
-        return [(int(ds[:k]), m.start(1) + k) for k in range(min(4, len(ds)), 0, -1)]
-    return [(int(ds[-k:]), m.end(1) - k) for k in range(min(4, len(ds)), 0, -1)]
+        return [(int(ds[:k]), m.start(1) + k) for k in sizes if int(ds[:k]) > 0]
+    return [(int(ds[-k:]), m.end(1) - k) for k in sizes if int(ds[-k:]) > 0]
+
+
+def _follows(a, b):
+    return 1 <= b - a <= 3
+
+
+def _confirmed(options, i, v):
+    """A start or a restart at value v on line i counts only if the next numbered lines continue it
+    (a page number alone at the top of a page, or a footnote mark, does not restart the numbering).
+    Only whole numbers confirm: with pdf.js every line number is glued ("affect54"), and its last digit alone
+    ("4") must not confirm a page number "3"."""
+    cur, seen = v, 0
+    for opts in options[i + 1:i + 6]:
+        nxt = next((w for w, _ in opts[:1] if _follows(cur, w)), None)
+        if nxt is None:
+            continue
+        cur, seen = nxt, seen + 1
+        if seen == 2:
+            return True
+    return False
 
 
 def _in_sequence(options):
-    """Chooses, line by line, the candidate that continues the numbering (step 1-3, or a restart at 1-2 on a
-    new page). Returns the cut position per line, or None. A number that does not fit stays in the text."""
+    """Chooses, line by line, the candidate that continues the numbering (step 1-3), or a confirmed restart
+    at 1-2 on a new page. Returns the cut position per line, or None. A number that does not fit stays."""
     chosen, last = [None] * len(options), None
     for i, opts in enumerate(options):
         for v, cut in opts:
-            if last is None or 1 <= v - last <= 3 or (v <= 2 and last > 5):
+            if (last is not None and _follows(last, v)) or \
+                    ((last is None or (v <= 2 and last > 5)) and _confirmed(options, i, v)):
                 chosen[i], last = cut, v
                 break
     return chosen
