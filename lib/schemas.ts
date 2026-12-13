@@ -8,6 +8,13 @@ export const SEVERITIES = ["none", "info", "low", "medium", "high", "critical"] 
 export const severity = z.enum(SEVERITIES);
 export type Severity = z.infer<typeof severity>;
 
+// Display cap (user decision 2026-12-13, after the audit of the frozen engine). The engine writes "critical"
+// only for IMPOSSIBLE_STR_CLAIM (scripts/detector.py). That flag is a contradiction to verify, not a proof: a
+// Table 1 line can be studied under its real identity (e.g. SK-N-MC as Ewing sarcoma). So every severity read
+// from the engine output is shown at most "high". reports.json is not edited and the engine is not changed.
+// "critical" stays in the type: the tier mark of CRITICAL_NO_STOCK uses it (components/ledger/SeverityMark).
+export const displaySeverity = (s: Severity): Severity => (s === "critical" ? "high" : s);
+
 export const TIERS = ["CRITICAL_NO_STOCK", "ACTIONABLE_REPLACEMENT", "CELLOSAURUS_CONTAMINATED"] as const;
 export const tier = z.enum(TIERS);
 export type Tier = z.infer<typeof tier>;
@@ -25,7 +32,7 @@ export type Evidence = z.infer<typeof evidence>;
 
 const bankRef = z.object({ bank: z.string(), id: z.string() });
 
-const finding = z.object({
+const findingShape = z.object({
   cell_line: z.string(),
   ac: z.string(),
   tier,
@@ -49,6 +56,7 @@ const finding = z.object({
   candidates: z.array(z.object({ ac: z.string(), name: z.string(), tier })).default([]),
   confidence: z.string().nullish(),
 });
+const finding = findingShape.transform((f) => ({ ...f, severity: displaySeverity(f.severity) }));
 export type Finding = z.infer<typeof finding>;
 
 const openalex = z.object({
@@ -60,7 +68,7 @@ const openalex = z.object({
   retrieved_at: z.string().nullish(),
 });
 
-export const report = z.object({
+const reportShape = z.object({
   id: z.string(),
   europepmc_id: z.string().nullish(),
   doi: z.string().nullish(),
@@ -88,6 +96,7 @@ export const report = z.object({
   stats: z.object({ sentences: z.number(), str_claims: z.number(), engine: z.string() }).partial(),
   openalex: openalex.nullish(),
 });
+export const report = reportShape.transform((r) => ({ ...r, severity: displaySeverity(r.severity) }));
 export type Report = z.infer<typeof report>;
 
 const source = z.object({
@@ -186,7 +195,7 @@ export const DESCENDANTS_SCHEMA_VERSION = 1;
 export const CITING_GROUPS = ["same_line", "other_line", "no_listed_line", "not_read"] as const;
 export type CitingGroup = (typeof CITING_GROUPS)[number];
 
-const citingLine = z.object({
+const citingLineShape = z.object({
   cell_line: z.string(),
   ac: z.string(),
   tier,
@@ -196,6 +205,7 @@ const citingLine = z.object({
   section: z.string().nullish(),
   review: z.enum(["pending", "confirmed", "unsure", "rejected"]),
 });
+const citingLine = citingLineShape.transform((l) => ({ ...l, severity: displaySeverity(l.severity) }));
 export type CitingLine = z.infer<typeof citingLine>;
 
 const citingPaper = z.object({

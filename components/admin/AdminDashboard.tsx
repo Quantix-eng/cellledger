@@ -42,7 +42,7 @@ type Ops = {
 
 type Tab = "todo" | "sent" | "dismissed";
 const TABS: Tab[] = ["todo", "sent", "dismissed"];
-const FILTERABLE = SEVERITIES.filter((s) => s !== "none" && s !== "info").reverse();
+const FILTERABLE = SEVERITIES.filter((s) => s !== "none" && s !== "info" && s !== "critical").reverse();
 
 const tabOf = (r: AdminRow): Tab =>
   r.contact?.status === "sent" ? "sent" : r.contact?.status === "dismissed" ? "dismissed" : "todo";

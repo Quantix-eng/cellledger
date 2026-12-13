@@ -11,6 +11,8 @@ export const metadata: Metadata = { title: "Method and limits" };
 // from data/validation_metrics.json. Nothing is typed by hand here.
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const whole = (x: number) => `${Math.round(x * 100)}`;
+const ci = (w: [number, number] | null) => (w ? `${whole(w[0])}–${whole(w[1])}%` : "n/a");
 const interval = (w: [number, number] | null) => (w ? `${pct(w[0])} to ${pct(w[1])}` : "n/a");
 const day = (iso: string) => iso.slice(0, 10);
 
@@ -45,7 +47,17 @@ function Measured({ m }: { m: ValidationMetrics }) {
       </p>
 
       <h3 className="mt-6 font-semibold">Precision of detections</h3>
-      <div className="mt-2 overflow-x-auto">
+      <p className="mt-2 text-ink-2">
+        <strong className="font-semibold">Representative figure: {pct(p.general_sample_A1.rate ?? 0)}</strong>{" "}
+        ({p.general_sample_A1.k}/{p.general_sample_A1.n}, Wilson 95% CI: {ci(p.general_sample_A1.wilson95)}). It
+        comes from the general sample, papers found by a monthly search and not by line name. Adding the papers found
+        by searching a line name gives {whole(p.all_detections_A1_A2.rate ?? 0)}% (
+        {p.all_detections_A1_A2.k}/{p.all_detections_A1_A2.n}, CI: {ci(p.all_detections_A1_A2.wilson95)}), but that
+        total is pulled up by a biased sample: read the general-sample figure first.{" "}
+        <strong className="font-semibold">Recall is not measured</strong>: these figures say how many detections were
+        right, not how many real uses were found.
+      </p>
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-muted">
             <tr>
@@ -56,13 +68,13 @@ function Measured({ m }: { m: ValidationMetrics }) {
             </tr>
           </thead>
           <tbody>
-            <Figure label="All detections" k={p.all_detections_A1_A2.k} n={p.all_detections_A1_A2.n}
-              rate={p.all_detections_A1_A2.rate} wilson95={p.all_detections_A1_A2.wilson95}
-              note={p.all_detections_A1_A2.false_positives_per_100 != null
-                ? `${p.all_detections_A1_A2.false_positives_per_100} false positives per 100 detections` : undefined} />
-            <Figure label="General sample" k={p.general_sample_A1.k} n={p.general_sample_A1.n}
+            <Figure label="General sample (representative)" k={p.general_sample_A1.k} n={p.general_sample_A1.n}
               rate={p.general_sample_A1.rate} wilson95={p.general_sample_A1.wilson95}
               note="Papers found by a monthly search, not by line name" />
+            <Figure label="Combined with targeted searches" k={p.all_detections_A1_A2.k} n={p.all_detections_A1_A2.n}
+              rate={p.all_detections_A1_A2.rate} wilson95={p.all_detections_A1_A2.wilson95}
+              note={p.all_detections_A1_A2.false_positives_per_100 != null
+                ? `${p.all_detections_A1_A2.false_positives_per_100} false positives per 100 detections. Mixes two samples: not representative` : "Mixes two samples: not representative"} />
             <Figure label="Papers found by searching a line name" k={p.targeted_search_A2.k} n={p.targeted_search_A2.n}
               rate={p.targeted_search_A2.rate} wilson95={p.targeted_search_A2.wilson95}
               note="Biased towards the names searched: not representative" />
@@ -116,10 +128,51 @@ function Measured({ m }: { m: ValidationMetrics }) {
         <li>
           “Contradiction to verify” flags (a line with no authentic stock plus an STR claim) that a person confirmed as
           a real contradiction: {m.str_contradiction_precision.k} of {m.str_contradiction_precision.n}. Too few cases to
-          give a rate; some flags are false, for example when STR was used to find the contamination.
+          give a rate; some flags are false, for example when STR was used to find the contamination, or when the line is
+          studied under its real identity. For this reason the site shows this flag at most as &ldquo;High&rdquo;, never
+          &ldquo;Critical&rdquo;.
         </li>
       </ul>
       <p className="mt-3 text-sm text-ink-2">{m.misses.recall_note}</p>
+
+
+      <h3 id="known-limits" className="mt-6 scroll-mt-8 font-semibold">Known limits of the detection rules: priorities for v3</h3>
+      <p className="mt-2 text-sm text-ink-2">
+        An internal audit of the detection engine (13 Dec 2026) found six edge cases. The engine was frozen before the
+        held-out validation and is left unchanged, so that the precision above still describes the code that produced
+        the ledger. Cases 1 to 4 and 6 were shown on short test sentences written for the audit; only case 1 was seen
+        in the published scan (1 of its 4 &ldquo;not counted&rdquo; findings). Their effect on recall is not measured.
+      </p>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink-2">
+        <li>
+          <strong className="font-semibold">Weak criticism words.</strong> &ldquo;replaced&rdquo; and
+          &ldquo;avoid&rdquo; count as criticism of the line. &ldquo;The medium was replaced every 2 days&rdquo; in the
+          sentence naming a line gives <code>FALSE_POSITIVE_AVOIDED</code>: a real use is shown as &ldquo;not
+          counted&rdquo;.
+        </li>
+        <li>
+          <strong className="font-semibold">Only the first three mentions are judged.</strong> If a line is criticised in
+          its first three mentions and used later, the report keeps the criticism and the use is hidden.
+        </li>
+        <li>
+          <strong className="font-semibold">Species window.</strong> A species word within 60 characters before or 30
+          after a name (for example &ldquo;mouse monoclonal antibody&rdquo; next to a human line) rejects the name as a
+          species contradiction.
+        </li>
+        <li>
+          <strong className="font-semibold">Name followed by a number.</strong> &ldquo;BT-20 5×10^5 were plated&rdquo; is
+          read as a longer name (like &ldquo;HEK 293T&rdquo;) and rejected.
+        </li>
+        <li>
+          <strong className="font-semibold">Broad negation of STR claims.</strong> &ldquo;No mycoplasma contamination;
+          STR profiling was performed&rdquo; is read as a negated claim and ignored, so a contradiction can be missed
+          (none seen in the held-out set).
+        </li>
+        <li>
+          <strong className="font-semibold">Proximity of the STR sentence.</strong> An STR claim within two sentences of
+          the line name counts as &ldquo;local&rdquo; even when it is about another line.
+        </li>
+      </ol>
 
       <h3 className="mt-6 font-semibold">Caveats of the labelling</h3>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-2">

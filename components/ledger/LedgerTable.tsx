@@ -28,7 +28,8 @@ export type TableRow = {
   sourceNote?: string | null;
 };
 
-const FILTERABLE = SEVERITIES.filter((s) => s !== "none" && s !== "info").reverse();
+// "critical" is never shown for a study (lib/schemas displaySeverity), so it is not a filter.
+const FILTERABLE = SEVERITIES.filter((s) => s !== "none" && s !== "info" && s !== "critical").reverse();
 
 type SortKey = "date" | "severity" | "cited" | "lines" | "title";
 const SORTS: Record<SortKey, string> = {
@@ -282,7 +283,7 @@ export function LedgerTable({ rows }: { rows: TableRow[] }) {
                     <span>{r.source}</span>
                     {r.onDemand && <span title={ON_DEMAND.publicNotice}>· {ON_DEMAND.badge}, not human-reviewed</span>}
                     {r.sourceNote && <span>· {r.sourceNote}</span>}
-                    {r.strClaim && <span className="text-sev-critical">· STR contradiction to verify</span>}
+                    {r.strClaim && <span className="text-sev-high">· STR contradiction to verify</span>}
                     {r.idCheck && <span>· identity to confirm</span>}
                   </span>
                 </td>
