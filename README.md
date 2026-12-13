@@ -38,6 +38,22 @@ Limits of these numbers: a single labeller who saw the automatic output; some ro
 3. `scripts/citation_descendants.py` lists the papers citing each report (OpenAlex) and runs the same detector on their Methods (Europe PMC full text) to find those naming the same line: `public/descendants.json`, human labels in `data/descendants_review.csv`. `scripts/literature_trend.py` counts yearly Europe PMC mentions of SMMC-7721 and HL-7702 per 100,000 records: `public/literature_trend.json`.
 4. `scripts/census.py` searches every database line in the NCBI PMC open-access subset (2025-2026) and runs the same frozen engine on each Methods section: `public/census.json`, an absolute count of engine detections (a lower bound). Its precision comes only from the human labels of `data/census_sample_30.csv`.
 5. The Next.js site reads only the generated JSON in `public/`. No scan runs on request.
+6. Weekly update: every Monday the scheduled job in `.github/workflows/ci.yml` runs `scripts/weekly_update.py`. It reads the papers first published in the last 8 days (Europe PMC: open-access journal articles and bioRxiv/medRxiv preprints with full text, top-ranked results, capped per run) with the same frozen engine, and adds the flagged ones to `public/reports.json` as "Weekly automatic scan, not human-reviewed". It never changes the statistics above, and never re-adds a ledger paper, a human-labelled false positive or a tuning paper (`data/tuning_ids.json`). Production is deployed by CLI: the job redeploys only when the repository variable `WEEKLY_DEPLOY` is `true` and the Vercel secrets are set.
+
+## For editors: public API and open data
+
+`GET /api/v1/check` returns the same diagnostic as the website, as JSON (page `/editors`, with a one-click "Try it"):
+
+```sh
+curl -s "https://cellledger.vercel.app/api/v1/check?cell=SMMC-7721"          # cell line: name, CVCL accession or catalogue number
+curl -s "https://cellledger.vercel.app/api/v1/check?doi=10.1097/cad.0000000000001829"   # paper: doi, pmid, pmcid or input=<link>
+```
+
+Each answer carries the verdict, the findings with their Methods sentences and sources, whether a person reviewed the report, the measured precision and the caveats. A paper not seen before runs the engine and uses the quotas of the check bar (10 new analyses per hour per client, 300 per day for the site); it is then added to the public ledger as "On request, not human-reviewed". Open data: `/reports.json` and `/data/cell_lines_db.json`, under the licences below.
+
+## E-mail to authors: disabled
+
+CellLedger never sends e-mail (decision of 13 December 2026, `SENDING_DISABLED` in `lib/mail/policy.ts`). The report page and the reviewer dashboard only prepare a polite draft to copy, shown next to the measured false-positive rate. Whoever sends it reads the paper first.
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt  # requirements.txt = deployed engine only
@@ -54,7 +70,7 @@ npm install && npm run dev                           # website
 Cell line data derived from Cellosaurus (CC BY 4.0) and cross-referenced with the ICLAC Register of Misidentified Cell Lines v14 (https://iclac.org/databases/cross-contaminations/), licensed under CC BY-NC-ND 4.0.
 
 - Cellosaurus v57.0, https://www.cellosaurus.org/ (CC BY 4.0). Changes made: selection of lines with the status Contaminated, Misidentified or Misidentified/contaminated, alias rules for matching.
-- ICLAC Register of Misidentified Cell Lines v14, https://iclac.org/databases/cross-contaminations/ (CC BY-NC-ND 4.0). Used to classify lines into Table 1 and Table 2; Table 3 (withdrawn) is ignored. One join key is corrected for U-87 MG (ICLAC-00535), documented in `scripts/build_cell_lines_db.py`.
+- ICLAC Register of Misidentified Cell Lines v14, https://iclac.org/databases/cross-contaminations/ (CC BY-NC-ND 4.0). Used to classify lines into Table 1 and Table 2; Table 3 (withdrawn) is ignored. One join key is corrected for U-87 MG (ICLAC-00535), documented in `scripts/build_cell_lines_db.py`. Permission request: on 13 December 2026 we wrote to ICLAC (`info@iclac.org`) to ask for permission to redistribute the derived, factual extract in `data/cell_lines_db.json`; no answer yet at the time of submission. We will remove or change the extract if ICLAC asks.
 - Europe PMC REST API, https://europepmc.org/ (search and full text).
 - NCBI PMC E-utilities and ID converter, https://pmc.ncbi.nlm.nih.gov/tools/developers/ (full text of a paper checked on request).
 - bioRxiv / medRxiv API, https://api.biorxiv.org/ (latest version and published version of a preprint checked on request), and the preprint's public PDF on biorxiv.org / medrxiv.org when no full text exists elsewhere: one request with an identified User-Agent, stopped at the first refusal, read in memory and never stored. The site's XML and HTML pages are behind a bot challenge and are never fetched.

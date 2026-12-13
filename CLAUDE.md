@@ -5,7 +5,7 @@ Written for: AI coding agents working in this repo (Claude Code, parallel sub-ag
 ## 1. What we are building
 
 CellLedger is an open web tool that watches recent open-access biomedical literature (journal articles and bioRxiv/medRxiv preprints, 2025-2026, via Europe PMC) for use of misidentified or cross-contaminated cell lines, using the official ICLAC v14 register. It also audits a single paper on demand (DOI, PMID, or uploaded PDF) and gives lab staff a pre-order check on a cell line.
-Subtitle: "Open-Access Biomedical Literature & Cell-Line Integrity Watch". Team decision 2026-12-12 after Incident 1: Europe PMC has full text for only about 7% of preprints, and the problematic lines appear mostly in journals (see `docs/INCIDENT_01_FAUX_POSITIFS.md`).
+Subtitle: "Open-Access Literature & Preprint Integrity Auditor" (user decision 2026-12-13, `SUBTITLE` in `lib/copy.ts`; replaces "Open-Access Biomedical Literature & Cell-Line Integrity Watch", team decision 2026-12-12 after Incident 1: Europe PMC has full text for only about 7% of preprints, and the problematic lines appear mostly in journals (see `docs/INCIDENT_01_FAUX_POSITIFS.md`).
 
 Problem (the "neglected" angle): contaminated cell lines made headlines around 2017, then left the news. The problem is still open. Example from our own sources: the contaminated liver line L-02 went from 263 papers (2022) to 666 (March 2025). Figures in this file are unverified until a source is attached (see section 10).
 
@@ -233,7 +233,9 @@ Decided by the user on 2026-12-12. Override any earlier wording in this file for
 - **Top banner removed** (user, 2026-12-12). This overrides the "top banner" of section 5. The first screen shows only the header, the wordmark, the check bar and the dotted wave. The key phrase "After the headlines" is shown above the "Latest detected and contacted preprints" section.
 - **Check bar:** the left icon uploads a PDF (button or drag and drop). Until the PDF audit endpoint exists, the UI says so and the file never leaves the browser.
 
-### 12.1 Admin e-mail (built 2026-12-12)
+### 12.1 Admin e-mail (built 2026-12-12, sending disabled 2026-12-13)
+
+- **User decision 2026-12-13: the site never sends e-mail.** `SENDING_DISABLED = true` in `lib/mail/policy.ts` overrides every env variable (`mailConfig` returns disabled; `POST /api/admin/send` answers 410). The dialog only copies the draft (To, Subject, text) after the review checkbox, next to `DRAFT_WARNING` (measured false-positive rate). The report page button is "Copy polite reviewer/author draft", with the same warning. The rest of this section describes the dormant send path.
 
 - `/admin/login`: password checked on the server (`ADMIN_PASSWORD`, constant-time), signed httpOnly cookie (`SESSION_SECRET`), 8 failed attempts per IP and per 15 min. `proxy.ts` only redirects; every admin page, action and route checks the session itself (`lib/auth/dal.ts`).
 - `/admin`: the flagged studies from `reports.json`, in three tabs: To contact, Contacted, Dismissed. Filters: search and severity. Per study: View report, Send e-mail, Dismiss (with a reason, reversible).
@@ -274,6 +276,13 @@ Asked by the user on 2026-12-13: "View demo" moved from the header to `/admin/lo
 - **Route:** `/admin/sandbox` (static page). `proxy.ts` lets it through without a session. It never calls `requireAdmin`, never reads the contact store (no real status, no address) and shows the same flagged studies as `/admin` (public scan only).
 - **Simulation:** `AdminDashboard` takes a `sandbox` kit (e-mail inputs built on the server with `toEmailReport`). Dismiss, restore, "Look up all contacts" and send run in the tab's memory only: no Server Action, no `/api/admin/*` call, no Resend call. The recipient is an `example.org` address (reserved domain). A reload resets the sandbox; "View report" opens a new tab to keep it.
 - **Marker:** animated gradient ring around the window plus a pinned banner ("Sandbox", Log in, Exit sandbox), `components/admin/SandboxFrame.tsx`. Wording in `SANDBOX` (`lib/copy.ts`).
+
+### 12.5 Public API, editors page, weekly scan (built 2026-12-13)
+
+- **API:** `GET /api/v1/check?doi|pmid|pmcid|input=...` (paper) or `?cell=...` (name, synonym, CVCL accession, catalogue number). `app/api/v1/check/route.ts`; JSON contract in `lib/api-v1.ts` (tested). Same service, quotas and ledger rules as the check bar (`auditFromInput`); CORS open, GET only. Every answer carries `origin.human_reviewed`, measured precision, caveats and sources.
+- **`/editors`:** "Try it" (runs the request, shows the JSON, copies the curl), endpoint reference, limits, honesty box, downloads `/reports.json` and `/data/cell_lines_db.json` (static route) with attribution and "changes made".
+- **Weekly scan:** `.github/workflows/ci.yml` job `weekly-scan` (Mondays 06:17 UTC + manual) runs `scripts/weekly_update.py`: papers of the last 8 days, frozen engine v2, flagged ones appended with `selection: "weekly:<date>"`, logged in `meta.weekly_updates`. Never changes `meta.scan`, `meta.honesty`, `meta.concept_stats`; excludes ledger papers, human-labelled false positives and `data/tuning_ids.json`. Commits `public/reports.json`; redeploys only if the repo variable `WEEKLY_DEPLOY` is `true` with `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` secrets.
+- **ICLAC:** README states that permission was requested from `info@iclac.org` on 2026-12-13 (user statement); update it when ICLAC answers.
 
 Open points (not decided yet):
 

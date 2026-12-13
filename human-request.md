@@ -162,3 +162,17 @@ Passe maintenant directement à la suite !
 - [ ] Décision humaine, priorité B.
 - **Quoi.** Aujourd'hui `/admin` ne liste que les études du scan (`public/reports.json`). Les rapports ajoutés par les visiteurs (badge « On request », non relus) apparaissent sur l'accueil et `/dashboard` mais pas dans `/admin` : on ne peut donc ni les relire ni écrire à leurs auteurs.
 - **Question.** Faut-il les ajouter à `/admin` (onglet « To contact ») pour la relecture humaine avant tout e-mail ?
+
+## E1. Confirmer la demande d'autorisation envoyée à ICLAC
+
+- [ ] Priorité A (critère « honnêteté »). Durée : 2 min.
+- **Quoi.** Le `README.md` (section « Sources and attribution », ligne ICLAC) dit maintenant : « on 13 December 2026 we wrote to ICLAC (`info@iclac.org`) to ask for permission to redistribute the derived, factual extract ». Vérifie que l'e-mail est bien parti aujourd'hui depuis ta boîte. S'il n'est pas parti, envoie-le avant la soumission, ou dis-le-moi et je retire la phrase.
+- **Pourquoi.** Aucun agent ne peut le vérifier : c'est ta boîte mail. Une phrase fausse dans le README serait relevée par le jury.
+- **Débloque.** La ligne ICLAC du README telle qu'elle est.
+
+## E2. (Facultatif) Redéploiement automatique après le scan hebdomadaire
+
+- [ ] Priorité C, après la soumission. Durée : 10 min.
+- **Quoi.** Sur GitHub, `Settings > Secrets and variables > Actions` : secrets `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` et `VERCEL_PROJECT_ID` (fichier `.vercel/project.json` après `vercel link`), puis la variable `WEEKLY_DEPLOY` = `true`.
+- **Pourquoi.** Le job du lundi commite `public/reports.json`, mais la prod est déployée par CLI : sans ces réglages, le site ne montre les nouveaux papiers qu'au prochain déploiement manuel. Laisse-le désactivé pendant le jugement si tu ne veux pas que le site change.
+- **Débloque.** Un registre qui se met à jour seul chaque semaine.
