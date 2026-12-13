@@ -109,6 +109,16 @@ curl -s "https://cellledger.vercel.app/api/v1/check?doi=10.1097/cad.000000000000
 
 CellLedger never sends e-mail (decision of 13 December 2026, `SENDING_DISABLED` in `lib/mail/policy.ts`). The report page and the reviewer dashboard only prepare a polite draft to copy, shown next to the measured false-positive rate. Whoever sends it reads the paper first.
 
+## After the contest: the ledger keeps watching
+
+The problem did not end with the headlines, so the tool is built to keep running without a person at the keyboard.
+
+- **Weekly watch.** Every Monday at 06:17 UTC, a GitHub Actions job (`.github/workflows/ci.yml`, `scripts/weekly_update.py`) reads the open-access papers and preprints first published in the last 8 days with the same frozen engine, and adds the flagged ones to `public/reports.json` as "Weekly automatic scan, not human-reviewed". The job runs the Python and Node tests first and commits nothing the site would refuse.
+- **Always-on checks.** Anyone can audit a paper or a cell line at any time through the check bar or the public API; new on-request reports join the ledger with the label "On request, not human-reviewed".
+- **Honest about what it is.** The ledger is refreshed weekly, not in real time. Weekly and on-request findings are never counted in the measured statistics, which describe the human-labelled scan only.
+- **Open by design.** The data and the code are public, so editors, labs or other tools can reuse the ledger through `/reports.json` and `/api/v1/check`.
+- **Limits of the deployment.** It runs on free tiers (Vercel, Upstash Redis, public APIs), so quotas apply and there is no uptime guarantee. The production site is deployed by hand from a clean export of `HEAD`; the weekly job redeploys it automatically only if the repository variable `WEEKLY_DEPLOY` is `true` and the Vercel secrets are set.
+
 ## Limits
 
 - Only the Methods section is scanned. Europe PMC has full text for a small share of preprints, so most detections are in journal articles, not preprints (`docs/INCIDENT_01_FAUX_POSITIFS.md`).
