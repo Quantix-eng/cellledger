@@ -73,7 +73,8 @@ export function CitingPapers({ rep, entry, fileState, generatedAt }: Props) {
   let body: React.ReactNode;
 
   if (fileState === "invalid") body = <p className="text-sm text-muted">{CITING.invalid}</p>;
-  else if (!entry) body = <p className="text-sm text-muted">{CITING.missing}</p>;
+  else if (!entry)
+    body = <p className="text-sm text-muted">{rep.origin?.startsWith("on_demand") ? CITING.missingOnDemand : CITING.missing}</p>;
   else if (entry.status !== "ok") body = <p className="text-sm text-muted">{CITING.unavailable}</p>;
   else if (entry.children.length === 0) body = <LoneNode text={CITING.zero(year)} note={CITING.zeroNote} />;
   else {
@@ -163,7 +164,8 @@ export function CitingPapers({ rep, entry, fileState, generatedAt }: Props) {
         <Info aria-hidden className="mt-px size-3.5 shrink-0" />
         <span>
           {CITING.caveat}
-          {generatedAt && <> {CITING.source(formatDate(generatedAt))}</>}
+          {/* The source date only describes a report the offline run actually covered. */}
+          {generatedAt && entry && <> {CITING.source(formatDate(generatedAt))}</>}
         </span>
       </p>
     </section>

@@ -705,6 +705,8 @@ export const CITING = {
   } as const,
   caveat: "A citation is not a transfer of cells: two labs can buy the same line independently.",
   missing: "Citing papers have not been computed for this report yet.",
+  // On-demand reports are not in the offline citing-papers run (scripts/citation_descendants.py).
+  missingOnDemand: "Citing papers are computed by the offline scan only. This report was added on request, so they have not been read yet.",
   unavailable: "OpenAlex could not be reached for this report at scan time.",
   invalid: "The citing-papers file could not be read, so nothing is shown.",
   source: (date: string) => `Citations: OpenAlex, retrieved ${date}. Full text: Europe PMC, Methods section only.`,
