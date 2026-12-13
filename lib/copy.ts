@@ -47,6 +47,12 @@ export const TIER: Record<Tier, { short: string; long: string; advice: string }>
     long: "Flagged by Cellosaurus v57.0 (not in ICLAC v14 Register)",
     advice: "Cellosaurus flags this line as contaminated or misidentified. It is not in the ICLAC v14 register.",
   },
+  // Added 2026-12-13 (user decision). Source: Oste DJ et al., Int J Cancer 2024, doi 10.1002/ijc.34995.
+  NON_VERIFIABLE: {
+    short: "Non-verifiable",
+    long: "Non-verifiable identifier (Oste et al. 2024): no established cell line is known under this name",
+    advice: "No publication describes how a line of this name was established, and no cell bank or database lists it. Check what the cells really are (STR profile) and how the name was spelled.",
+  },
 };
 
 export const FLAG: Record<string, string> = {
@@ -104,7 +110,23 @@ export const REPO_URL = "https://github.com/Quantix-eng/cellledger";
 export const DATA_ATTRIBUTION =
   "Cell line data derived from Cellosaurus (CC BY 4.0) and cross-referenced with the ICLAC Register of Misidentified Cell Lines v14 (https://iclac.org/databases/cross-contaminations/), licensed under CC BY-NC-ND 4.0.";
 
-export const cellosaurusUrl = (ac: string) => `https://www.cellosaurus.org/${encodeURIComponent(ac)}`;
+// Tier NON_VERIFIABLE entries carry "NV_<name>", not a Cellosaurus accession: no Cellosaurus record exists,
+// so their link goes to the source that lists them (Oste et al. 2024).
+export const NV_SOURCE_URL = "https://doi.org/10.1002/ijc.34995";
+export const isCellosaurusAc = (ac: string) => /^CVCL_/.test(ac);
+export const cellosaurusUrl = (ac: string) =>
+  isCellosaurusAc(ac) ? `https://www.cellosaurus.org/${encodeURIComponent(ac)}` : NV_SOURCE_URL;
+/** "Cellosaurus CVCL_0001, https://..." in plain-text drafts; the source instead for a non-verifiable identifier. */
+export const lineRefText = (ac: string) =>
+  isCellosaurusAc(ac)
+    ? `Cellosaurus ${ac}, ${cellosaurusUrl(ac)}`
+    : `non-verifiable identifier, Oste et al. 2024, ${NV_SOURCE_URL}`;
+export const NV_EVIDENCE = {
+  eyebrow: "Why it is flagged",
+  text: "Oste et al. (Int J Cancer 2024) found papers using this identifier as a real cell line, but no publication describing how it was established, and the cell banks named as sources do not list it. It is not in Cellosaurus.",
+  link: "Read the study (doi 10.1002/ijc.34995)",
+};
+export const recordLabel = (ac: string) => (isCellosaurusAc(ac) ? "Cellosaurus accession" : "Source listing it");
 export const pubmedUrl = (pmid: string) => `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(pmid)}/`;
 // Europe PMC ids: PPR... for preprints, a bare PMID for journal articles (SRC:MED), PMC... otherwise.
 export const europepmcUrl = (id: string) => {
@@ -179,6 +201,7 @@ export function verdictHeadline(
     CRITICAL_NO_STOCK: "a misidentified cell line with no authentic stock",
     ACTIONABLE_REPLACEMENT: "a cell line with misidentified stocks in circulation",
     CELLOSAURUS_CONTAMINATED: "a line flagged as contaminated by Cellosaurus",
+    NON_VERIFIABLE: "an identifier that matches no established cell line (Oste et al. 2024)",
   };
   // "named", not "used": a name in Methods is a lead, not proof of the stock used.
   const more = rest.length ? ` ${rest.length === 1 ? "One other flagged line is" : `${rest.length} other flagged lines are`} named too.` : "";
@@ -253,7 +276,7 @@ export function selfAuditDraft(
   const body = lines
     .map((f) => {
       const parts = [
-        `- ${f.cell_line} (Cellosaurus ${f.ac}, ${cellosaurusUrl(f.ac)}): ${TIER[f.tier].long}.`,
+        `- ${f.cell_line} (${lineRefText(f.ac)}): ${TIER[f.tier].long}.`,
         f.cellosaurus_evidence ? `  Cellosaurus: ${f.cellosaurus_evidence}` : "",
         f.str_claim ? `  Your Methods state: “${f.str_claim.sentence}” If an STR profile is available, comparing it with the Cellosaurus reference would settle the identity of the cells used.` : "",
       ];
@@ -291,7 +314,7 @@ export function authorNotificationEmail(
 ) {
   const lines = r.lines.map((l, i) => {
     const parts = [
-      `${i + 1}. ${l.cell_line} (Cellosaurus ${l.ac}, ${cellosaurusUrl(l.ac)})`,
+      `${i + 1}. ${l.cell_line} (${lineRefText(l.ac)})`,
       `   Register status: ${TIER[l.tier].long}.`,
       l.cellosaurus_note ? `   Cellosaurus note: “${l.cellosaurus_note}”` : "",
       l.sentence ? `   Sentence in your Methods: “${l.sentence}”` : "",
@@ -482,6 +505,7 @@ export const CELL_BADGE = {
   CRITICAL_NO_STOCK: "ICLAC Table 1: No authentic stock",
   ACTIONABLE_REPLACEMENT: "ICLAC Table 2: Authentic stock available",
   CELLOSAURUS_CONTAMINATED: (v: string) => `Flagged by Cellosaurus v${v} (not in ICLAC v14 Register)`,
+  NON_VERIFIABLE: "Non-verifiable identifier (Oste et al. 2024)",
   notListed: (iclac: string, cello: string) => `Not listed in ICLAC v${iclac} or Cellosaurus v${cello}`,
 };
 
@@ -493,9 +517,9 @@ export const CELL_CHECK = {
   label: "Cell line name, synonym, Cellosaurus accession or catalogue number",
   loading: "Loading the register…",
   scope: (n: number, iclac: string, cello: string) =>
-    `${n.toLocaleString("en-US")} lines: ICLAC v${iclac} Tables 1 and 2, plus lines that Cellosaurus v${cello} marks Contaminated or Misidentified.`,
+    `${n.toLocaleString("en-US")} lines: ICLAC v${iclac} Tables 1 and 2, lines that Cellosaurus v${cello} marks Contaminated or Misidentified, and non-verifiable identifiers (Oste et al. 2024).`,
   scopeAll: (all: number, flagged: number, iclac: string, cello: string) =>
-    `All ${all.toLocaleString("en-US")} cell lines of Cellosaurus v${cello}, of which ${flagged.toLocaleString("en-US")} are flagged (ICLAC v${iclac} Tables 1 and 2, or Cellosaurus Contaminated / Misidentified).`,
+    `All ${all.toLocaleString("en-US")} cell lines of Cellosaurus v${cello}, of which ${flagged.toLocaleString("en-US")} are flagged (ICLAC v${iclac} Tables 1 and 2, Cellosaurus Contaminated / Misidentified, or non-verifiable identifiers).`,
   cleanUnavailable: "The full Cellosaurus list could not be loaded: only flagged lines can be checked right now.",
   examples: "Try:",
   quick: [
@@ -600,6 +624,17 @@ export function usageAdvice(
         `Reporting it as ${o.name} without stating that it is misidentified.`,
       ],
       usable: [generic, `Only if reported under ${as}, and after STR profiling of your own vials.`],
+    };
+  }
+  if (tier === "NON_VERIFIABLE") {
+    return {
+      invalid: [
+        `Any conclusion attributed to a cell line called ${o.name}: no established line of this name is known.`,
+        "Citing a cell bank as the source without a catalogue entry you can open.",
+      ],
+      usable: [
+        "Only after STR profiling of your own vials, reported under the identity the profile shows (and the correct name if it was a misspelling).",
+      ],
     };
   }
   if (tier === "ACTIONABLE_REPLACEMENT") {
@@ -736,4 +771,93 @@ export const TREND = {
     `${year} is not drawn: the year is incomplete (data to ${date}) and recent papers are still being indexed. Its counts are in the data table.`,
   table: "Show the data table",
   undercount: "HL-7702 is also sold as L-02; only the name HL-7702 is counted (L-02 has many homonyms), so that line is undercounted.",
+};
+
+// Prior work and other tools (/methodology). Sources checked on 2026-12-13 (user decision: add PCL_detector,
+// Eckmann et al. 2025 and Babic et al. 2019). Tool descriptions for SciScore, Cell Line Verifier, Seek & Blastn
+// and celltag come from CLAUDE.md section 10 (sources given by the user, human-request.md B1).
+export const PRIOR_WORK = {
+  title: "Prior work and other tools",
+  lead:
+    "CellLedger is not the first attempt. These tools and studies exist; the table says what each one checks and what CellLedger does differently.",
+  head: ["Tool", "What it checks", "Difference with CellLedger"] as const,
+  tools: [
+    {
+      name: "PCL_detector",
+      url: "https://rrid.site/data/record/nlx_144509-1/SCR_027703/resolver?q=%2A",
+      ref: "RRID:SCR_027703, Université Grenoble Alpes",
+      what: "Problematic cell lines named in a text, found with a SciSpacy named-entity model. Its registry record cites a Cellosaurus dump of February 2021 and ICLAC version 10, and lists no validation data.",
+      diff: "ICLAC v14 and Cellosaurus v57.0, Table 1 and Table 2 kept apart, a precision measured by a person on papers not used to write the rules, and a public watch of 2025-2026 papers.",
+    },
+    {
+      name: "SciScore",
+      url: "https://sciscore.com/",
+      ref: "freemium, credit-based",
+      what: "A rigor and transparency score for a manuscript, including how its resources (cell lines among them) are identified. Used by authors and journals before or at submission.",
+      diff: "Free and open, and it focuses on one question: is a named line misidentified, and does an authentic stock exist?",
+    },
+    {
+      name: "Cell Line Verifier",
+      url: "https://cell-line-verifier.com/",
+      ref: "non-commercial research tool",
+      what: "The cell lines of one PDF, checked against Cellosaurus.",
+      diff: "CellLedger also watches the published literature, quotes the Methods sentence, and tells whether the ICLAC register knows an authentic stock.",
+    },
+    {
+      name: "Seek & Blastn",
+      url: "https://doi.org/10.1371/journal.pone.0213266",
+      ref: "nucleotide sequence checker",
+      what: "Semi-automated check that the nucleotide sequence reagents of a paper target what the paper claims (Labbé C et al., PLoS ONE 2019).",
+      diff: "Complementary: sequences there, cell-line identity here.",
+    },
+    {
+      name: "celltag",
+      url: "https://doi.org/10.64898/2026.11.27.769708",
+      ref: "bioRxiv 2026",
+      what: "Cell-line identity from raw sequencing files (FASTQ, BAM) at data deposit.",
+      diff: "Works on data, not on manuscripts. CellLedger reads what the paper says.",
+    },
+  ],
+  comparison: {
+    text: "Eckmann P et al. (2025) compared 11 automated tools that check the rigor and transparency of published work, PCL_detector among them.",
+    ref: "arXiv:2507.17991",
+    url: "https://arxiv.org/abs/2507.17991",
+  },
+  studies: [
+    {
+      text: "Babic Z et al. text-mined the Methods sections of about two million PubMed Central papers and estimated that 8.6% of the unique cell-line names found were on the list of problematic cell lines, against 3.3% in the 634 papers that gave RRIDs. Their unit is a cell-line name, ours is a paper: the two figures cannot be compared directly.",
+      ref: "eLife 2019;8:e41676",
+      url: "https://doi.org/10.7554/eLife.41676",
+    },
+    {
+      text: "Oste DJ et al. found 235 of 420 papers treating non-verifiable identifiers (such as HGC-7901 or MGC-823) as real cell lines, although no publication describes how these lines were established. CellLedger flags four of them that no database lists (“Non-verifiable identifier”); three others are already matched as Cellosaurus misspellings of ICLAC lines, and GSE-1 is left out because it is too close to GEO accession numbers.",
+      ref: "Int J Cancer 2024, doi 10.1002/ijc.34995",
+      url: "https://doi.org/10.1002/ijc.34995",
+    },
+    {
+      text: "Horbach SPJM and Halffman W, “The ghosts of HeLa”: 32,755 articles reporting research with misidentified cells, and their citing literature.",
+      ref: "PLoS ONE 2017;12(10):e0186281",
+      url: "https://doi.org/10.1371/journal.pone.0186281",
+    },
+  ],
+};
+
+// Census card (home + /methodology). Numbers come only from public/census.json (scripts/census.py).
+export const CENSUS = {
+  title: "Still in use in 2025–2026",
+  label: "engine count, lower bound",
+  intro:
+    "Every flagged cell line in our database was searched in the open-access papers of 2025 and 2026 indexed by PubMed Central, and the Methods of each paper were read by the same frozen engine.",
+  main: (n: number) => `${n.toLocaleString("en-US")} papers name a flagged cell line as material in their Methods.`,
+  table1: (n: number) =>
+    `${n.toLocaleString("en-US")} of them name an ICLAC Table 1 line: no authentic stock of it is known to exist.`,
+  pending:
+    "A person is checking a random sample of these detections. Until that is done, this is the engine's count, not a confirmed one.",
+  measured: (k: number, n: number, lo: number, hi: number) =>
+    `A person checked ${n} detections drawn at random: ${k} confirmed (95% interval ${Math.round(lo * 100)}–${Math.round(hi * 100)}%).`,
+  estimate: (lo: number, hi: number) =>
+    `Estimated papers really using a flagged line: ${lo.toLocaleString("en-US")} to ${hi.toLocaleString("en-US")}.`,
+  topTitle: "Most named lines",
+  lowerBound:
+    "A lower bound: papers outside the PMC open-access subset, preprints, and lines named only outside the Methods are not counted. A name in Methods is a lead, not proof that the stock used was contaminated.",
 };

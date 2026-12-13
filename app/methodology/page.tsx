@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CitingFunnel } from "@/components/evidence/CitingFunnel";
-import { CITATION_EXPOSURE, DATA_ATTRIBUTION, OPENALEX_LABEL, PUBLICATION, SOURCES } from "@/lib/copy";
+import { CITATION_EXPOSURE, DATA_ATTRIBUTION, OPENALEX_LABEL, PRIOR_WORK, PUBLICATION, SOURCES } from "@/lib/copy";
 import { loadDescendants } from "@/lib/extras";
 import { citationCoverage, flagged, loadReports } from "@/lib/reports";
 import type { ValidationMetrics } from "@/lib/schemas";
@@ -23,6 +23,7 @@ const TOC: [string, string][] = [
   ["#known-limits", "Known limits of the detection rules"],
   ["#citing-h", "Papers citing a flagged report"],
   ["#limits", "Known limits"],
+  ["#prior-work", PRIOR_WORK.title],
   ["#sources", "Sources and attribution"],
   ["#ai", "AI tools used"],
 ];
@@ -262,6 +263,44 @@ export default function Methodology() {
           </ul>
         </section>
       )}
+
+      <section aria-labelledby="prior-work" className="mt-16 scroll-mt-24">
+        <h2 id="prior-work" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">{PRIOR_WORK.title}</h2>
+        <p className="mt-3 text-ink-2">{PRIOR_WORK.lead}</p>
+        <div className="mt-5 overflow-x-auto rounded-xl border border-rule">
+          <table className="w-full border-collapse text-left text-base">
+            <thead className="bg-surface">
+              <tr>
+                {PRIOR_WORK.head.map((h) => (
+                  <th key={h} scope="col" className="border-b border-rule px-4 py-3 font-semibold">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {PRIOR_WORK.tools.map((t) => (
+                <tr key={t.name} className="align-top">
+                  <th scope="row" className="border-b border-rule px-4 py-3 font-semibold">
+                    <a className="link" href={t.url}>{t.name}</a>
+                    <span className="mt-1 block text-sm font-normal text-muted">{t.ref}</span>
+                  </th>
+                  <td className="border-b border-rule px-4 py-3 text-ink-2">{t.what}</td>
+                  <td className="border-b border-rule px-4 py-3 text-ink-2">{t.diff}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4 text-ink-2">
+          {PRIOR_WORK.comparison.text} <a className="link" href={PRIOR_WORK.comparison.url}>{PRIOR_WORK.comparison.ref}</a>.
+        </p>
+        <ul className="mt-4 list-disc space-y-3 pl-5 text-ink-2">
+          {PRIOR_WORK.studies.map((s) => (
+            <li key={s.ref}>
+              {s.text} <a className="link" href={s.url}>{s.ref}</a>.
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="sources" className="mt-16 scroll-mt-24">
         <h2 id="sources" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">Sources and attribution</h2>

@@ -9,6 +9,10 @@ import {
   CELL_CHECK,
   cellosaurusSearchUrl,
   cellosaurusUrl,
+  isCellosaurusAc,
+  NV_EVIDENCE,
+  NV_SOURCE_URL,
+  recordLabel,
   doiUrl,
   LITERATURE_COUNTS_URL,
   pubmedUrl,
@@ -31,6 +35,7 @@ const VIA_LABEL: Record<Via["kind"], string> = {
   name: "Matched on its name",
   ac: "Matched on the Cellosaurus accession",
   alias: "Matched on the synonym",
+  misspelling: "Matched on a misspelling listed by Cellosaurus",
   catalogue: "Matched on the catalogue number",
 };
 
@@ -79,8 +84,8 @@ export function DiagnosticCard({ line, via, data, onPick }: Props) {
             </div>
             <div className="flex flex-wrap gap-2">
               <a className="btn" href={cellosaurusUrl(line.ac)}>
-                <span className="text-muted">{CELL_CHECK.cellosaurusAc}</span>
-                <span className="font-mono font-medium">{line.ac}</span>
+                <span className="text-muted">{isCellosaurusAc(line.ac) ? CELL_CHECK.cellosaurusAc : recordLabel(line.ac)}</span>
+                <span className="font-mono font-medium">{isCellosaurusAc(line.ac) ? line.ac : "Oste et al. 2024"}</span>
                 <ExternalLink aria-hidden className="size-3.5 text-muted" />
               </a>
               {line.iclac_id && (
@@ -353,6 +358,13 @@ function Evidence({ line, data }: { line: CellLine; data: CellIndex }) {
             <a className="link mt-1.5 inline-block text-[15px]" href={SOURCES.iclac.url}>{CELL_CHECK.iclacNotes}</a>
           </div>
         )}
+        {line.tier === "NON_VERIFIABLE" && (
+          <div>
+            <p className="eyebrow">{NV_EVIDENCE.eyebrow}</p>
+            <p className="mt-1.5">{NV_EVIDENCE.text}</p>
+            <a className="link mt-1.5 inline-block text-[15px]" href={NV_SOURCE_URL}>{NV_EVIDENCE.link}</a>
+          </div>
+        )}
         {line.cellosaurus_evidence && (
           <div>
             <p className="eyebrow">{CELL_CHECK.cellosaurusEvidence} (v{data.cellosaurus_version})</p>
@@ -465,8 +477,8 @@ function Identifiers({ line, data }: { line: CellLine; data: CellIndex }) {
     <aside className="card h-fit px-5 py-5 text-sm">
       <h3 className="text-[17px] font-semibold">{CELL_CHECK.idsTitle}</h3>
       <dl className="mt-3 space-y-3">
-        <Row label={CELL_CHECK.cellosaurusAc}>
-          <a className="link font-mono" href={cellosaurusUrl(line.ac)}>{line.ac}</a>
+        <Row label={isCellosaurusAc(line.ac) ? CELL_CHECK.cellosaurusAc : recordLabel(line.ac)}>
+          <a className="link font-mono" href={cellosaurusUrl(line.ac)}>{isCellosaurusAc(line.ac) ? line.ac : "Oste et al. 2024"}</a>
         </Row>
         {line.iclac_id && (
           <Row label={CELL_CHECK.iclacId}>

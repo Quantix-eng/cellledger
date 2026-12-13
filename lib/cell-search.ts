@@ -35,6 +35,8 @@ export type CellLine = {
   ac: string;
   name: string;
   aliases: string[];
+  /** Misspellings Cellosaurus lists for the line (e.g. BGC-803 for MGC-803): searchable, never shown as names. */
+  misspellings?: string[];
   tier: Tier;
   iclac_id: string | null;
   iclac_table: 1 | 2 | null;
@@ -80,7 +82,7 @@ export const normKey = (s: string) =>
     .toLowerCase()
     .replace(/[\s\-_./(),:;'’"]+/g, "");
 
-export type MatchKind = "name" | "ac" | "alias" | "catalogue";
+export type MatchKind = "name" | "ac" | "alias" | "misspelling" | "catalogue";
 export type Via = { kind: MatchKind; text: string; bank?: string; discontinued?: boolean };
 export type Hit = { line: CellLine; via: Via; score: number; exact: boolean };
 
@@ -94,6 +96,7 @@ export function buildSearchIndex(lines: CellLine[]): SearchIndex {
       { key: normKey(l.ac), via: { kind: "ac", text: l.ac } },
     ];
     for (const a of l.aliases) if (a !== l.name) out.push({ key: normKey(a), via: { kind: "alias", text: a } });
+    for (const m of l.misspellings ?? []) out.push({ key: normKey(m), via: { kind: "misspelling", text: m } });
     for (const c of l.catalogue) {
       const via: Via = { kind: "catalogue", text: c.id, bank: c.bank, discontinued: c.discontinued };
       out.push({ key: normKey(c.id), via }, { key: normKey(c.bank + c.id), via });
@@ -108,6 +111,7 @@ const SCORE: Record<MatchKind, [exact: number, prefix: number, sub: number]> = {
   name: [100, 70, 40],
   ac: [98, 60, 0],
   alias: [95, 65, 35],
+  misspelling: [92, 0, 0], // exact only: a typo must not pull a line into prefix or substring results
   catalogue: [90, 60, 30],
 };
 export const EXACT = 90;

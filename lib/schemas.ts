@@ -16,7 +16,7 @@ export type Severity = z.infer<typeof severity>;
 // "critical" stays in the type: the tier mark of CRITICAL_NO_STOCK uses it (components/ledger/SeverityMark).
 export const displaySeverity = (s: Severity): Severity => (s === "critical" ? "high" : s);
 
-export const TIERS = ["CRITICAL_NO_STOCK", "ACTIONABLE_REPLACEMENT", "CELLOSAURUS_CONTAMINATED"] as const;
+export const TIERS = ["CRITICAL_NO_STOCK", "ACTIONABLE_REPLACEMENT", "CELLOSAURUS_CONTAMINATED", "NON_VERIFIABLE"] as const;
 export const tier = z.enum(TIERS);
 export type Tier = z.infer<typeof tier>;
 
@@ -297,3 +297,45 @@ export const trendFile = z.object({
   })).min(1),
 }).loose();
 export type TrendFile = z.infer<typeof trendFile>;
+
+// public/census.json, written by scripts/census.py (SCHEMA_VERSION = 1). Every database line searched in the
+// NCBI PMC open-access subset, 2025-2026, engine v2 unchanged. An absolute count of engine detections; the
+// precision comes only from human labels (data/census_sample_30.csv), "pending" until then.
+export const CENSUS_SCHEMA_VERSION = 1;
+const censusPrecision = z.object({
+  k: z.number(),
+  n: z.number(),
+  rate: z.number(),
+  wilson95: z.tuple([z.number(), z.number()]),
+  unsure_excluded: z.number(),
+  estimated_papers_using_flagged_line: z.tuple([z.number(), z.number(), z.number()]),
+});
+export const censusFile = z.object({
+  schema_version: z.literal(CENSUS_SCHEMA_VERSION),
+  engine_version: z.string(),
+  generated_at: z.string(),
+  window: z.tuple([z.string(), z.string()]),
+  method: z.object({
+    retrieval: z.string(),
+    full_text: z.string(),
+    not_covered: z.string(),
+    engine: z.string(),
+    lines_searched: z.number(),
+    cap_per_line: z.number().nullish(),
+    capped_searches: z.record(z.string(), z.number().nullable()),
+    excluded_tuning_papers: z.number(),
+    meaning: z.string(),
+  }),
+  papers: z.object({ found: z.number(), by_status: z.record(z.string(), z.number()), scanned_ok: z.number() }),
+  detections: z.object({
+    papers_with_detection: z.number(),
+    papers_by_highest_tier: z.record(z.string(), z.number()),
+    papers_with_iclac_table1_line: z.number(),
+    papers_with_str_contradiction_candidate: z.number(),
+    by_doc_type: z.record(z.string(), z.number()),
+    by_year: z.record(z.string(), z.number()),
+    top_lines: z.record(z.string(), z.number()),
+  }),
+  precision_census_sample: z.union([z.string(), censusPrecision]),
+});
+export type CensusFile = z.infer<typeof censusFile>;

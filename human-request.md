@@ -97,6 +97,18 @@ Passe maintenant directement à la suite !
 | 8 | U-87MG ATCC | [PMC13265223](https://europepmc.org/article/PMC/PMC13265223) | [40564997](/report/40564997) | GBM cell lines U87 and SHG140 were obtained from Cell Bank of the Chinese Academy of Sciences and Typical Culture Collection Center. |
 | 9 | U-87MG ATCC | [PMC13486710](https://europepmc.org/article/PMC/PMC13486710) | [40564997](/report/40564997) | Human GBM cell lines U87 MG U87-MG (ATCC® HTB-14TM) and LN229 (ATCC® CRL-2611TM), obtained from the American Type Culture Collection (ATC... |
 
+## B4. Étiqueter l'échantillon du recensement (30 détections)
+
+- [ ] **À faire avant de tourner la vidéo.** Priorité B (c'est lui qui transforme le chiffre phare en chiffre vérifié). Durée : environ 30 min (1 min par ligne quand la phrase suffit).
+- **Quoi.** `scripts/census.py` a cherché chaque lignée de la base dans les articles en accès ouvert de PMC (2025-2026) et a fait tourner le moteur v2, sans modification. Le résultat (`public/census.json`) est un **compte du moteur**. 30 détections ont été tirées au hasard (graine 2026), en excluant les articles de l'échantillon de 50.
+- **Où.** `data/census_sample_30.csv`, une ligne par article. Remplis :
+  - `human_label_uses_problematic_line (yes/no/unsure)` : même question que pour A2. `yes` si l'article utilise la lignée nommée comme matériel de ses expériences ; `no` si le nom désigne autre chose (homonyme, mot courant, jeu de données, critique) ; `unsure` si tu ne peux pas trancher ;
+  - `human_notes` : une phrase si le cas est ambigu ;
+  - `labeller` : tes initiales. Sans ce champ, la ligne n'est pas comptée.
+- **Astuce.** La colonne `auto_first_sentence` suffit le plus souvent. Sinon, ouvre `url`.
+- **Ensuite.** Dis-le-moi : je relance `python3 scripts/census.py scan` (hors ligne, environ 1 min), qui lit tes étiquettes et écrit la précision et l'intervalle dans `public/census.json`. L'accueil affiche alors « k sur 30 confirmées » et une fourchette d'articles au lieu de « en cours de vérification ».
+- **Ne pas faire.** Ne pas corriger une ligne du moteur ici : les étiquettes mesurent le moteur, elles ne le changent pas.
+
 ## C1. Secrets de l'admin (local et Vercel)
 
 - [ ] Priorité B (débloque la démo de l'admin). Durée : 5 min.

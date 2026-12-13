@@ -102,3 +102,18 @@ test("the committed Cellosaurus extract: A549 is there, not flagged, with bank s
   const smmc = JSON.parse(readFileSync(new URL("../public/cellosaurus/e/34.json", import.meta.url), "utf-8"));
   assert.equal(smmc.CVCL_0534, undefined, "flagged lines live only in cell_lines_db.json");
 });
+
+test("non-verifiable identifiers (Oste et al. 2024) resolve to their own entry, never to a Cellosaurus record", async () => {
+  const { cellosaurusUrl, lineRefText, NV_SOURCE_URL, usageAdvice } = await import("./copy.ts");
+  for (const q of ["MGC-823", "mgc823", "HGC-7901", "HGC 803", "BSG-803"]) {
+    const h = one(q);
+    assert.equal(h.line.tier, "NON_VERIFIABLE", q);
+    assert.ok(h.line.ac.startsWith("NV_"), q);
+    assert.equal(cellosaurusUrl(h.line.ac), NV_SOURCE_URL);
+    assert.ok(!lineRefText(h.line.ac).includes("cellosaurus.org"));
+    assert.ok(usageAdvice("NON_VERIFIABLE", { name: h.line.name, claimed: null, actual: null, stock: null }).invalid.length > 0);
+  }
+  // Names Cellosaurus already lists as misspellings stay on their ICLAC Table 1 line (no second entry).
+  assert.equal(one("BGC-803").line.name, "MGC-803");
+  assert.equal(one("BSG-823").line.name, "BGC-823");
+});

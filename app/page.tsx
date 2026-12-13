@@ -1,5 +1,6 @@
 import { ArrowDown, BadgeCheck, FlaskConical, ScanSearch, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
+import { CensusCard } from "@/components/charts/CensusCard";
 import { TrendCard } from "@/components/charts/TrendCard";
 import { CheckForm, type IndexEntry } from "@/components/check/CheckForm";
 import { LedgerRow } from "@/components/ledger/LedgerRow";
@@ -11,7 +12,7 @@ import { APP_NAME } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
 import { loadMergedReports } from "@/lib/audits/merged";
-import { loadTrend } from "@/lib/extras";
+import { loadCensus, loadTrend } from "@/lib/extras";
 import { flagged, latestFlagged } from "@/lib/reports";
 import type { ReportsFile } from "@/lib/schemas";
 
@@ -146,7 +147,8 @@ export default async function Home() {
       {/* 3. The ledger */}
       <section aria-labelledby="latest-h" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5" id="latest">
         <p className="text-[15px] font-medium text-brand-strong">After the headlines</p>
-        <div className="mt-2">
+        <div className="mt-2 space-y-6">
+          <CensusCard state={loadCensus()} />
           <TrendCard state={loadTrend()} />
         </div>
         <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">

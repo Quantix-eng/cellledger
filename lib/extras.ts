@@ -1,6 +1,7 @@
 // Reads the two optional scan outputs next to reports.json (server side only, prerendered pages):
 //   public/descendants.json      papers citing each report   (scripts/citation_descendants.py)
 //   public/literature_trend.json yearly mentions of two lines (scripts/literature_trend.py)
+//   public/census.json           engine detections over 2025-2026 PMC open access (scripts/census.py)
 // Same rules as lib/reports.ts: validated on load, explicit state, never stale data shown as current.
 import "server-only";
 import { existsSync, readFileSync } from "node:fs";
@@ -9,8 +10,8 @@ import { cache } from "react";
 import { readOnce } from "./file-memo";
 import type { z } from "zod";
 import {
-  DESCENDANTS_SCHEMA_VERSION, descendantsFile, TREND_SCHEMA_VERSION, trendFile,
-  type DescendantsFile, type TrendFile,
+  CENSUS_SCHEMA_VERSION, censusFile, DESCENDANTS_SCHEMA_VERSION, descendantsFile, TREND_SCHEMA_VERSION, trendFile,
+  type CensusFile, type DescendantsFile, type TrendFile,
 } from "./schemas";
 
 export type FileState<T> = { state: "ok"; data: T } | { state: "missing" } | { state: "invalid"; reason: string };
@@ -45,4 +46,8 @@ export const loadDescendants = cache(
 
 export const loadTrend = cache(
   (): FileState<TrendFile> => load("literature_trend.json", "CELLLEDGER_TREND_PATH", TREND_SCHEMA_VERSION, trendFile),
+);
+
+export const loadCensus = cache(
+  (): FileState<CensusFile> => load("census.json", "CELLLEDGER_CENSUS_PATH", CENSUS_SCHEMA_VERSION, censusFile),
 );

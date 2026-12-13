@@ -1,5 +1,5 @@
 import { BookOpenText, ExternalLink, FlaskConical, PenLine } from "lucide-react";
-import { cellosaurusUrl, europepmcUrl, NEXT_STEPS, REPORT, selfAuditDraft } from "@/lib/copy";
+import { cellosaurusUrl, europepmcUrl, isCellosaurusAc, NEXT_STEPS, REPORT, selfAuditDraft } from "@/lib/copy";
 import type { Finding, Report } from "@/lib/schemas";
 import { CopyDraft } from "./CopyDraft";
 
@@ -33,7 +33,7 @@ export function NextSteps({ rep, counted }: { rep: Report; counted: Finding[] })
             </p>
           )}
           <a className="btn" href={cellosaurusUrl(top.ac)}>
-            {top.cell_line} in Cellosaurus <ExternalLink aria-hidden className="size-3.5" />
+            {top.cell_line} {isCellosaurusAc(top.ac) ? "in Cellosaurus" : "in Oste et al. 2024"} <ExternalLink aria-hidden className="size-3.5" />
           </a>
         </Col>
       </div>
