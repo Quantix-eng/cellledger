@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APP_NAME, DATA_ATTRIBUTION, REPO_URL, SOURCES } from "@/lib/copy";
+import { AI_DISCLOSURE, APP_NAME, DATA_ATTRIBUTION, REPO_URL, SOURCES } from "@/lib/copy";
 
 // Sources are linked here on every page; full citations are on /methodology.
 export function Footer() {
@@ -27,7 +27,8 @@ export function Footer() {
         ))}
       </div>
       {/* Licence attribution required by Cellosaurus (CC BY 4.0) and ICLAC (CC BY-NC-ND 4.0). */}
-      <p className="pb-8 text-center text-[14px] leading-relaxed text-muted">{DATA_ATTRIBUTION}</p>
+      <p className="pb-3 text-center text-[14px] leading-relaxed text-muted">{DATA_ATTRIBUTION}</p>
+      <p className="pb-8 text-center text-[14px] leading-relaxed text-muted">{AI_DISCLOSURE} Code: MIT licence.</p>
     </footer>
   );
 }

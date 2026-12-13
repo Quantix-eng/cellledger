@@ -1,3 +1,16 @@
+> **English summary (Incident 1: mass false positives of engine v1, and weak preprint coverage, 2026-12-12)**
+>
+> - **What happened.** The first scan (engine v1) read 403 bioRxiv/medRxiv preprints with a readable Methods section and flagged **122 of 403 (30%)**, an implausible rate. Real examples: "5% horse serum" read as the cell line *Horse*, "HEK 293T" read as the ICLAC line *HEK*, "as previously described [19]" read as a line with alias `19`, "Longmont, CO, USA" read as line *CO*. The only "critical" case of the first `reports.json` was false.
+> - **Causes.** A weak guard for short names (the word "cells" anywhere nearby); no name boundaries; dangerous Cellosaurus aliases taken as-is (bare numbers, descriptive phrases, misspellings shared with other lines); tests built on invented, clean sentences.
+> - **Source problem found at the same time.** Europe PMC has full text for only about 7% of preprints, with a 1-2 month lag; problematic lines appear mostly in journals (SMMC-7721: 769 open-access journal articles, 0 preprints, 2025-2026). Decision: watch recent open-access literature, journals and preprints.
+> - **What changed (engine v2).** Every candidate is accepted with a type of evidence (RRID, cell bank, "cells" right after the name, a "cell lines" list, a key-resources row) or rejected with a written reason; rejection counts are published. On the tuning set: 122 flagged with v1, **16 with v2**. Tests now come from real error sentences.
+> - **What this does not prove.** The tuning set is not a precision measure (rules were written while looking at it). The rules were therefore frozen in commit `9ff0f42` **before** new papers were fetched, and precision is measured only on those held-out papers, labelled by a human (see README, "Measured results").
+> - **Lessons.** Look at the most-detected names before publishing a count; build tests from real text; separate tuning and validation from the start and date it with a commit; measure a source's coverage before building on it.
+
+---
+
+*Original document (French) below.*
+
 # Incident 1 : faux positifs massifs du détecteur v1 et couverture insuffisante des preprints
 
 Écrit pour : l'équipe CellLedger et toute personne qui évalue nos chiffres (jury compris). Ce document dit ce qui n'a pas marché, comment on l'a vu, ce qu'on a changé, et ce qui reste non prouvé.

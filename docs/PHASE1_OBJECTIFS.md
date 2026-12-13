@@ -1,3 +1,9 @@
+> **English summary.** Internal checklist of Phase 1 (data and detection engine), written in French during the hackathon and updated at each step. A box is ticked only when checked on the files or by a reproducible command. It lists how to rebuild everything (`build_cell_lines_db.py`, unit tests, `audit_preprints.py fetch` and `scan`, `evaluate_validation.py`) and records that Phase 1 was finished on 2026-12-12 at 23:30 GMT with engine v2 after human labelling, with two stated limits.
+
+---
+
+*Original document (French) below.*
+
 # Phase 1 (Data) : suivi des objectifs
 
 Écrit pour : l'équipe CellLedger (suivi interne, mis à jour à chaque étape).

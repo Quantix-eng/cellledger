@@ -8,7 +8,7 @@ import { DotWave } from "@/components/site/DotWave";
 import { HeroSearch } from "@/components/site/HeroSearch";
 import { DataState } from "@/components/ui/DataState";
 import { contactedIds } from "@/lib/contacts/public";
-import { APP_NAME, SUBTITLE } from "@/lib/copy";
+import { APP_NAME, DRAFT_ONLY_NOTE, SUBTITLE } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
 import { loadMergedReports } from "@/lib/audits/merged";
@@ -153,14 +153,15 @@ export default async function Home() {
           <TrendCard state={loadTrend()} />
         </div>
         <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="latest-h" className="text-2xl font-semibold tracking-tight">Latest detected and contacted preprints</h2>
+          <h2 id="latest-h" className="text-2xl font-semibold tracking-tight">{"Latest Flagged Open-Access Papers (Journals & Preprints)"}</h2>
           {data && <p className="text-[15px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
         </div>
+        <p className="mt-2 text-sm text-ink-2">{DRAFT_ONLY_NOTE}</p>
         <div className="mt-4">
           {r.state !== "ok" ? (
             <DataState state={r} />
           ) : latest.length === 0 ? (
-            <p className="card px-5 py-6 text-sm text-ink-2">The last scan flagged no preprint.</p>
+            <p className="card px-5 py-6 text-sm text-ink-2">The last scan flagged no paper.</p>
           ) : (
             <>
               <ul className="card divide-y divide-rule">{latest.map((x) => <LedgerRow key={x.id} report={x} contacted={contacted.has(x.id)} />)}</ul>
@@ -195,7 +196,7 @@ export default async function Home() {
                 PMC{scanned(data) && <>: Methods section read in {scanned(data)}</>}, not real time.
               </li>
             )}
-            <li>Built with Claude Code. No AI model decides a flag.</li>
+            <li>Built with Claude Code, Gemini, Perplexity and ElevenLabs (video voice-over). No AI model decides a flag.</li>
           </ul>
           <Link href="/methodology" className="link mt-4 inline-block text-sm">Full method and sources</Link>
         </div>

@@ -1,3 +1,7 @@
+> **English summary.** This is the human-in-the-loop log of the project, written in French. Each time a step needed a person (manual labelling of validation data, a licence decision, a fact to check on a website, an account or key only the team holds), an AI agent wrote a request here instead of guessing; a box is ticked only when the team member said it was done. Agents never filled in a human answer or a validation label themselves. It is kept public as evidence of how decisions and labels were made.
+
+---
+
 # Demandes à l'humain
 
 Écrit pour : Loïc (vérifications que seul un humain peut faire). Les cases se cochent quand tu dis que c'est fait.

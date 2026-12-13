@@ -217,7 +217,7 @@ export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string |
         ) : (
           <>
             <label htmlFor={inputId} className="sr-only">
-              Preprint link, DOI or PubMed ID
+              Paper or preprint link, DOI or PubMed ID
             </label>
             <input
               id={inputId}

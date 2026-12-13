@@ -95,7 +95,7 @@ export function paperPayload(r: Report, opts: { siteUrl: string; precision: Prec
       ? { cited_by_count: r.openalex.cited_by_count, label: OPENALEX_LABEL, retrieved_at: r.openalex.retrieved_at ?? null }
       : null,
     measured_precision: opts.precision
-      ? { ...opts.precision, note: "Human-labelled held-out sample, one labeller, not blind. See /methodology." }
+      ? { ...opts.precision, note: "Engine v2 on papers fetched after the rules were frozen, labelled by one person blind to the engine decisions (not to the line name). First sample: 35/38. Recall not fully measured. See /methodology." }
       : null,
     caveats: PAPER_CAVEATS,
     sources,

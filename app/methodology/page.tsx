@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CitingFunnel } from "@/components/evidence/CitingFunnel";
-import { CITATION_EXPOSURE, DATA_ATTRIBUTION, OPENALEX_LABEL, PRIOR_WORK, PUBLICATION, SOURCES } from "@/lib/copy";
+import { AI_DISCLOSURE, CITATION_EXPOSURE, DATA_ATTRIBUTION, OPENALEX_LABEL, PRIOR_WORK, PUBLICATION, SOURCES } from "@/lib/copy";
 import { loadDescendants } from "@/lib/extras";
 import { citationCoverage, flagged, loadReports } from "@/lib/reports";
 import type { ValidationMetrics } from "@/lib/schemas";
@@ -349,8 +349,7 @@ export default function Methodology() {
       <section id="ai" aria-labelledby="ai-h" className="mt-16 scroll-mt-24">
         <h2 id="ai-h" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">AI tools used</h2>
         <p className="mt-3 text-ink-2">
-          This project was written with the help of Claude Code (Anthropic), declared as the contest rules require.
-          No language model decides a flag: detection is deterministic name matching on the Methods section.
+          {AI_DISCLOSURE} A Git loop committed and pushed the work every 15 minutes, so the full history is public.
         </p>
       </section>
     </div>

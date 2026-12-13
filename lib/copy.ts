@@ -7,7 +7,7 @@ import type { Severity, Tier } from "./schemas";
 export const APP_NAME = "CellLedger"; // provisional (CLAUDE.md section 12)
 // User decision 2026-12-13: replaces "Open-Access Biomedical Literature & Cell-Line Integrity Watch"
 // (the data is mostly journal articles, preprints are checked on request; the scan is periodic, not a live watch).
-export const SUBTITLE = "Open-Access Literature & Preprint Integrity Auditor";
+export const SUBTITLE = "Open-Access Literature Integrity Auditor (Journals & Preprints)";
 
 export const KEY_PHRASE = "After the headlines";
 export const KEY_SENTENCE = "Build for a problem that left the news but never really got solved.";
@@ -121,6 +121,14 @@ export const SOURCES = {
 export const REPO_URL = "https://github.com/Quantix-eng/cellledger";
 
 /** Official attribution, wording chosen by the user on 2026-12-12 (human-request.md A1). Also in README.md. */
+// AI tools declared as the contest rules require (user statement, 2026-12-13). Shown in the footer and /methodology.
+export const AI_DISCLOSURE =
+  "AI tools used: Claude Code (Anthropic: Opus, Sonnet, Haiku) for architecture, Python and Next.js code, regression tests and critical review; Gemini and Perplexity for initial literature search, weakness audit and the demo script; ElevenLabs for the English voice-over of the demo video. No AI model decides a flag: detection is deterministic rule-based matching on the Methods section.";
+
+// Author e-mail is draft-only on purpose (user decision 2026-12-13).
+export const DRAFT_ONLY_NOTE =
+  "Author e-mail is draft-only by design (human-in-the-loop): CellLedger never sends e-mail automatically. A person reads the paper and sends a polite draft themselves, to avoid automated spam.";
+
 export const DATA_ATTRIBUTION =
   "Cell line data derived from Cellosaurus (CC BY 4.0) and cross-referenced with the ICLAC Register of Misidentified Cell Lines v14 (https://iclac.org/databases/cross-contaminations/), licensed under CC BY-NC-ND 4.0.";
 

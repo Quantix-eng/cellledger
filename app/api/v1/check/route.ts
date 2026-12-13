@@ -13,6 +13,7 @@ import { loadCellIndex } from "@/lib/cell-lines";
 import { buildSearchIndex, exactHits, search, type SearchIndex } from "@/lib/cell-search";
 import { siteUrl } from "@/lib/mail/resend";
 import { findReport, loadReports } from "@/lib/reports";
+import blindV2 from "@/data/validation_metrics_v3.json";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -45,7 +46,13 @@ function cellIndex(): SearchIndex | null {
   return searchIndex;
 }
 
+// Headline precision = engine v2 (production) on the blind sample labelled after the v3 freeze
+// (data/validation_metrics_v3.json, scripts/evaluate_v3.py): 48/52. Falls back to the first sample (35/38).
 function precision(): Precision {
+  const b = blindV2.precision?.v2_all;
+  if (b && typeof b.k === "number" && typeof b.n === "number") {
+    return { k: b.k, n: b.n, rate: b.rate ?? null, wilson95: (b.wilson95 as [number, number]) ?? null };
+  }
   const r = loadReports();
   const pr = r.state === "ok" ? r.data.meta.honesty?.precision_recall : null;
   if (!pr || typeof pr === "string") return null;
