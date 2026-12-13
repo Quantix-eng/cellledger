@@ -140,6 +140,7 @@ Passe maintenant directement à la suite !
   2. Ajouter Upstash Redis (voir C2) : **obligatoire** pour l'audit. Sans lui, `/api/audit` répond 503 (les quotas et les rapports ne peuvent pas être gardés).
   3. Variables Vercel : `ENGINE_SECRET` (`openssl rand -base64 32`), et idéalement `OPENALEX_API_KEY` (facultatif).
   4. Après le déploiement, sur l'URL publique : coller `10.3389/fimmu.2026.1838349`, vérifier qu'un rapport s'affiche (SMMC-7721), puis envoyer un PDF.
+  5. Preprints (ajouté 2026-12-13) : coller `https://www.biorxiv.org/content/10.1101/2020.08.27.269654v1.full.pdf`. Attendu : un rapport en quelques secondes (SMMC-7721, BEL-7402, L-02) avec le badge « Source: bioRxiv PDF (auto-extracted) ». Si la réponse est « bioRxiv did not let CellLedger download this preprint's PDF », Cloudflare bloque les adresses de Vercel : le repli (télécharger le PDF puis le déposer) marche, mais dis-le moi.
 - **Pourquoi.** Non vérifié par un agent : la fonction Python `api/engine.py` à côté de Next.js (la doc Vercel décrit le format du handler, pas ce mélange précis), la limite de durée réelle du projet (`maxDuration` 60 s demandé dans `vercel.json`, selon le plan), et les URL de déploiement protégées par l'authentification Vercel (l'appel interne vers `/api/engine` y échoue ; en production publique il passe).
 - **Si `/api/engine` répond 404 ou 401.** Dis-le moi : plan B = définir `ENGINE_URL` vers un déploiement Python séparé (le même fichier `api/engine.py`).
 - **Débloque.** Le bouton de la page d'accueil sur le site public.
