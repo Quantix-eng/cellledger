@@ -248,7 +248,7 @@ function Row({
         </div>
         {error && <p role="alert" className="mt-1 text-xs text-sev-critical">{error}</p>}
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Link href={href} {...external} className="btn">{ADMIN.viewReport}</Link>
         {tab === "todo" && (
           <>
