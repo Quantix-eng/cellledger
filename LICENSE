@@ -19,8 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-This licence covers the original code written during the BlindSpot Hackathon
-2026. It does not cover third-party data: Cellosaurus (CC BY 4.0) and the
-ICLAC Register of Misidentified Cell Lines v14 (CC BY-NC-ND 4.0) keep their
-own licences. See README.md, "Sources and attribution".
