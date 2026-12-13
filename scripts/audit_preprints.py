@@ -747,39 +747,57 @@ _PDF_TAIL = (r"results|results (?:and|&) discussion|discussion|references|biblio
 PDF_START = re.compile(rf"^\s*(?:\d+[.)]?\s*)?(?:{_PDF_HEAD})\s*[.:]?\s*$", re.I | re.M)
 PDF_END = re.compile(rf"^\s*(?:\d+[.)]?\s*)?(?:{_PDF_TAIL})\s*[.:]?\s*$", re.I | re.M)
 
-_LEAD_NUM = re.compile(r"^\s*(\d{1,4})(?:\s+|$)")
-_TRAIL_NUM = re.compile(r"(?:^|\s+)(\d{1,4})\s*$")
+_LEAD_DIGITS = re.compile(r"^\s*(\d+)")
+_TRAIL_DIGITS = re.compile(r"(\d+)\s*$")  # may be glued to the text: pdf.js gives "METHODS19", "CO227"
 
 
-def _numbered(nums):
-    """True when the numbers found at one edge of the lines look like manuscript line numbers:
-    present on most lines and mostly increasing by small steps (numbering may restart on each page)."""
-    vals = [n for n in nums if n is not None]
-    if len(vals) < 20 or len(vals) < 0.5 * len(nums):
-        return False
-    steps = sum(1 for a, b in zip(vals, vals[1:]) if 1 <= b - a <= 3)
-    return steps >= 0.6 * (len(vals) - 1)
+def _edge_options(line, lead):
+    """Possible line numbers at one edge of a line: (value, cut). The digits may be glued to a number of the
+    text ("CO2" + "27" = "CO227"), so every 1-4 digit prefix (lead) or suffix (trail) is a candidate."""
+    m = (_LEAD_DIGITS.match if lead else _TRAIL_DIGITS.search)(line)
+    if not m:
+        return []
+    ds = m.group(1)
+    if lead:
+        return [(int(ds[:k]), m.start(1) + k) for k in range(min(4, len(ds)), 0, -1)]
+    return [(int(ds[-k:]), m.end(1) - k) for k in range(min(4, len(ds)), 0, -1)]
+
+
+def _in_sequence(options):
+    """Chooses, line by line, the candidate that continues the numbering (step 1-3, or a restart at 1-2 on a
+    new page). Returns the cut position per line, or None. A number that does not fit stays in the text."""
+    chosen, last = [None] * len(options), None
+    for i, opts in enumerate(options):
+        for v, cut in opts:
+            if last is None or 1 <= v - last <= 3 or (v <= 2 and last > 5):
+                chosen[i], last = cut, v
+                break
+    return chosen
+
+
+def _numbered(chosen, total):
+    """Enough lines carry an in-sequence number to call the text line-numbered."""
+    k = sum(c is not None for c in chosen)
+    return k >= 20 and k >= 0.5 * total
 
 
 def strip_line_numbers(text):
     """Removes the line numbers that preprint servers print in the margin (bioRxiv: "MATERIALS AND METHODS 19",
-    "14 Materials and Methods", "ATL 22 cell lines"). Only when the whole text is line-numbered, so a number that
-    belongs to a sentence ("at 37") is kept in ordinary PDFs."""
+    "14 Materials and Methods", pdf.js: "MATERIALS AND METHODS19"). Only when the text is line-numbered, and
+    only numbers that follow the numbering, so a number that belongs to the text ("at 37", "HEK293") stays."""
     lines = text.split("\n")
-    body = [l for l in lines if l.strip()]
-    lead = [(_LEAD_NUM.match(l) and int(_LEAD_NUM.match(l).group(1))) for l in body]
-    trail = [(_TRAIL_NUM.search(l) and int(_TRAIL_NUM.search(l).group(1))) for l in body]
-    do_lead, do_trail = _numbered(lead), _numbered(trail)
-    if not (do_lead or do_trail):
-        return text
-    out = []
-    for l in lines:
-        if do_lead:
-            l = _LEAD_NUM.sub("", l, count=1)
-        if do_trail:
-            l = _TRAIL_NUM.sub("", l, count=1)
-        out.append(l)
-    return "\n".join(out)
+    idx = [i for i, l in enumerate(lines) if l.strip()]
+    trail = _in_sequence([_edge_options(lines[i], False) for i in idx])
+    if _numbered(trail, len(idx)):
+        for j, i in enumerate(idx):
+            if trail[j] is not None:
+                lines[i] = lines[i][:trail[j]].rstrip()
+    lead = _in_sequence([_edge_options(lines[i], True) for i in idx])
+    if _numbered(lead, len(idx)):
+        for j, i in enumerate(idx):
+            if lead[j] is not None:
+                lines[i] = lines[i][lead[j]:].lstrip()
+    return "\n".join(lines)
 
 
 def methods_from_text(text):

@@ -205,7 +205,12 @@ export default function Methodology() {
             Full text: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a> REST API (open-access journal
             articles, bioRxiv and medRxiv preprints). For a paper checked on request, the full text of a journal article is
             read first from <a className="link" href="https://pmc.ncbi.nlm.nih.gov/tools/developers/">NCBI PMC</a> (E-utilities,
-            same PMC XML, much faster) and from Europe PMC if NCBI has no usable text. Citation exposure:{" "}
+            same PMC XML, much faster) and from Europe PMC if NCBI has no usable text. For a bioRxiv or medRxiv preprint
+            with no full text there, the <a className="link" href="https://api.biorxiv.org/">bioRxiv API</a> gives the
+            latest version and the published version: a published version in PMC is analysed (labelled &ldquo;Published
+            version analyzed&rdquo;), otherwise the preprint&rsquo;s public PDF is read once, in memory, and its Methods text
+            extracted automatically (labelled &ldquo;auto-extracted&rdquo;). The precision above was measured on Methods
+            read from XML, not from PDFs. Citation exposure:{" "}
             <a className="link" href={SOURCES.openalex.url}>OpenAlex</a> <code>cited_by_count</code> of each paper, a
             dated snapshot of {OPENALEX_LABEL}. Recent papers have had little time to be cited.
             {r.state === "ok" && (() => {

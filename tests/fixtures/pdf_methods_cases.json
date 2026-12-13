@@ -42,6 +42,13 @@
    "expected": [
     "HEK293 cells were used."
    ]
+  },
+  {
+   "name": "pdf.js glued line numbers (METHODS19), HEK293 and CO2 kept",
+   "text": "Introduction sentence number 0 about hepatocytes.1\nIntroduction sentence number 1 about hepatocytes.2\nIntroduction sentence number 2 about hepatocytes.3\nIntroduction sentence number 3 about hepatocytes.4\nIntroduction sentence number 4 about hepatocytes.5\nIntroduction sentence number 5 about hepatocytes.6\nIntroduction sentence number 6 about hepatocytes.7\nIntroduction sentence number 7 about hepatocytes.8\nIntroduction sentence number 8 about hepatocytes.9\nIntroduction sentence number 9 about hepatocytes.10\nIntroduction sentence number 10 about hepatocytes.11\nIntroduction sentence number 11 about hepatocytes.12\nIntroduction sentence number 12 about hepatocytes.13\nIntroduction sentence number 13 about hepatocytes.14\nIntroduction sentence number 14 about hepatocytes.15\nIntroduction sentence number 15 about hepatocytes.16\nIntroduction sentence number 16 about hepatocytes.17\nIntroduction sentence number 17 about hepatocytes.18\nIntroduction sentence number 18 about hepatocytes.19\nIntroduction sentence number 19 about hepatocytes.20\nIntroduction sentence number 20 about hepatocytes.21\nIntroduction sentence number 21 about hepatocytes.22\nIntroduction sentence number 22 about hepatocytes.23\nIntroduction sentence number 23 about hepatocytes.24\nIntroduction sentence number 24 about hepatocytes.25\nMATERIALS AND METHODS26\nHEK293 cells were grown in 5% CO227\nand L-02 cells were bought from ATCC.28\nRESULTS29\nx30",
+   "expected": [
+    "HEK293 cells were grown in 5% CO2 and L-02 cells were bought from ATCC."
+   ]
   }
  ]
 }

@@ -23,35 +23,54 @@ const END = new RegExp(`^\\s*(?:\\d+[.)]?\\s*)?(?:${TAIL})\\s*[.:]?\\s*$`, "gim"
 
 const ws = (s: string) => s.replace(/\s+/g, " ").trim();
 
-const LEAD_NUM = /^\s*(\d{1,4})(?:\s+|$)/;
-const TRAIL_NUM = /(?:^|\s+)(\d{1,4})\s*$/;
+const LEAD_DIGITS = /^\s*(\d+)/;
+const TRAIL_DIGITS = /(\d+)\s*$/; // may be glued to the text: pdf.js gives "METHODS19", "CO227"
 
-/** Numbers at one edge of the lines look like manuscript line numbers (mirror of _numbered in Python). */
-function numbered(nums: (number | null)[]) {
-  const vals = nums.filter((n): n is number => n !== null);
-  if (vals.length < 20 || vals.length < 0.5 * nums.length) return false;
-  let steps = 0;
-  for (let i = 1; i < vals.length; i++) if (vals[i] - vals[i - 1] >= 1 && vals[i] - vals[i - 1] <= 3) steps++;
-  return steps >= 0.6 * (vals.length - 1);
+type Option = [value: number, cut: number];
+
+/** Possible line numbers at one edge of a line (mirror of _edge_options in Python). */
+function edgeOptions(line: string, lead: boolean): Option[] {
+  const m = (lead ? LEAD_DIGITS : TRAIL_DIGITS).exec(line);
+  if (!m) return [];
+  const ds = m[1];
+  const start = m.index + m[0].indexOf(ds);
+  const out: Option[] = [];
+  for (let k = Math.min(4, ds.length); k >= 1; k--) {
+    out.push(lead ? [Number(ds.slice(0, k)), start + k] : [Number(ds.slice(-k)), start + ds.length - k]);
+  }
+  return out;
 }
 
-/** Removes margin line numbers when the whole text is line-numbered (mirror of strip_line_numbers). */
+/** Candidate that continues the numbering, per line (mirror of _in_sequence in Python). */
+function inSequence(options: Option[][]): (number | null)[] {
+  const chosen: (number | null)[] = options.map(() => null);
+  let last: number | null = null;
+  options.forEach((opts, i) => {
+    for (const [v, cut] of opts) {
+      if (last === null || (v - last >= 1 && v - last <= 3) || (v <= 2 && last > 5)) {
+        chosen[i] = cut;
+        last = v;
+        break;
+      }
+    }
+  });
+  return chosen;
+}
+
+const numbered = (chosen: (number | null)[], total: number) => {
+  const k = chosen.filter((c) => c !== null).length;
+  return k >= 20 && k >= 0.5 * total;
+};
+
+/** Removes margin line numbers when the text is line-numbered (mirror of strip_line_numbers in Python). */
 export function stripLineNumbers(text: string): string {
   const lines = text.split("\n");
-  const body = lines.filter((l) => l.trim());
-  const lead = body.map((l) => (LEAD_NUM.exec(l) ? Number(LEAD_NUM.exec(l)![1]) : null));
-  const trail = body.map((l) => (TRAIL_NUM.exec(l) ? Number(TRAIL_NUM.exec(l)![1]) : null));
-  const doLead = numbered(lead);
-  const doTrail = numbered(trail);
-  if (!doLead && !doTrail) return text;
-  return lines
-    .map((l) => {
-      let x = l;
-      if (doLead) x = x.replace(LEAD_NUM, "");
-      if (doTrail) x = x.replace(TRAIL_NUM, "");
-      return x;
-    })
-    .join("\n");
+  const idx = lines.map((l, i) => (l.trim() ? i : -1)).filter((i) => i >= 0);
+  const trail = inSequence(idx.map((i) => edgeOptions(lines[i], false)));
+  if (numbered(trail, idx.length)) idx.forEach((i, j) => { if (trail[j] !== null) lines[i] = lines[i].slice(0, trail[j]!).trimEnd(); });
+  const lead = inSequence(idx.map((i) => edgeOptions(lines[i], true)));
+  if (numbered(lead, idx.length)) idx.forEach((i, j) => { if (lead[j] !== null) lines[i] = lines[i].slice(lead[j]!).trimStart(); });
+  return lines.join("\n");
 }
 
 export function methodsFromText(raw: string): MethodsBlock[] {
