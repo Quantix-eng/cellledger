@@ -19,10 +19,12 @@
 
   --color-sev-critical: #b42318;
   --color-sev-critical-soft: #fef1f0;
+  /* High = red-orange (hue 17), medium = gold-olive (hue 48) with a clearly yellow fill, so the
+     two never read as the same "orange". Both keep >= 4.5:1 text contrast on their soft fill. */
   --color-sev-high: #c2410c;
-  --color-sev-high-soft: #fff3ea;
-  --color-sev-medium: #a16207;
-  --color-sev-medium-soft: #fdf8e3;
+  --color-sev-high-soft: #ffeee2;
+  --color-sev-medium: #876b00;
+  --color-sev-medium-soft: #fdf6bf;
   --color-sev-low: #475467;
   --color-sev-low-soft: #f1f3f7;
   --color-sev-info: #7d869e;
@@ -111,4 +113,38 @@
 
 @utility tnum {
   font-variant-numeric: tabular-nums;
+}
+
+/* Admin sandbox (/admin/sandbox): a gradient ring around the whole window, always visible, so a
+   visitor never mistakes the simulated dashboard for the real one. Clicks pass through it. */
+@keyframes sandbox-shift {
+  to {
+    background-position: 200% 50%;
+  }
+}
+@utility sandbox-gradient {
+  background-image: linear-gradient(90deg, #4361ee, #7b5cf5, #e0569b, #f59e0b, #7b5cf5, #4361ee);
+  background-size: 200% 100%;
+  animation: sandbox-shift 8s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility sandbox-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  padding: 5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@utility sandbox-cta {
+  background-image: linear-gradient(90deg, #4361ee, #7b5cf5);
+  box-shadow: var(--shadow-bar);
+  transition: filter 150ms;
+  &:hover {
+    filter: brightness(1.08);
+  }
 }

@@ -3,8 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { APP_NAME } from "@/lib/copy";
-import { demoHref } from "@/lib/demos";
-import { loadReports } from "@/lib/reports";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist" });
@@ -17,11 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const r = loadReports();
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-screen">
-        <Header demoHref={demoHref(r.state === "ok" ? r.data : null)} />
+        <Header />
         <main>{children}</main>
         <Footer />
       </body>

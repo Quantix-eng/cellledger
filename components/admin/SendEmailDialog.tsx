@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Candidate } from "@/lib/contacts/extract";
 import { cleanName, digest, type EmailReport } from "@/lib/contacts/email-input";
-import { ADMIN, authorNotificationEmail, CANDIDATE_SOURCE } from "@/lib/copy";
+import type { ContactRecord } from "@/lib/contacts/store";
+import { ADMIN, authorNotificationEmail, CANDIDATE_SOURCE, EMAIL_TEMPLATE_VERSION, SANDBOX } from "@/lib/copy";
 import type { AdminRow } from "./AdminDashboard";
 
 type Lookup = { status: string; candidates: Candidate[]; source_url: string | null; cached: boolean; message: string | null };
@@ -16,13 +17,22 @@ type Data = {
   store_error: string | null;
 };
 
+/** Sandbox: the e-mail input comes with the page and the send is simulated. No request is made. */
+export type SandboxSend = {
+  email: EmailReport;
+  siteUrl: string;
+  signature: string;
+  onSent: (record: ContactRecord) => void;
+};
+
 const MANUAL = -1;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isEmail = (s: string) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s);
 
 // Confirmation before one e-mail is sent: who receives it, the exact text, and the detected
 // sentence to review. The reviewer must tick the confirmation box; the server rebuilds the same
 // text and refuses the send if it differs from this preview.
-export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () => void }) {
+export function SendEmailDialog({ row, onClose, sandbox }: { row: AdminRow; onClose: () => void; sandbox?: SandboxSend }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
@@ -35,6 +45,29 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
   const load = useCallback(async (refresh = false) => {
     setData(null);
     setLoadError(null);
+    if (sandbox) {
+      // Same shape as GET /api/admin/contact/[id], built locally with an example address.
+      await wait(450);
+      setData({
+        lookup: {
+          status: "ok",
+          candidates: [{ ...SANDBOX.candidate, source: "corresponding_author" }],
+          source_url: null,
+          cached: false,
+          message: null,
+        },
+        email: {
+          report: sandbox.email,
+          report_url: `${sandbox.siteUrl}/report/${encodeURIComponent(row.id)}`,
+          site_url: sandbox.siteUrl,
+          signature: sandbox.signature,
+        },
+        mail: { enabled: true, ready: true, live: true, from: SANDBOX.from, reply_to: null, test_recipient: "" },
+        store_error: null,
+      });
+      setChoice(0);
+      return;
+    }
     try {
       const res = await fetch(`/api/admin/contact/${encodeURIComponent(row.id)}${refresh ? "?refresh=1" : ""}`, { cache: "no-store" });
       const body = await res.json();
@@ -44,7 +77,7 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
     } catch (e) {
       setLoadError(e instanceof Error ? e.message : "Could not load this study.");
     }
-  }, [row.id]);
+  }, [row.id, sandbox]);
 
   useEffect(() => {
     ref.current?.showModal();
@@ -73,6 +106,21 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
   async function send() {
     if (!email || !canSend) return;
     setState({ kind: "sending" });
+    if (sandbox) {
+      await wait(700);
+      sandbox.onSent({
+        id: row.id,
+        status: "sent",
+        to,
+        to_name: name,
+        recipient_source: picked ? "extracted" : "manual",
+        subject: email.subject,
+        template_version: EMAIL_TEMPLATE_VERSION,
+        at: new Date().toISOString(),
+      });
+      ref.current?.close();
+      return;
+    }
     try {
       const res = await fetch("/api/admin/send", {
         method: "POST",
@@ -163,6 +211,7 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
                   />
                 </label>
               </div>
+              {sandbox && <p className="mt-1.5 text-xs text-muted">{SANDBOX.candidateNote}</p>}
               {data.lookup.source_url && (
                 <p className="mt-1.5 text-xs text-muted">
                   Source: Europe PMC full text{data.lookup.cached ? " (cached)" : ""}.{" "}
@@ -198,7 +247,7 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
                 <dd className="font-mono">{data.mail.from ?? "not configured"}</dd>
                 {data.mail.reply_to && (<><dt className="text-muted">{ADMIN.dialog.replyTo}</dt><dd className="font-mono">{data.mail.reply_to}</dd></>)}
                 <dt className="text-muted">{ADMIN.dialog.to}</dt>
-                <dd className="font-mono">{data.mail.live ? to || "none chosen" : ADMIN.dialog.testTo(to)}</dd>
+                <dd className="font-mono">{sandbox ? SANDBOX.to(to) : data.mail.live ? to || "none chosen" : ADMIN.dialog.testTo(to)}</dd>
                 <dt className="text-muted">{ADMIN.dialog.subject}</dt>
                 <dd>{data.mail.live ? "" : "[TEST] "}{email.subject}</dd>
               </dl>
@@ -237,7 +286,7 @@ export function SendEmailDialog({ row, onClose }: { row: AdminRow; onClose: () =
               className="inline-flex items-center gap-2 rounded-[0.625rem] border border-brand bg-brand px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
             >
               {state.kind === "sending" ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Send aria-hidden className="size-4" />}
-              {state.kind === "sending" ? ADMIN.dialog.sending : ADMIN.dialog.submit}
+              {state.kind === "sending" ? ADMIN.dialog.sending : sandbox ? SANDBOX.submit : ADMIN.dialog.submit}
             </button>
           )}
         </div>

@@ -55,6 +55,9 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, time: number)
   }
 }
 
+const WAVE_MASK =
+  "radial-gradient(ellipse 62% 58% at 50% 50%, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.7) 55%, #000 100%)";
+
 export function DotWave({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -113,5 +116,14 @@ export function DotWave({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none select-none ${className}`} />;
+  // Light radial mask: the dots stay full strength at the edges and fade to ~40 % behind the
+  // centred title and check bar, so the foreground text keeps its contrast.
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className={`pointer-events-none select-none ${className}`}
+      style={{ maskImage: WAVE_MASK, WebkitMaskImage: WAVE_MASK }}
+    />
+  );
 }

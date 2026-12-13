@@ -4,15 +4,18 @@ import { SEVERITY, TIER } from "@/lib/copy";
 // Each level has its own shape, so it reads without colour (CLAUDE.md 11.2).
 const COLOR: Record<Severity, string> = {
   critical: "text-sev-critical bg-sev-critical-soft border-sev-critical/15",
-  high: "text-sev-high bg-sev-high-soft border-sev-high/15",
-  medium: "text-sev-medium bg-sev-medium-soft border-sev-medium/15",
+  high: "text-sev-high bg-sev-high-soft border-sev-high/35",
+  medium: "text-sev-medium bg-sev-medium-soft border-sev-medium/35",
   low: "text-sev-low bg-sev-low-soft border-sev-low/15",
   info: "text-sev-info bg-sev-info-soft border-sev-info/15",
   none: "text-sev-none bg-sev-none-soft border-sev-none/15",
 };
 
+// The diamond (high) and the triangle (medium) cover less of their box than the square, so they are
+// drawn larger: 13 px against 10 px, readable at a glance in a dense list.
 function Shape({ severity }: { severity: Severity }) {
-  const common = { width: 9, height: 9, viewBox: "0 0 10 10", "aria-hidden": true } as const;
+  const size = severity === "high" || severity === "medium" ? 13 : 10;
+  const common = { width: size, height: size, viewBox: "0 0 10 10", "aria-hidden": true, className: "shrink-0" } as const;
   switch (severity) {
     case "critical":
       return <svg {...common}><rect x="0.5" y="0.5" width="9" height="9" fill="currentColor" /></svg>;

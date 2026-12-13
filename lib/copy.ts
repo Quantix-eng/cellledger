@@ -420,6 +420,30 @@ export const ADMIN = {
   },
 };
 
+// Admin sandbox (/admin/sandbox): the post-login dashboard on the real scan, with every action
+// simulated in the browser. No session, no store, no e-mail, no API call.
+export const SANDBOX = {
+  enter: "View demo",
+  enterHint: "Try the reviewer dashboard in a sandbox: no password, nothing is saved or sent.",
+  badge: "Sandbox",
+  banner: "Demo mode: actions are simulated in this tab. Nothing is saved and no e-mail is sent.",
+  login: "Log in",
+  exit: "Exit sandbox",
+  intro:
+    "This is the reviewer dashboard on the real scan, in a sandbox. Dismiss, restore, contact look-up and sending are simulated in this browser tab only: no e-mail leaves the site and nothing is stored.",
+  lookupAllHint: "Simulated in the sandbox: no request is made to Europe PMC.",
+  candidate: { email: "corresponding.author@example.org", name: "A. Example" },
+  candidateNote: "Example address (example.org is reserved and never receives mail). The real dashboard reads the paper's correspondence details on Europe PMC.",
+  from: "CellLedger <noreply@example.org> (sandbox)",
+  to: (intended: string) => `${intended || "none chosen"} (simulated: nothing is sent)`,
+  submit: "Confirm and send (simulated)",
+  sentToast: (to: string) => `Simulated send: the e-mail to ${to} was not sent. The study moves to "Contacted" in this tab only.`,
+  dismissedToast: "Study dismissed (sandbox only).",
+  restoredToast: "Study restored (sandbox only).",
+  reset: "Reset sandbox",
+  resetToast: "Sandbox reset.",
+};
+
 // ---------------------------------------------------------------------------------------------
 // Cell line check (/cell-line-check). Pre-experiment lookup of one line in the merged register.
 

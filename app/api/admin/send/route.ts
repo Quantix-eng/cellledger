@@ -9,7 +9,7 @@ import { cleanName, digest, toEmailReport } from "@/lib/contacts/email-input";
 import { isEmail } from "@/lib/contacts/extract";
 import { getContact, putContact, StoreUnavailable, withSendLock } from "@/lib/contacts/store";
 import { ADMIN, authorNotificationEmail, EMAIL_TEMPLATE_VERSION } from "@/lib/copy";
-import { mailConfig, sendMail, siteUrl, TEST_RECIPIENT } from "@/lib/mail/resend";
+import { mailConfig, sendMail, siteUrl } from "@/lib/mail/resend";
 import { findReport, loadReports } from "@/lib/reports";
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     const result = await withSendLock(report.id, async () => {
       if ((await getContact(report.id))?.status === "sent") return { status: 409, body: { error: ADMIN.errors.alreadySent } };
       const sent = await sendMail({
-        to: cfg.live ? p.to : TEST_RECIPIENT,
+        to: cfg.live ? p.to : cfg.testRecipient,
         subject: cfg.live ? email.subject : `[TEST] ${email.subject}`,
         text: email.text,
         // A real send has one key per study; test sends may repeat.

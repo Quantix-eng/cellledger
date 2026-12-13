@@ -6,6 +6,7 @@ export type MailPolicy = {
   ready: boolean; // enabled, with a Resend key and a sender address
   live: boolean; // enabled and MAIL_LIVE=1: messages go to the authors, not the test inbox
   from: string | null;
+  testRecipient: string; // where test-mode sends go (MAIL_TEST_RECIPIENT, default Resend's test inbox)
   replyTo: string | null;
   signature: string;
 };
@@ -19,6 +20,7 @@ export function sendPolicy(env: Record<string, string | undefined>): MailPolicy 
     ready: enabled && keyed,
     live: enabled && env.MAIL_LIVE === "1",
     from,
+    testRecipient: env.MAIL_TEST_RECIPIENT?.trim() || "delivered@resend.dev",
     replyTo: env.MAIL_REPLY_TO || null,
     signature: env.MAIL_SIGNATURE || "The CellLedger team",
   };

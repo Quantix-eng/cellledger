@@ -27,3 +27,7 @@ test("live only with MAIL_ENABLED=1 and MAIL_LIVE=1", () => {
   assert.equal(sendPolicy({ ...full, MAIL_ENABLED: "1", MAIL_LIVE: "1" }).live, true);
   assert.equal(sendPolicy({ ...full, MAIL_ENABLED: "0", MAIL_LIVE: "1" }).live, false);
 });
+test("test recipient defaults to Resend's inbox and can be overridden", () => {
+  assert.equal(sendPolicy({}).testRecipient, "delivered@resend.dev");
+  assert.equal(sendPolicy({ MAIL_TEST_RECIPIENT: " me@example.org " }).testRecipient, "me@example.org");
+});

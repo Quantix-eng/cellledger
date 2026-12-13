@@ -18,10 +18,3 @@ export function demoCases(data: ReportsFile): Demo[] {
     return id && ids.has(id) ? [{ ...d, id }] : [];
   });
 }
-
-export function demoHref(data: ReportsFile | null): string {
-  if (!data) return "/#examples";
-  const c = data.meta.demo_candidates;
-  const id = c.l02_or_smmc7721 ?? c.table2_bt20;
-  return id ? `/report/${encodeURIComponent(id)}` : "/#examples";
-}

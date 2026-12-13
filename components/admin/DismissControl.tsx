@@ -1,14 +1,19 @@
 "use client";
 
 import { Ban } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { dismiss } from "@/app/admin/actions";
+import type { ActionResult } from "@/app/admin/actions";
 import { ADMIN, DISMISS_REASONS } from "@/lib/copy";
 
 // "Dismiss" asks for a reason, so a reviewer's decision not to contact is explained and reversible.
-export function DismissControl({ id, onError }: { id: string; onError: (e: string | null) => void }) {
-  const router = useRouter();
+// The caller decides what dismissing does: the Server Action (admin) or a local change (sandbox).
+export function DismissControl({
+  onDismiss,
+  onError,
+}: {
+  onDismiss: (reason: string) => Promise<ActionResult>;
+  onError: (e: string | null) => void;
+}) {
   const [reason, setReason] = useState("false_positive");
   const [pending, start] = useTransition();
   return (
@@ -30,9 +35,8 @@ export function DismissControl({ id, onError }: { id: string; onError: (e: strin
           className="btn mt-2 w-full justify-center disabled:opacity-50"
           onClick={() =>
             start(async () => {
-              const res = await dismiss(id, reason);
+              const res = await onDismiss(reason);
               onError(res.ok ? null : res.error);
-              if (res.ok) router.refresh();
             })
           }
         >

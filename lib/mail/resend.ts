@@ -4,13 +4,14 @@
 import "server-only";
 import { sendPolicy } from "./policy";
 
-export const TEST_RECIPIENT = "delivered@resend.dev";
+export const TEST_RECIPIENT = "delivered@resend.dev"; // default; override with MAIL_TEST_RECIPIENT
 
 export type MailConfig = {
   enabled: boolean;
   ready: boolean;
   live: boolean;
   from: string | null;
+  testRecipient: string;
   replyTo: string | null;
   signature: string;
 };

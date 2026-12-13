@@ -6,7 +6,8 @@ import { SESSION_COOKIE, sessionSecret, verifySessionToken } from "@/lib/auth/se
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname === "/admin/login") return NextResponse.next();
+  // The login page and the sandbox (simulated dashboard, no session, no data written) are public.
+  if (pathname === "/admin/login" || pathname === "/admin/sandbox") return NextResponse.next();
   const ok = await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value, sessionSecret());
   if (ok) return NextResponse.next();
   if (pathname.startsWith("/api/")) {

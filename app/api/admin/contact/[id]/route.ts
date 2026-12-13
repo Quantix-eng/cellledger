@@ -7,7 +7,7 @@ import { toEmailReport } from "@/lib/contacts/email-input";
 import { lookupCandidates, type CandidateLookup } from "@/lib/contacts/europepmc";
 import { cacheCandidates, cachedCandidates, getContact } from "@/lib/contacts/store";
 import { ADMIN } from "@/lib/copy";
-import { mailConfig, siteUrl, TEST_RECIPIENT } from "@/lib/mail/resend";
+import { mailConfig, siteUrl } from "@/lib/mail/resend";
 import { findReport, loadReports } from "@/lib/reports";
 
 // Europe PMC full text took 10 to 40 s when measured (2026-12-12). 60 s is the Hobby maximum
@@ -56,7 +56,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       site_url: site,
       signature: cfg.signature,
     },
-    mail: { enabled: cfg.enabled, ready: cfg.ready, live: cfg.live, from: cfg.from, reply_to: cfg.replyTo, test_recipient: TEST_RECIPIENT },
+    mail: { enabled: cfg.enabled, ready: cfg.ready, live: cfg.live, from: cfg.from, reply_to: cfg.replyTo, test_recipient: cfg.testRecipient },
     contact,
     store_error: storeError,
   });

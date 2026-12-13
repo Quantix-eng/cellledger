@@ -1,8 +1,10 @@
+import { FlaskConical } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { authConfigProblem, isAdmin } from "@/lib/auth/dal";
-import { ADMIN } from "@/lib/copy";
+import { ADMIN, SANDBOX } from "@/lib/copy";
 
 export const metadata: Metadata = { title: ADMIN.login.title, robots: { index: false } };
 
@@ -20,6 +22,21 @@ export default async function Login() {
           <LoginForm />
         )}
       </div>
+
+      {/* The sandbox needs no password and works even when the admin is not configured. */}
+      <div className="mt-6 flex items-center gap-3 text-xs text-muted" aria-hidden>
+        <span className="h-px flex-1 bg-rule" />
+        or
+        <span className="h-px flex-1 bg-rule" />
+      </div>
+      <Link
+        href="/admin/sandbox"
+        className="sandbox-cta mt-6 flex items-center justify-center gap-2 rounded-[0.625rem] px-3.5 py-2.5 text-sm font-medium text-white"
+      >
+        <FlaskConical aria-hidden className="size-4" />
+        {SANDBOX.enter}
+      </Link>
+      <p className="mt-2 text-center text-[13px] text-muted">{SANDBOX.enterHint}</p>
     </div>
   );
 }
