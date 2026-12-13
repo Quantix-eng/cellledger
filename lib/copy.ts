@@ -5,6 +5,9 @@ import type { EmailReport } from "./contacts/email-input";
 import type { Severity, Tier } from "./schemas";
 
 export const APP_NAME = "CellLedger"; // provisional (CLAUDE.md section 12)
+// User decision 2026-12-13: replaces "Open-Access Biomedical Literature & Cell-Line Integrity Watch"
+// (the data is mostly journal articles, preprints are checked on request; the scan is periodic, not a live watch).
+export const SUBTITLE = "Open-Access Literature & Preprint Integrity Auditor";
 
 export const KEY_PHRASE = "After the headlines";
 export const KEY_SENTENCE = "Build for a problem that left the news but never really got solved.";
@@ -75,6 +78,7 @@ export const sourceLabel = (server: string | null | undefined) => server || "Jou
 export const SELECTION = {
   general: "General scan",
   targeted: "Targeted search by line name",
+  weekly: "Weekly automatic scan",
 };
 
 export const SEVERITY: Record<Severity, string> = {
@@ -178,8 +182,10 @@ export const REPORT = {
   notCountedTitle: "Named but not counted",
   notCountedIntro: "These lines are named only to exclude or criticise them. They do not count against the paper.",
   howFound: "How it entered the scan",
-  targetedNote: (line: string) => `Searched for ${line} by name: not part of the random sample.`,
-  generalNote: "Random sample of recent open-access papers.",
+  targetedNote: (line: string) => `Searched for ${line} by name: not part of the general sample.`,
+  // The general sample takes Europe PMC's top-ranked results per month (meta.limitations): never call it random.
+  generalNote: "General sample: Europe PMC's top-ranked open-access papers per month (not a uniform random sample).",
+  weeklyNote: (date: string) => `Found by the weekly automatic scan of ${date}. Not human-reviewed and not used in any statistic.`,
   glance: { lines: "Flagged lines", verify: "Points to verify", sentences: "Methods sentences read" },
   howToRead: [
     "Only the Methods section is read: not the abstract, results or discussion.",
@@ -259,6 +265,15 @@ export const VERIFY = {
   strCaveat: "Authors may also use STR to reveal a contamination: read the context before concluding.",
   candidates: (alias: string) => `“${alias}” can mean more than one line in the register. Check the supplier and catalogue number in the paper:`,
   homonym: "This name is also used by a line outside the register. Check the Cellosaurus accession:",
+};
+
+/** Shown next to every copy-only draft. Figures: data/validation_metrics.json (held-out, human-labelled). */
+export const DRAFT_WARNING = {
+  title: "Before you send this draft",
+  body:
+    "CellLedger never sends e-mail. About 8 detections in 100 are false positives (precision 35/38, 92%, 95% interval 79-97%, one labeller, not blind), and only 1 of 2 STR contradictions was confirmed. Read the paper's Methods before you contact anyone.",
+  sourceLabel: "How this was measured",
+  sourceHref: "/methodology",
 };
 
 /** Plain-text e-mail draft for the authors. Copied to the clipboard only; never sent by the app. */
@@ -355,7 +370,7 @@ export function authorNotificationEmail(
     "",
     "Kind regards,",
     opts.signature,
-    `${APP_NAME}: Open-Access Biomedical Literature & Cell-Line Integrity Watch`,
+    `${APP_NAME}: ${SUBTITLE}`,
     opts.siteUrl,
   ].join("\n");
   return { subject, text };
@@ -384,7 +399,7 @@ export const CANDIDATE_SOURCE: Record<string, string> = {
 export const ADMIN = {
   title: "Admin dashboard",
   intro:
-    "Review each detected study, then send one factual e-mail to its authors. Nothing is sent without your confirmation, one study at a time.",
+    "Review each detected study, then prepare one factual e-mail draft for its authors. CellLedger never sends e-mail: you copy the draft and send it yourself, after checking the paper.",
   tabs: { todo: "To contact", sent: "Contacted", dismissed: "Dismissed" },
   empty: { todo: "No study left to review.", sent: "No e-mail sent yet.", dismissed: "No study dismissed." },
   search: "Search title, cell line or DOI",
@@ -392,7 +407,7 @@ export const ADMIN = {
   anySeverity: "Any severity",
   logout: "Log out",
   viewReport: "View report",
-  send: "Send e-mail",
+  send: "Prepare e-mail draft",
   dismiss: "Dismiss",
   restore: "Restore",
   lookupAll: "Look up all contacts",
@@ -400,7 +415,7 @@ export const ADMIN = {
   sentOn: (date: string, to: string) => `Sent ${date} to ${to}`,
   testOn: (date: string) => `Test e-mail sent ${date} (not counted as contacted)`,
   mode: {
-    off: "E-mail sending is switched off on this server. Nothing can be sent until a sender domain is verified and MAIL_ENABLED=1 is set.",
+    off: "E-mail sending is disabled on CellLedger (decision of 2026-12-13). The dashboard prepares a draft that you copy and send from your own mailbox, after reading the paper.",
     test: "Test mode: every e-mail goes to the Resend test inbox (delivered@resend.dev), not to the authors. Set MAIL_LIVE=1 on the server to send for real.",
     live: "Live mode: confirmed e-mails go to the authors.",
   },
@@ -419,7 +434,7 @@ export const ADMIN = {
     blocked: "Too many failed attempts. Try again in 15 minutes.",
   },
   dialog: {
-    title: "Send an e-mail to the authors",
+    title: "Prepare an e-mail draft for the authors",
     recipient: "Recipient",
     lookingUp: "Reading the paper's correspondence details on Europe PMC. This can take up to 40 s.",
     other: "Another address",
@@ -431,7 +446,10 @@ export const ADMIN = {
     subject: "Subject",
     detected: "Detected sentence to review",
     confirm:
-      "I have read the detected sentence in the paper's Methods and I confirm this study should be contacted.",
+      "I have read the detected sentence in the paper's Methods and I confirm this detection is correct.",
+    copy: "Copy the draft",
+    copied: "Draft copied. Paste it into your own mailbox: nothing was sent from this site.",
+    copyFailed: "Copy failed. Select the text in the preview instead.",
     cancel: "Cancel",
     submit: "Confirm and send",
     sending: "Sending…",
@@ -455,7 +473,7 @@ export const ADMIN = {
     badEmail: "Enter a valid e-mail address.",
     staleText: "The e-mail text changed since the preview. Close and open the dialog again.",
     busy: "This study is being sent from another tab. Wait a minute and reload.",
-    mailDisabled: "E-mail sending is switched off on the server (MAIL_ENABLED is not 1).",
+    mailDisabled: "E-mail sending is disabled on CellLedger. Copy the draft and send it from your own mailbox.",
     mailConfig: "Sending is not configured on the server (RESEND_API_KEY or MAIL_FROM missing).",
     origin: "Request refused: it did not come from this site.",
   },
@@ -471,7 +489,7 @@ export const SANDBOX = {
   login: "Log in",
   exit: "Exit sandbox",
   intro:
-    "This is the reviewer dashboard on the real scan, in a sandbox. Dismiss, restore, contact look-up and sending are simulated in this browser tab only: no e-mail leaves the site and nothing is stored.",
+    "This is the reviewer dashboard on the real scan, in a sandbox. Dismiss, restore and contact look-up are simulated in this browser tab only. CellLedger never sends e-mail: the dialog prepares a draft to copy.",
   lookupAllHint: "Simulated in the sandbox: no request is made to Europe PMC.",
   candidate: { email: "corresponding.author@example.org", name: "A. Example" },
   candidateNote: "Example address (example.org is reserved and never receives mail). The real dashboard reads the paper's correspondence details on Europe PMC.",

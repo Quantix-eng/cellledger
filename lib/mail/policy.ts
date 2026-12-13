@@ -1,6 +1,12 @@
 // Decides whether e-mail sending is allowed, from the environment only. Pure: unit-tested.
 // Sending stays OFF unless MAIL_ENABLED=1 is set on the server. Until a sender domain is verified
 // in Resend, nothing must leave the site, not even test sends.
+//
+// User decision 2026-12-13: CellLedger never sends e-mail itself. The reviewer prepares a draft,
+// copies it and sends it from their own mailbox. SENDING_DISABLED overrides every variable below
+// (mailConfig in ./resend.ts and POST /api/admin/send both check it). Kept as code, not an env
+// variable, so a deployment setting cannot switch sending back on by mistake.
+export const SENDING_DISABLED = true;
 export type MailPolicy = {
   enabled: boolean; // MAIL_ENABLED=1: the server may send at all
   ready: boolean; // enabled, with a Resend key and a sender address

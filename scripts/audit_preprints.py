@@ -513,7 +513,7 @@ def cmd_scan(a):
         "schema_version": SCHEMA_VERSION, "engine_version": ENGINE_VERSION,
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "key_phrase": "After the headlines",
-        "subtitle": "Open-Access Biomedical Literature & Cell-Line Integrity Watch",
+        "subtitle": "Open-Access Literature & Preprint Integrity Auditor",
         "database": {k: db["meta"][k] for k in ("sources", "counts", "attribution")},
         "scan": {
             "source": "Europe PMC REST: open-access journal articles (SRC:MED, full text) and bioRxiv/medRxiv "

@@ -1,6 +1,6 @@
 # CellLedger
 
-**Open-Access Biomedical Literature & Cell-Line Integrity Watch.** Built for the BlindSpot Hackathon 2026: *After the headlines*.
+**Open-Access Literature & Preprint Integrity Auditor.** Built for the BlindSpot Hackathon 2026: *After the headlines*.
 
 Misidentified and cross-contaminated cell lines made headlines around 2017, and then the story left the news. The problem did not go away. CellLedger checks recent open-access papers (journal articles and bioRxiv/medRxiv preprints, 2025-2026, via Europe PMC) for cell lines listed in the ICLAC register v14 or flagged by Cellosaurus. It reads only the Methods section, quotes the exact sentence it matched, and tells a lab whether an authentic stock of the line exists.
 

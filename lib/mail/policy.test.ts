@@ -1,7 +1,7 @@
 // Run: npm test. Sending must stay off unless MAIL_ENABLED=1 is set explicitly.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sendPolicy } from "./policy.ts";
+import { SENDING_DISABLED, sendPolicy } from "./policy.ts";
 
 const full = { RESEND_API_KEY: "re_example", MAIL_FROM: "CellLedger <x@example.org>" };
 
@@ -30,4 +30,7 @@ test("live only with MAIL_ENABLED=1 and MAIL_LIVE=1", () => {
 test("test recipient defaults to Resend's inbox and can be overridden", () => {
   assert.equal(sendPolicy({}).testRecipient, "delivered@resend.dev");
   assert.equal(sendPolicy({ MAIL_TEST_RECIPIENT: " me@example.org " }).testRecipient, "me@example.org");
+});
+test("sending is disabled in code (copy-only drafts, user decision 2026-12-13)", () => {
+  assert.equal(SENDING_DISABLED, true);
 });

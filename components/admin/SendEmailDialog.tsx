@@ -1,12 +1,12 @@
 "use client";
 
-import { ExternalLink, Loader2, RotateCcw, Send, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Check, Copy, ExternalLink, Loader2, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Candidate } from "@/lib/contacts/extract";
 import { cleanName, digest, type EmailReport } from "@/lib/contacts/email-input";
 import type { ContactRecord } from "@/lib/contacts/store";
-import { ADMIN, authorNotificationEmail, CANDIDATE_SOURCE, EMAIL_TEMPLATE_VERSION, SANDBOX } from "@/lib/copy";
+import { DraftWarning } from "@/components/evidence/CopyDraft";
+import { ADMIN, authorNotificationEmail, CANDIDATE_SOURCE, SANDBOX } from "@/lib/copy";
 import type { AdminRow } from "./AdminDashboard";
 
 type Lookup = { status: string; candidates: Candidate[]; source_url: string | null; cached: boolean; message: string | null };
@@ -29,18 +29,18 @@ const MANUAL = -1;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const isEmail = (s: string) => /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s);
 
-// Confirmation before one e-mail is sent: who receives it, the exact text, and the detected
-// sentence to review. The reviewer must tick the confirmation box; the server rebuilds the same
-// text and refuses the send if it differs from this preview.
+// Draft for one study: who to write to, the exact text, and the detected sentence to review.
+// CellLedger never sends e-mail (user decision 2026-12-13, SENDING_DISABLED in lib/mail/policy.ts):
+// once the reviewer ticks the confirmation box, the draft is copied to the clipboard and they send
+// it from their own mailbox. `sandbox.onSent` is no longer called: nothing is ever "contacted" here.
 export function SendEmailDialog({ row, onClose, sandbox }: { row: AdminRow; onClose: () => void; sandbox?: SandboxSend }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [choice, setChoice] = useState<number>(0);
   const [manual, setManual] = useState("");
   const [reviewed, setReviewed] = useState(false);
-  const [state, setState] = useState<{ kind: "idle" | "sending" | "error" | "done"; msg?: string; live?: boolean }>({ kind: "idle" });
+  const [state, setState] = useState<{ kind: "idle" | "error" | "done"; msg?: string }>({ kind: "idle" });
 
   const load = useCallback(async (refresh = false) => {
     setData(null);
@@ -101,45 +101,16 @@ export function SendEmailDialog({ row, onClose, sandbox }: { row: AdminRow; onCl
     [data, name],
   );
 
-  const canSend = Boolean(data?.mail.ready && email && isEmail(to) && reviewed && state.kind !== "sending" && state.kind !== "done");
+  const canCopy = Boolean(email && reviewed);
 
-  async function send() {
-    if (!email || !canSend) return;
-    setState({ kind: "sending" });
-    if (sandbox) {
-      await wait(700);
-      sandbox.onSent({
-        id: row.id,
-        status: "sent",
-        to,
-        to_name: name,
-        recipient_source: picked ? "extracted" : "manual",
-        subject: email.subject,
-        template_version: EMAIL_TEMPLATE_VERSION,
-        at: new Date().toISOString(),
-      });
-      ref.current?.close();
-      return;
-    }
+  async function copyDraft() {
+    if (!email || !canCopy) return;
+    const head = [isEmail(to) ? `To: ${to}` : null, `Subject: ${email.subject}`].filter(Boolean).join("\n");
     try {
-      const res = await fetch("/api/admin/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: row.id,
-          to,
-          name,
-          recipient_source: picked ? "extracted" : "manual",
-          reviewed: true,
-          digest: await digest(email.subject, email.text),
-        }),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) return setState({ kind: "error", msg: body.error ?? `Error ${res.status}` });
-      setState({ kind: "done", live: body.live, msg: body.warning });
-      router.refresh();
+      await navigator.clipboard.writeText(`${head}\n\n${email.text}`);
+      setState({ kind: "done", msg: ADMIN.dialog.copied });
     } catch {
-      setState({ kind: "error", msg: "The request did not reach the server. Nothing was sent from this tab." });
+      setState({ kind: "error", msg: ADMIN.dialog.copyFailed });
     }
   }
 
@@ -243,13 +214,10 @@ export function SendEmailDialog({ row, onClose, sandbox }: { row: AdminRow; onCl
             <section>
               <h3 className="eyebrow">E-mail</h3>
               <dl className="mt-2 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1 text-sm">
-                <dt className="text-muted">{ADMIN.dialog.from}</dt>
-                <dd className="font-mono">{data.mail.from ?? "not configured"}</dd>
-                {data.mail.reply_to && (<><dt className="text-muted">{ADMIN.dialog.replyTo}</dt><dd className="font-mono">{data.mail.reply_to}</dd></>)}
                 <dt className="text-muted">{ADMIN.dialog.to}</dt>
-                <dd className="font-mono">{sandbox ? SANDBOX.to(to) : data.mail.live ? to || "none chosen" : ADMIN.dialog.testTo(to)}</dd>
+                <dd className="font-mono">{to || "none chosen"}</dd>
                 <dt className="text-muted">{ADMIN.dialog.subject}</dt>
-                <dd>{data.mail.live ? "" : "[TEST] "}{email.subject}</dd>
+                <dd>{email.subject}</dd>
               </dl>
               <pre className="mt-3 max-h-80 overflow-auto rounded-lg border border-rule bg-paper p-3 font-sans text-[15px] leading-relaxed whitespace-pre-wrap text-ink-2">
                 {email.text}
@@ -260,35 +228,29 @@ export function SendEmailDialog({ row, onClose, sandbox }: { row: AdminRow; onCl
       </div>
 
       <div className="sticky bottom-0 border-t border-rule bg-surface px-6 py-4">
+        {data && <DraftWarning />}
         {data && (
           <label className="flex items-start gap-2.5 text-sm">
-            <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} disabled={state.kind === "done"} className="mt-0.5" />
+            <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="mt-0.5" />
             {ADMIN.dialog.confirm}
           </label>
         )}
         {data?.store_error && <p role="alert" className="mt-2 text-sm text-sev-critical">{data.store_error}</p>}
-        {data && !data.mail.ready && <p role="alert" className="mt-2 text-sm text-sev-critical">{data.mail.enabled ? ADMIN.errors.mailConfig : ADMIN.errors.mailDisabled}</p>}
         {state.kind === "error" && <p role="alert" className="mt-2 text-sm text-sev-critical">{state.msg}</p>}
-        {state.kind === "done" && (
-          <p role="status" className="mt-2 text-sm text-sev-none">
-            {state.live ? ADMIN.dialog.sent : ADMIN.dialog.testSent} {state.msg}
-          </p>
-        )}
+        {state.kind === "done" && <p role="status" className="mt-2 text-sm text-sev-none">{state.msg}</p>}
         <div className="mt-3 flex justify-end gap-2">
           <button type="button" className="btn" onClick={() => ref.current?.close()}>
             {state.kind === "done" ? "Close" : ADMIN.dialog.cancel}
           </button>
-          {state.kind !== "done" && (
-            <button
-              type="button"
-              onClick={send}
-              disabled={!canSend}
-              className="inline-flex items-center gap-2 rounded-[0.625rem] border border-brand bg-brand px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {state.kind === "sending" ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Send aria-hidden className="size-4" />}
-              {state.kind === "sending" ? ADMIN.dialog.sending : sandbox ? SANDBOX.submit : ADMIN.dialog.submit}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={copyDraft}
+            disabled={!canCopy}
+            className="inline-flex items-center gap-2 rounded-[0.625rem] border border-brand bg-brand px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {state.kind === "done" ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+            {ADMIN.dialog.copy}
+          </button>
         </div>
       </div>
     </dialog>

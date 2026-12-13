@@ -9,6 +9,7 @@ import { cleanName, digest, toEmailReport } from "@/lib/contacts/email-input";
 import { isEmail } from "@/lib/contacts/extract";
 import { getContact, putContact, StoreUnavailable, withSendLock } from "@/lib/contacts/store";
 import { ADMIN, authorNotificationEmail, EMAIL_TEMPLATE_VERSION } from "@/lib/copy";
+import { SENDING_DISABLED } from "@/lib/mail/policy";
 import { mailConfig, sendMail, siteUrl } from "@/lib/mail/resend";
 import { findReport, loadReports } from "@/lib/reports";
 
@@ -24,6 +25,8 @@ const body = z.object({
 });
 
 export async function POST(req: Request) {
+  // User decision 2026-12-13: the site never sends e-mail. The reviewer copies the draft instead.
+  if (SENDING_DISABLED) return json({ error: ADMIN.errors.mailDisabled, code: "sending_disabled" }, 410);
   if (!(await isAdmin())) return json({ error: "Log in to the admin dashboard first." }, 401);
   if (!(await sameOrigin())) return json({ error: ADMIN.errors.origin }, 403);
 

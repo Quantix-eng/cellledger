@@ -17,6 +17,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string }) {
   const targeted = rep.selection?.startsWith("targeted");
   const targetLine = rep.selection?.split(":")[1];
+  const weekly = rep.selection?.startsWith("weekly:");
   return (
     <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
       <section aria-labelledby="about" className="card px-5 py-5">
@@ -48,9 +49,9 @@ export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string 
           <CitationExposure oa={rep.openalex} />
           {rep.selection && !rep.origin && (
             <Fact label={REPORT.howFound}>
-              {targeted ? SELECTION.targeted : SELECTION.general}
+              {targeted ? SELECTION.targeted : weekly ? SELECTION.weekly : SELECTION.general}
               <span className="block text-sm text-muted">
-                {targeted && targetLine ? REPORT.targetedNote(targetLine) : REPORT.generalNote}
+                {targeted && targetLine ? REPORT.targetedNote(targetLine) : weekly && targetLine ? REPORT.weeklyNote(targetLine) : REPORT.generalNote}
               </span>
             </Fact>
           )}

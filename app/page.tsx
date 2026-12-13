@@ -8,7 +8,7 @@ import { DotWave } from "@/components/site/DotWave";
 import { HeroSearch } from "@/components/site/HeroSearch";
 import { DataState } from "@/components/ui/DataState";
 import { contactedIds } from "@/lib/contacts/public";
-import { APP_NAME } from "@/lib/copy";
+import { APP_NAME, SUBTITLE } from "@/lib/copy";
 import { demoCases } from "@/lib/demos";
 import { formatStamp, plural } from "@/lib/format";
 import { loadMergedReports } from "@/lib/audits/merged";
@@ -80,7 +80,8 @@ export default async function Home() {
             <h1 className="bg-gradient-to-r from-[#24346f] via-brand to-brand-2 bg-clip-text pb-1 text-5xl font-semibold tracking-tight text-transparent sm:text-6xl">
               {APP_NAME}
             </h1>
-            <p className="mt-3 text-lg text-ink-2 sm:text-xl">Does this preprint use a misidentified cell line?</p>
+            <p className="mt-2 text-base font-medium tracking-wide text-muted">{SUBTITLE}</p>
+            <p className="mt-3 text-lg text-ink-2 sm:text-xl">Does this paper or preprint use a misidentified cell line?</p>
           </>
         }
         bar={<CheckForm index={index} scanLabel={data ? formatStamp(data.meta.generated_at) : null} />}

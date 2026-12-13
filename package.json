@@ -3,7 +3,7 @@
   "name": "cellledger",
   "version": "0.1.0",
   "private": true,
-  "description": "CellLedger: misidentified cell lines in new preprints, checked against the ICLAC v14 register and Cellosaurus.",
+  "description": "CellLedger, Open-Access Literature & Preprint Integrity Auditor: misidentified cell lines in open-access papers and preprints, checked against the ICLAC v14 register and Cellosaurus.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

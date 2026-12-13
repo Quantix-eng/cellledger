@@ -2,7 +2,7 @@
 // Test mode is the default: every message goes to Resend's test inbox (delivered@resend.dev) until
 // MAIL_LIVE=1 is set on the server. Real sends need a domain verified in Resend (SPF/DKIM).
 import "server-only";
-import { sendPolicy } from "./policy";
+import { SENDING_DISABLED, sendPolicy } from "./policy";
 
 export const TEST_RECIPIENT = "delivered@resend.dev"; // default; override with MAIL_TEST_RECIPIENT
 
@@ -17,7 +17,9 @@ export type MailConfig = {
 };
 
 export function mailConfig(): MailConfig {
-  return sendPolicy(process.env);
+  const p = sendPolicy(process.env);
+  // Sending is retired (see SENDING_DISABLED): whatever the environment says, nothing is sent.
+  return SENDING_DISABLED ? { ...p, enabled: false, ready: false, live: false } : p;
 }
 
 // Local end-to-end tests point this at a mock server. Ignored on Vercel, so production always

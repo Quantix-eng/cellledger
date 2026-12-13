@@ -1,10 +1,13 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { AlertTriangle, Check, Copy } from "lucide-react";
+import Link from "next/link";
+import { DRAFT_WARNING } from "@/lib/copy";
 import { useState } from "react";
 
 // Copies the author draft to the clipboard. Nothing is sent: the person pastes it where they choose.
-// The full text stays visible under "Preview", so what is copied is never hidden.
+// The full text stays visible under "Preview", so what is copied is never hidden. The false-positive
+// warning is always visible next to the button (user decision 2026-12-13).
 export function CopyDraft({ text }: { text: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -20,9 +23,10 @@ export function CopyDraft({ text }: { text: string }) {
 
   return (
     <div>
+      <DraftWarning />
       <button type="button" onClick={copy} className="btn">
         {state === "copied" ? <Check aria-hidden className="size-4 text-sev-none" /> : <Copy aria-hidden className="size-4" />}
-        {state === "copied" ? "Copied" : "Copy a polite draft to the authors"}
+        {state === "copied" ? "Copied" : "Copy polite reviewer/author draft"}
       </button>
       <span role="status" className="sr-only">{state === "copied" ? "Draft copied to the clipboard" : ""}</span>
       {state === "failed" && <p className="mt-2 text-sm text-sev-critical">Copy failed. Select the text in the preview instead.</p>}
@@ -33,5 +37,17 @@ export function CopyDraft({ text }: { text: string }) {
         </pre>
       </details>
     </div>
+  );
+}
+
+export function DraftWarning() {
+  return (
+    <p role="note" className="mb-3 flex gap-2 rounded-lg border border-sev-medium/30 bg-sev-medium-soft px-3 py-2 text-sm text-ink-2">
+      <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-sev-medium" />
+      <span>
+        <span className="font-medium text-ink">{DRAFT_WARNING.title}.</span> {DRAFT_WARNING.body}{" "}
+        <Link href={DRAFT_WARNING.sourceHref} className="link">{DRAFT_WARNING.sourceLabel}</Link>
+      </span>
+    </p>
   );
 }
