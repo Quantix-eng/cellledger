@@ -1,2 +1,3 @@
-openpyxl>=3.1
+# Python packages of the deployed engine (api/engine.py on Vercel). Keep it minimal: Vercel bundles every
+# package listed here into the function. Offline build tools go in requirements-dev.txt.
 pypdf>=4.0

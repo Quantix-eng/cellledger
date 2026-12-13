@@ -1,0 +1,12 @@
+# Never uploaded to Vercel. Git deployments already lack these files (.gitignore); this also covers
+# `vercel deploy` from a local folder, which would otherwise send secrets and the raw data.
+.env
+.env.*
+!.env.example
+.venv/
+.claude/
+réponse/
+data/raw/
+cellosaurus.obo.txt
+*.xlsx
+tsconfig.tsbuildinfo

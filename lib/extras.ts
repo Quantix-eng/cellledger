@@ -6,6 +6,7 @@ import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { cache } from "react";
+import { readOnce } from "./file-memo";
 import type { z } from "zod";
 import {
   DESCENDANTS_SCHEMA_VERSION, descendantsFile, TREND_SCHEMA_VERSION, trendFile,
@@ -16,6 +17,10 @@ export type FileState<T> = { state: "ok"; data: T } | { state: "missing" } | { s
 
 function load<T>(file: string, envVar: string, version: number, schema: z.ZodType<T>): FileState<T> {
   const p = process.env[envVar] || path.join(process.cwd(), "public", file);
+  return readOnce(`extras:${p}`, () => read(file, p, version, schema));
+}
+
+function read<T>(file: string, p: string, version: number, schema: z.ZodType<T>): FileState<T> {
   if (!existsSync(/*turbopackIgnore: true*/ p)) return { state: "missing" };
   let raw: unknown;
   try {

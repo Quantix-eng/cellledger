@@ -1,0 +1,3 @@
+# Offline jobs (scripts/build_*.py, scan) and tests: the engine packages plus the build-only ones.
+-r requirements.txt
+openpyxl>=3.1

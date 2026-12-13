@@ -38,6 +38,7 @@ Limits of these numbers: a single labeller who saw the automatic output; some ro
 4. The Next.js site reads only the generated JSON in `public/`. No scan runs on request.
 
 ```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt  # requirements.txt = deployed engine only
 .venv/bin/python scripts/build_cell_lines_db.py     # needs the two raw files, kept out of the repo
 .venv/bin/python -m unittest discover -s tests       # offline tests
 .venv/bin/python scripts/audit_preprints.py fetch    # network, about 10 min

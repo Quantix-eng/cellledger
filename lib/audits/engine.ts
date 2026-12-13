@@ -17,19 +17,29 @@ export type EngineAnswer = { status: number; body: unknown };
 const TIMEOUT_MS = 58_000;
 const fail = (status: number, error: string): EngineAnswer => ({ status, body: { error, status } });
 
+// VERCEL_URL is the deployment's own *.vercel.app address. Vercel's default Deployment Protection puts a
+// login page in front of it (401), so in production the engine is called on the production domain, which
+// stays public. Previews keep their own URL and pass the protection with the automation bypass secret
+// (VERCEL_AUTOMATION_BYPASS_SECRET, set by Vercel when "Protection Bypass for Automation" is on).
 function engineUrl() {
   if (process.env.ENGINE_URL) return process.env.ENGINE_URL;
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}/api/engine`;
-  return null;
+  const prod = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined;
+  const host = prod || process.env.VERCEL_URL;
+  return host ? `https://${host}/api/engine` : null;
 }
 
 async function viaHttp(url: string, req: EngineRequest): Promise<EngineAnswer> {
   const secret = process.env.ENGINE_SECRET;
   if (!secret) return fail(503, "The analysis engine is not configured on this deployment yet.");
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-engine-secret": secret },
+      headers: {
+        "content-type": "application/json",
+        "x-engine-secret": secret,
+        ...(bypass ? { "x-vercel-protection-bypass": bypass } : {}),
+      },
       body: JSON.stringify(req),
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),

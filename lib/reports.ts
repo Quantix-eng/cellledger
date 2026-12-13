@@ -4,6 +4,7 @@ import "server-only";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { cache } from "react";
+import { readOnce } from "./file-memo";
 import { reportsFile, SCHEMA_VERSION, SEVERITIES, type Report, type ReportsFile } from "./schemas";
 
 export type ReportsState =
@@ -11,8 +12,9 @@ export type ReportsState =
   | { state: "missing" }
   | { state: "invalid"; reason: string };
 
-// Every page that reads this is prerendered (SSG), so no read happens at runtime: the reads are
-// excluded from file tracing, otherwise the whole repo (incl. raw data) would be traced.
+// The reads are excluded from automatic file tracing (otherwise the whole repo, incl. raw data, would be
+// traced). Static pages read the file at build time; the dynamic ones (/report/[id], /admin, API routes)
+// read it at request time and get it through outputFileTracingIncludes in next.config.ts.
 // CELLLEDGER_REPORTS_PATH lets a developer point at a local fixture outside the repo.
 // The auto-sync commits everything in the repo, so fixtures must never live in public/.
 function reportsPath() {
@@ -21,6 +23,10 @@ function reportsPath() {
 
 export const loadReports = cache((): ReportsState => {
   const p = reportsPath();
+  return readOnce(`reports:${p}`, () => readReports(p));
+});
+
+function readReports(p: string): ReportsState {
   if (!existsSync(/*turbopackIgnore: true*/ p)) return { state: "missing" };
   let raw: unknown;
   try {
@@ -38,7 +44,7 @@ export const loadReports = cache((): ReportsState => {
     return { state: "invalid", reason: `${first.path.join(".")}: ${first.message}` };
   }
   return { state: "ok", data: parsed.data };
-});
+}
 
 export const sevRank = (r: Pick<Report, "severity">) => SEVERITIES.indexOf(r.severity);
 
