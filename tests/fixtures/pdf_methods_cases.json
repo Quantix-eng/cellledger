@@ -63,6 +63,13 @@
    "expected": [
     "2.1. Cell lines Human glioblastoma cell lines U-87 MG were grown in 5% CO2 Collection (ATCC)."
    ]
+  },
+  {
+   "name": "pdf.js front matter (affiliation marks 1, 2, 3...) starts a false sequence; glued line numbers resync after it (bioRxiv 2026.10.30.762977)",
+   "text": "Substrate asymmetry in a lipoprotein transporter1\nAna Author\n1†\n, Ben Author\n2†\n, Cy Author\n3\n, Dee Author\n1,7,\n*4\n1\nInstitute of Pharmacy, Some University,5\nSome City, China.6\n2\nSchool of Engineering, Some University, Some City, China.7\n3\nLaboratory of Medicine, Some University,8\nSome City, China.9\n4\nHigh School of Some City, China.10\n5\nKey Laboratory of Disease,11\nSchool of Life Science, Some City, China.12\n6\nInnovation Institute, Some City, China.13\n7\nLead contact14\nThese authors contributed equally to this work.15\n*Corresponding author. Email: someone@example.org;16\nother@example.org17\n18\n19\nAbstract20\nAbstract sentence 0 describes the lipid transport question21\nAbstract sentence 1 describes the lipid transport question22\nAbstract sentence 2 describes the lipid transport question23\nAbstract sentence 3 describes the lipid transport question24\nAbstract sentence 4 describes the lipid transport question25\nAbstract sentence 5 describes the lipid transport question26\nAbstract sentence 6 describes the lipid transport question27\nAbstract sentence 7 describes the lipid transport question28\nAbstract sentence 8 describes the lipid transport question29\nAbstract sentence 9 describes the lipid transport question30\nAbstract sentence 10 describes the lipid transport question31\nAbstract sentence 11 describes the lipid transport question32\nMaterials and methods33\nProtein expression and purification34\nGenes from Acinetobacter baumannii ATCC 19606, together with the35\nindicated variants, were cloned into pET28a with a C-terminal36\nHis6 tag and expressed in HEK293 cells at 37 C with 5% CO237\nReferences38\n1. Smith J. A paper.39",
+   "expected": [
+    "Protein expression and purification Genes from Acinetobacter baumannii ATCC 19606, together with the indicated variants, were cloned into pET28a with a C-terminal His6 tag and expressed in HEK293 cells at 37 C with 5% CO2"
+   ]
   }
  ]
 }

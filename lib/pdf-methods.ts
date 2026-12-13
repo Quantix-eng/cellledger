@@ -19,8 +19,8 @@ const TAIL =
   "conclusions?|data availability(?: statement)?|author contributions?|funding|competing interests?|" +
   "conflicts? of interests?|figure legends|supplementary (?:information|materials?|figures?)";
 // A margin line number may survive next to a heading ("75 2. Materials and Methods", "... Methods 75").
-const LN_BEFORE = "(?:\\d{1,4}\\s+)?";
-const LN_AFTER = "(?:\\s+\\d{1,4})?";
+const LN_BEFORE = "(?:\\d{1,4}\\s*)?";
+const LN_AFTER = "(?:\\s*\\d{1,4})?"; // pdf.js may glue it: "Materials and methods140"
 const START = new RegExp(`^\\s*${LN_BEFORE}(?:\\d+[.)]?\\s*)?(?:${HEAD})\\s*[.:]?${LN_AFTER}\\s*$`, "gim");
 const END = new RegExp(`^\\s*${LN_BEFORE}(?:\\d+[.)]?\\s*)?(?:${TAIL})\\s*[.:]?${LN_AFTER}\\s*$`, "gim");
 
@@ -65,19 +65,18 @@ function confirmed(options: Option[][], i: number, v: number): boolean {
   return false;
 }
 
-/** Candidate that continues the numbering, per line (mirror of _in_sequence in Python). */
+/** Candidate that continues the numbering, per line (mirror of _in_sequence in Python). When none does, a candidate
+ * confirmed by the next numbered lines starts or resyncs the sequence: front matter (affiliation marks) can start a
+ * false sequence that the real line numbers must be able to take over. */
 function inSequence(options: Option[][]): (number | null)[] {
   const chosen: (number | null)[] = options.map(() => null);
   let last: number | null = null;
   options.forEach((opts, i) => {
-    for (const [v, cut] of opts) {
-      const ok =
-        (last !== null && follows(last, v)) || ((last === null || (v <= 2 && last > 5)) && confirmed(options, i, v));
-      if (ok) {
-        chosen[i] = cut;
-        last = v;
-        break;
-      }
+    const pick =
+      opts.find(([v]) => last !== null && follows(last, v)) ?? opts.find(([v]) => confirmed(options, i, v));
+    if (pick) {
+      last = pick[0];
+      chosen[i] = pick[1];
     }
   });
   return chosen;

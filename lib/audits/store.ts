@@ -114,7 +114,9 @@ export async function withAuditLock<T>(key: string, fn: () => Promise<T>): Promi
 export type KnownFailure = { status: number; error: string; code: string; paper_url?: string };
 // v2 (2026-12-13): bioRxiv/medRxiv PDFs and published versions are now read, so failures remembered by the
 // previous fetcher ("no open full text") must not answer for it.
-const FAIL_KEY = (key: string) => `cellledger:audit-fail:v2:${key}`;
+// v3 (2026-12-13): PDF line numbers are read better (front-matter resync), so "no Methods" answers of the
+// previous parser must not answer for it. Bump this whenever fetching or Methods detection changes.
+const FAIL_KEY = (key: string) => `cellledger:audit-fail:v3:${key}`;
 export const FAILURE_TTL_S: Record<string, number> = {
   no_open_fulltext: 24 * 3600,
   no_methods: 24 * 3600,

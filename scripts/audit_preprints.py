@@ -746,8 +746,8 @@ _PDF_TAIL = (r"results|results (?:and|&) discussion|discussion|references|biblio
              r"conflicts? of interests?|figure legends|supplementary (?:information|materials?|figures?)")
 # A margin line number may survive next to a heading ("75 2. Materials and Methods", "2. Materials and Methods 75"):
 # the heading is still recognised.
-_LN_BEFORE = r"(?:\d{1,4}\s+)?"
-_LN_AFTER = r"(?:\s+\d{1,4})?"
+_LN_BEFORE = r"(?:\d{1,4}\s*)?"
+_LN_AFTER = r"(?:\s*\d{1,4})?"  # pdf.js may glue it: "Materials and methods140"
 PDF_START = re.compile(rf"^\s*{_LN_BEFORE}(?:\d+[.)]?\s*)?(?:{_PDF_HEAD})\s*[.:]?{_LN_AFTER}\s*$", re.I | re.M)
 PDF_END = re.compile(rf"^\s*{_LN_BEFORE}(?:\d+[.)]?\s*)?(?:{_PDF_TAIL})\s*[.:]?{_LN_AFTER}\s*$", re.I | re.M)
 
@@ -792,15 +792,16 @@ def _confirmed(options, i, v):
 
 
 def _in_sequence(options):
-    """Chooses, line by line, the candidate that continues the numbering (step 1-3), or a confirmed restart
-    at 1-2 on a new page. Returns the cut position per line, or None. A number that does not fit stays."""
+    """Chooses, line by line, the candidate that continues the numbering (step 1-3). When none does, a candidate
+    confirmed by the next numbered lines starts or resyncs the sequence: front matter (affiliation marks "1", "2",
+    "1. Department...") can start a false sequence that the real line numbers must be able to take over.
+    Returns the cut position per line, or None. A number that does not fit stays."""
     chosen, last = [None] * len(options), None
     for i, opts in enumerate(options):
-        for v, cut in opts:
-            if (last is not None and _follows(last, v)) or \
-                    ((last is None or (v <= 2 and last > 5)) and _confirmed(options, i, v)):
-                chosen[i], last = cut, v
-                break
+        pick = next(((v, cut) for v, cut in opts if last is not None and _follows(last, v)), None) or \
+            next(((v, cut) for v, cut in opts if _confirmed(options, i, v)), None)
+        if pick:
+            last, chosen[i] = pick
     return chosen
 
 
