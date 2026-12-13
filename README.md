@@ -4,6 +4,17 @@
 
 Misidentified and cross-contaminated cell lines made headlines around 2017, and then the story left the news. The problem did not go away. CellLedger checks recent open-access papers (journal articles and bioRxiv/medRxiv preprints, 2025-2026, via Europe PMC) for cell lines listed in the ICLAC register v14 or flagged by Cellosaurus. It reads only the Methods section, quotes the exact sentence it matched, and tells a lab whether an authentic stock of the line exists.
 
+**Live site:** <https://cellledger.vercel.app> (no sign-in needed). Public API: `/editors`. Method, measured precision and limits: `/methodology`.
+
+## What you can do on the site
+
+- **Ledger** (`/`, `/dashboard`): the papers flagged by the scan, with severity filters, search and a link to each report. Three one-click demo cases on the home page.
+- **Evidence card** (`/report/<id>`): the exact Methods sentence with the cell line highlighted, claimed versus actual identity, Cellosaurus link, citation exposure (OpenAlex, bibliographic attention, not confirmed reuse) and a draft message to copy (nothing is sent).
+- **Check a paper** (check bar on `/`): DOI, PMID, PMCID, link or PDF. A PDF is read in the browser and only its Methods text is sent.
+- **Check a cell line before ordering** (`/cell-line-check`): search by name, synonym, `CVCL_` accession or bank catalogue number (ATCC, DSMZ, ECACC, JCRB, RIKEN). Shows the validity advice and the stock link (Table 2) or an alternative line (Table 1).
+- **Public API and open data** (`/editors`), and the method and its limits (`/methodology`).
+- **Reviewer dashboard** (`/admin`, password protected; `/admin/sandbox` is a public simulation with no real data). It prepares drafts only.
+
 ## What a detection means
 
 | Label | Meaning |
@@ -36,8 +47,10 @@ Limits of these numbers: a single labeller who saw the automatic output; some ro
 1. `scripts/build_cell_lines_db.py` merges the Cellosaurus OBO and the ICLAC v14 register into `data/cell_lines_db.json` (1,182 cell lines: 559 ICLAC Table 1, 48 ICLAC Table 2, 575 flagged by Cellosaurus only; plus 4 non-verifiable identifiers from Oste et al. 2024, `data/non_verifiable_lines.json`). The two raw files are not in this repository.
 2. `scripts/audit_preprints.py fetch` downloads full-text XML from Europe PMC. `scan` runs the detector (`scripts/detector.py`) on the Methods section and writes `public/reports.json`.
 3. `scripts/citation_descendants.py` lists the papers citing each report (OpenAlex) and runs the same detector on their Methods (Europe PMC full text) to find those naming the same line: `public/descendants.json`, human labels in `data/descendants_review.csv`. `scripts/literature_trend.py` counts yearly Europe PMC mentions of SMMC-7721 and HL-7702 per 100,000 records: `public/literature_trend.json`.
-4. `scripts/census.py` searches every database line in the NCBI PMC open-access subset (2025-2026) and runs the same frozen engine on each Methods section: `public/census.json`, an absolute count of engine detections (a lower bound). Its precision comes only from the human labels of `data/census_sample_30.csv`.
-5. The Next.js site reads only the generated JSON in `public/`. No scan runs on request.
+4. `scripts/census.py` searches every database line in the NCBI PMC open-access subset (2025-2026) and runs the same frozen engine on each Methods section. It would write `public/census.json`, an absolute count of engine detections (a lower bound) whose precision would come only from the human labels of `data/census_sample_30.csv`. **That file is not published yet, so the site shows no census figure.**
+5. The ledger pages read only the generated JSON in `public/`; no scan runs when a page loads. A paper checked on request (check bar or API) runs the same frozen engine once, in a Python serverless function (`api/engine.py`, about 1 to 40 s depending on the source), and the result is stored. Nothing on request is human-reviewed.
+
+**Engine versions.** Production uses engine v2 (`scripts/detector.py`). Engine v3 (`scripts/detector_v3.py`, `docs/ENGINE_V3.md`) fixes the measured v2 errors and was evaluated on a fresh blind sample: precision 49/53 against 48/52 for v2. The difference is one paper, too small to claim an improvement, so v2 stays in production for this submission (`scripts/evaluate_v3.py`, `data/validation_metrics_v3.json`).
 6. Weekly update: every Monday the scheduled job in `.github/workflows/ci.yml` runs `scripts/weekly_update.py`. It reads the papers first published in the last 8 days (Europe PMC: open-access journal articles and bioRxiv/medRxiv preprints with full text, top-ranked results, capped per run) with the same frozen engine, and adds the flagged ones to `public/reports.json` as "Weekly automatic scan, not human-reviewed". It never changes the statistics above, and never re-adds a ledger paper, a human-labelled false positive or a tuning paper (`data/tuning_ids.json`). Production is deployed by CLI: the job redeploys only when the repository variable `WEEKLY_DEPLOY` is `true` and the Vercel secrets are set.
 
 ## For editors: public API and open data
@@ -54,6 +67,18 @@ Each answer carries the verdict, the findings with their Methods sentences and s
 ## E-mail to authors: disabled
 
 CellLedger never sends e-mail (decision of 13 December 2026, `SENDING_DISABLED` in `lib/mail/policy.ts`). The report page and the reviewer dashboard only prepare a polite draft to copy, shown next to the measured false-positive rate. Whoever sends it reads the paper first.
+
+## Limits
+
+- Only the Methods section is scanned. Europe PMC has full text for a small share of preprints, so most detections are in journal articles, not preprints (`docs/INCIDENT_01_FAUX_POSITIFS.md`).
+- A detection is a candidate for a human, not proof of contamination. Precision was measured by one labeller; recall is not measured.
+- Mentions are not uses: literature counts on the site count papers that name a line.
+- Data is refreshed by an offline scan (and a weekly job), not in real time.
+- The ICLAC-derived fields are redistributed under CC BY-NC-ND 4.0 with attribution; permission request pending (see Sources).
+
+## Run locally
+
+Needs Node and Python 3. Copy `.env.example` to `.env.local` and fill only what you use (admin and storage variables are optional; e-mail stays disabled).
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt  # requirements.txt = deployed engine only
