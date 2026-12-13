@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { lineNames } from "@/components/ledger/LedgerRow";
 import { LedgerTable, type TableRow } from "@/components/ledger/LedgerTable";
 import { DataState } from "@/components/ui/DataState";
-import { sourceLabel } from "@/lib/copy";
+import { ON_DEMAND, pdfServer, sourceLabel } from "@/lib/copy";
 import { cleanTitle, formatStamp, plural } from "@/lib/format";
 import { loadMergedReports } from "@/lib/audits/merged";
 import { countedFindings, flagged } from "@/lib/reports";
@@ -41,6 +41,12 @@ function toRow(x: Report): TableRow {
     citedAt: oa?.retrieved_at ?? null,
     targeted: (x.selection ?? "").startsWith("targeted"),
     onDemand: x.origin === "on_demand",
+    // text source of an on-demand report, shown as a badge ("Source: bioRxiv PDF (auto-extracted)")
+    sourceNote:
+      x.origin !== "on_demand" ? null
+      : pdfServer(x) ? ON_DEMAND.pdfSourceBadge(pdfServer(x)!)
+      : x.analysed_version === "published" ? ON_DEMAND.publishedBadge
+      : null,
   };
 }
 

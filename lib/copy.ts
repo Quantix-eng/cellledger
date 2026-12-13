@@ -124,7 +124,21 @@ export const ON_DEMAND = {
   pdfNotice:
     "Private report from an uploaded PDF. Only the Methods text read in your browser was analysed; the PDF itself was never uploaded. The text cannot be verified against the published paper, so this report is not listed in the ledger. Anyone with this link can open it. It is deleted after 30 days.",
   checkedOn: "Checked on",
+  // Where the analysed text came from (on-demand reports only)
+  pdfSourceBadge: (server: string) => `Source: ${server} PDF (auto-extracted)`,
+  pdfSourceNotice: (server: string) =>
+    `The Methods text was extracted automatically from the public ${server} PDF of this preprint, because it has no full text in PubMed Central or Europe PMC. The PDF was read in memory and not stored. Extraction from a PDF can split words or lines. The precision shown on the Method page was measured on Methods sections read from XML full text, not from PDFs.`,
+  publishedBadge: "Published version analyzed (via PMC)",
+  publishedNotice: (preprintDoi: string) =>
+    `You submitted the preprint ${preprintDoi}. Its published version is in PubMed Central, so that version was analysed instead. Its Methods may differ from the preprint's.`,
+  textSource: "Text read from",
+  submittedPreprint: "Submitted preprint",
+  publishedVersion: "Published version",
 };
+
+/** "bioRxiv" for "bioRxiv PDF", null when the text did not come from a PDF. */
+export const pdfServer = (r: { fulltext_source?: string | null }) =>
+  r.fulltext_source && / PDF$/.test(r.fulltext_source) ? r.fulltext_source.replace(/ PDF$/, "") : null;
 
 export const REPORT = {
   eyebrow: "Cell-line integrity report",

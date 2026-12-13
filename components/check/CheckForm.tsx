@@ -28,8 +28,8 @@ function lookup(index: IndexEntry[], ref: PaperRef) {
 type AuditFailure = { ok: false; message: string; status: number; code: string; retryable: boolean; paperUrl?: string };
 
 // Codes where the paper cannot be read from PMC / Europe PMC: the PDF is the way forward.
-const PDF_CODES = new Set(["no_open_fulltext", "not_found", "not_indexed", "no_methods"]);
-const PAPER_URL = /^https:\/\/(doi\.org|pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|europepmc\.org)\//;
+const PDF_CODES = new Set(["no_open_fulltext", "not_found", "not_indexed", "no_methods", "pdf_unavailable"]);
+const PAPER_URL = /^https:\/\/(doi\.org|pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|europepmc\.org|www\.biorxiv\.org|www\.medrxiv\.org)\//;
 
 // The server answers {error, code, retryable} with a clear message. Anything else (a platform timeout page,
 // a dropped connection) is turned into a plain sentence here, so the visitor never sees raw output.
@@ -137,7 +137,7 @@ export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string |
     setPending(true);
     setOutcome({
       kind: "analysing",
-      what: "Finding the full text (PubMed Central, then Europe PMC) and reading its Methods section. Usually a few seconds; a preprint can take up to a minute.",
+      what: "Finding the full text (PubMed Central, bioRxiv / medRxiv, Europe PMC) and reading its Methods section. Usually a few seconds.",
     });
     const ans = await postAudit({ input: raw });
     if (!ans.ok) {
@@ -264,7 +264,9 @@ export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string |
                 )}
                 {outcome.suggestPdf && outcome.paperUrl && (
                   <a href={outcome.paperUrl} target="_blank" rel="noopener noreferrer" className="link text-brand-strong">
-                    Open the paper to download its PDF
+                    {/\.pdf$/i.test(outcome.paperUrl)
+                      ? `Download the PDF from ${/medrxiv/i.test(outcome.paperUrl) ? "medRxiv" : "bioRxiv"}`
+                      : "Open the paper to download its PDF"}
                   </a>
                 )}
               </span>

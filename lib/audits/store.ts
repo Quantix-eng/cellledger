@@ -55,9 +55,11 @@ export async function getLiveReport(id: string): Promise<Report | null> {
   return null;
 }
 
-export const identifierKeys = (r: Pick<Report, "doi" | "pmid" | "pmcid" | "europepmc_id">) =>
+export const identifierKeys = (r: Pick<Report, "doi" | "pmid" | "pmcid" | "europepmc_id" | "preprint_doi">) =>
   [
     r.doi ? `doi:${r.doi.toLowerCase()}` : null,
+    // a preprint answered with its published version: the preprint DOI must open the same report
+    r.preprint_doi ? `doi:${r.preprint_doi.toLowerCase()}` : null,
     r.pmid ? `pmid:${r.pmid}` : null,
     r.pmcid ? `pmcid:${r.pmcid.toUpperCase()}` : null,
     r.europepmc_id && /^PPR/i.test(r.europepmc_id) ? `ppr:${r.europepmc_id.toUpperCase()}` : null,
@@ -110,7 +112,9 @@ export async function withAuditLock<T>(key: string, fn: () => Promise<T>): Promi
 // A paper with no open full text (or not indexed yet) gives the same answer for hours. Remembering it answers
 // a second try at once and without using the visitor's quota. Source errors (slow, down) are never kept.
 export type KnownFailure = { status: number; error: string; code: string; paper_url?: string };
-const FAIL_KEY = (key: string) => `cellledger:audit-fail:${key}`;
+// v2 (2026-12-13): bioRxiv/medRxiv PDFs and published versions are now read, so failures remembered by the
+// previous fetcher ("no open full text") must not answer for it.
+const FAIL_KEY = (key: string) => `cellledger:audit-fail:v2:${key}`;
 export const FAILURE_TTL_S: Record<string, number> = {
   no_open_fulltext: 24 * 3600,
   no_methods: 24 * 3600,

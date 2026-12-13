@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { docTypeLabel, europepmcUrl, METHODS_STATUS, ON_DEMAND, REPORT, SELECTION } from "@/lib/copy";
+import { docTypeLabel, europepmcUrl, METHODS_STATUS, ON_DEMAND, pdfServer, REPORT, SELECTION } from "@/lib/copy";
 import { formatDate, formatStamp, plural } from "@/lib/format";
 import type { Report } from "@/lib/schemas";
 import { CitationExposure } from "./CitationExposure";
@@ -32,6 +32,17 @@ export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string 
           {rep.europepmc_id && (
             <Fact label="Full text">
               <a className="link" href={europepmcUrl(rep.europepmc_id)}>Europe PMC {rep.pmcid ?? rep.europepmc_id}</a>
+            </Fact>
+          )}
+          {rep.fulltext_source && <Fact label={ON_DEMAND.textSource}>{pdfServer(rep) ? ON_DEMAND.pdfSourceBadge(pdfServer(rep)!).replace(/^Source: /, "") : rep.fulltext_source}</Fact>}
+          {rep.preprint_doi && (
+            <Fact label={ON_DEMAND.submittedPreprint}>
+              <a className="link break-all font-mono text-[13px]" href={`https://doi.org/${rep.preprint_doi}`}>{rep.preprint_doi}</a>
+            </Fact>
+          )}
+          {rep.published_doi && (
+            <Fact label={ON_DEMAND.publishedVersion}>
+              <a className="link break-all font-mono text-[13px]" href={`https://doi.org/${rep.published_doi}`}>{rep.published_doi}</a>
             </Fact>
           )}
           <CitationExposure oa={rep.openalex} />

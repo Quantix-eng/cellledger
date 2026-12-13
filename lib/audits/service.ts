@@ -36,7 +36,7 @@ const err = (status: number, error: string, extra: ErrExtra = {}): AuditResult =
 });
 
 // Links the engine builds for "open the paper and download its PDF". Only these sites are passed on.
-const PAPER_URL = /^https:\/\/(doi\.org|pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|europepmc\.org)\/[^\s"<>]{1,250}$/;
+const PAPER_URL = /^https:\/\/(doi\.org|pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|europepmc\.org|www\.biorxiv\.org|www\.medrxiv\.org)\/[^\s"<>]{1,250}$/;
 const safePaperUrl = (u: unknown) => (typeof u === "string" && PAPER_URL.test(u) ? u : undefined);
 
 const PDF_LIMITS = { maxBlocks: 3000, maxTotalChars: 400_000, maxTitle: 160 };
@@ -131,6 +131,7 @@ export async function auditFromInput(input: unknown, ip: string): Promise<AuditR
       if (!rep) return err(502, "The analysis engine returned a report that did not pass validation, so it was not saved.");
       // The engine must answer for the paper that was asked for, otherwise nothing is stored.
       const keys = identifierKeys(rep);
+      // (identifierKeys includes preprint_doi: a preprint answered with its published version is accepted)
       if (!keys.includes(refKey(ref)) && !(ref.kind === "ppr" && rep.europepmc_id?.toUpperCase() === ref.value)) {
         return err(502, "The analysis engine answered for a different paper, so the report was not saved.");
       }

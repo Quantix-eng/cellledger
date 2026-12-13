@@ -51,3 +51,22 @@ test("pageText glues a ligature fragment but keeps real word gaps", () => {
   ]);
   assert.equal(txt, "STR profiling");
 });
+
+// Same cases as tests/test_pdf_methods.py: the browser and the server must cut the same Methods section.
+import { readFileSync } from "node:fs";
+import { stripLineNumbers } from "./pdf-methods.ts";
+
+const shared = JSON.parse(readFileSync(new URL("../tests/fixtures/pdf_methods_cases.json", import.meta.url), "utf8")) as {
+  cases: { name: string; text: string; expected: string[] }[];
+};
+
+test("shared cases with the Python extractor (line numbers, headings)", () => {
+  for (const c of shared.cases) assert.deepEqual(methodsFromText(c.text).map((b) => b.text), c.expected, c.name);
+});
+
+test("line numbers are removed only when the whole text is numbered", () => {
+  const short = "Methods\n12 cells\n13 more\nResults";
+  assert.equal(stripLineNumbers(short), short);
+  const pages = [...Array.from({ length: 15 }, (_, i) => `${i + 1} line text`), ...Array.from({ length: 15 }, (_, i) => `${i + 1} line text`)];
+  assert.ok(stripLineNumbers(pages.join("\n")).split("\n").every((l) => l === "line text"));
+});

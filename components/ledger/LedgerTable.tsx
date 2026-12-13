@@ -25,6 +25,7 @@ export type TableRow = {
   citedAt: string | null;
   targeted: boolean;
   onDemand: boolean;
+  sourceNote?: string | null;
 };
 
 const FILTERABLE = SEVERITIES.filter((s) => s !== "none" && s !== "info").reverse();
@@ -280,6 +281,7 @@ export function LedgerTable({ rows }: { rows: TableRow[] }) {
                   <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">
                     <span>{r.source}</span>
                     {r.onDemand && <span title={ON_DEMAND.publicNotice}>· {ON_DEMAND.badge}, not human-reviewed</span>}
+                    {r.sourceNote && <span>· {r.sourceNote}</span>}
                     {r.strClaim && <span className="text-sev-critical">· STR contradiction to verify</span>}
                     {r.idCheck && <span>· identity to confirm</span>}
                   </span>

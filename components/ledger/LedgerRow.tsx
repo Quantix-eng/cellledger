@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
 import Link from "next/link";
-import { ON_DEMAND, STATUS, sourceLabel } from "@/lib/copy";
+import { ON_DEMAND, pdfServer, STATUS, sourceLabel } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
 import type { Report } from "@/lib/schemas";
 import { SeverityMark } from "./SeverityMark";
@@ -32,6 +32,12 @@ export function LedgerRow({ report, contacted = false }: { report: Report; conta
           <span>· {contacted ? STATUS.contacted : STATUS.detected}</span>
           {report.origin === "on_demand" && (
             <span title={ON_DEMAND.publicNotice} className="rounded-md border border-brand/30 bg-brand-soft px-1.5 py-0.5 text-brand-strong">{ON_DEMAND.badge}</span>
+          )}
+          {report.origin === "on_demand" && pdfServer(report) && (
+            <span className="rounded-md border border-rule bg-paper px-1.5 py-0.5">{ON_DEMAND.pdfSourceBadge(pdfServer(report)!)}</span>
+          )}
+          {report.origin === "on_demand" && report.analysed_version === "published" && (
+            <span className="rounded-md border border-rule bg-paper px-1.5 py-0.5">{ON_DEMAND.publishedBadge}</span>
           )}
         </div>
       </div>

@@ -33,6 +33,8 @@ class Fake:
 
     def __call__(self, url, params=None, retries=3, timeout=40, as_json=False):
         self.calls.append(url)
+        if "api.biorxiv.org" in url:
+            return {"collection": []}  # by default: not a bioRxiv / medRxiv preprint (RxivFake says otherwise)
         for key, ans in (("idconv", self.idconv), ("efetch", self.efetch), ("/search", self.search),
                          ("fullTextXML", self.fulltext)):
             if key in url:
@@ -154,3 +156,150 @@ class Body(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ----------------------------------------------------------------------------- bioRxiv / medRxiv
+PDF_TEXT = "Intro\nx\n\nMaterials and Methods\nSMMC-7721 cells (Cell Bank, Shanghai) were cultured.\n\nResults\ny"
+
+
+def rxiv(published="NA", doi="10.1101/763581", server="bioRxiv"):
+    return {"collection": [{"doi": doi, "version": "1", "title": "A preprint", "date": "2019-09-09", "license": "cc_by",
+                            "published": published, "server": server}]}
+
+
+class RxivFake(Fake):
+    def __init__(self, details=None, **kw):
+        super().__init__(**kw)
+        self.details = details
+
+    def __call__(self, url, params=None, retries=3, timeout=40, as_json=False):
+        if "api.biorxiv.org" in url:
+            self.calls.append(url)
+            return self.details(url) if callable(self.details) else self.details
+        return super().__call__(url, params, retries, timeout, as_json)
+
+
+def run_rxiv(fake, value="10.1101/763581", pdf=None, pdf_error=None, kind="doi"):
+    calls = []
+
+    def fetch_pdf(url):
+        calls.append(url)
+        if pdf_error:
+            raise pf.PdfUnavailable(pdf_error)
+        return b"%PDF-1.5 fake"
+
+    with mock.patch.object(ap, "http_get", fake), mock.patch.object(pf, "fetch_pdf", fetch_pdf), \
+            mock.patch.object(ap, "pdf_text", return_value=pdf or PDF_TEXT), \
+            mock.patch.object(ap, "openalex_attention", return_value=None):
+        s, body = E.run({"kind": kind, "value": value})
+    return s, body, calls
+
+
+class Rxiv(unittest.TestCase):
+    def test_preprint_pdf_is_read_when_no_full_text_elsewhere(self):
+        f = RxivFake(details=rxiv(), idconv=idconv(doi="10.1101/763581"))
+        s, rep, pdfs = run_rxiv(f)
+        self.assertEqual(s, 200, rep)
+        self.assertEqual((rep["fulltext_source"], rep["analysed_version"], rep["doi"], rep["doc_type"], rep["server"]),
+                         ("bioRxiv PDF", "preprint", "10.1101/763581", "preprint", "bioRxiv"))
+        self.assertEqual(pdfs, ["https://www.biorxiv.org/content/10.1101/763581v1.full.pdf"])
+        self.assertEqual(rep["findings"][0]["cell_line"], "SMMC-7721")
+        self.assertFalse(f.used("/search"))  # Europe PMC not needed
+
+    def test_published_version_in_pmc_wins(self):
+        def conv(url):
+            return url
+        f = RxivFake(details=rxiv(published="10.1038/s41598-019-47757-6"), efetch=jats("HeLa cells were purchased from ATCC.", doi="10.1038/s41598-019-47757-6"))
+        f.idconv = None
+        answers = {"10.1101/763581": idconv(doi="10.1101/763581"), "10.1038/s41598-019-47757-6": idconv("PMC7", doi="10.1038/s41598-019-47757-6")}
+        base = f.__call__
+
+        def call(url, params=None, retries=3, timeout=40, as_json=False):
+            if "idconv" in url:
+                f.calls.append(url)
+                return answers[params["ids"]]
+            return base(url, params, retries, timeout, as_json)
+        s, rep, pdfs = run_rxiv(call)
+        self.assertEqual(s, 200, rep)
+        self.assertEqual((rep["analysed_version"], rep["preprint_doi"], rep["doi"], rep["fulltext_source"]),
+                         ("published", "10.1101/763581", "10.1038/s41598-019-47757-6", "NCBI PMC"))
+        self.assertEqual(pdfs, [])
+
+    def test_refused_pdf_gives_guided_upload_with_the_direct_link(self):
+        f = RxivFake(details=rxiv(), idconv=idconv(doi="10.1101/763581"), search=search(PPR_NO_TEXT))
+        s, body, pdfs = run_rxiv(f, pdf_error="HTTP 403")
+        self.assertEqual((s, body["code"], body["retryable"]), (422, "pdf_unavailable", False))
+        self.assertEqual(body["paper_url"], "https://www.biorxiv.org/content/10.1101/763581v1.full.pdf")
+        self.assertEqual(len(pdfs), 1)  # one request, never retried
+
+    def test_refused_pdf_falls_back_to_europe_pmc_xml(self):
+        ppr = {**PPR_TEXT, "doi": "10.1101/763581"}
+        f = RxivFake(details=rxiv(), idconv=idconv(doi="10.1101/763581"), search=search(ppr), fulltext=jats("HeLa cells were purchased from ATCC."))
+        s, rep, _ = run_rxiv(f, pdf_error="HTTP 403")
+        self.assertEqual((s, rep["fulltext_source"]), (200, "Europe PMC"))
+
+    def test_pdf_without_methods_heading(self):
+        f = RxivFake(details=rxiv(), idconv=idconv(doi="10.1101/763581"), search=search(PPR_NO_TEXT))
+        s, body, _ = run_rxiv(f, pdf="Just an abstract.\nNothing else.")
+        self.assertEqual((s, body["code"]), (422, "no_methods"))
+        self.assertTrue(body["paper_url"].endswith(".full.pdf"))
+
+    def test_medrxiv_doi_under_10_64898(self):
+        def details(url):
+            return rxiv(doi="10.64898/2026.07.01.26356511", server="medRxiv") if "/medrxiv/" in url else {"collection": []}
+        f = RxivFake(details=details, idconv=idconv(doi="10.64898/2026.07.01.26356511"))
+        s, rep, pdfs = run_rxiv(f, value="10.64898/2026.07.01.26356511")
+        self.assertEqual((s, rep["fulltext_source"]), (200, "medRxiv PDF"))
+        self.assertTrue(pdfs[0].startswith("https://www.medrxiv.org/content/10.64898/2026.07.01.26356511v1"))
+
+    def test_europe_pmc_preprint_id_uses_the_pdf_too(self):
+        ppr = {**PPR_NO_TEXT, "id": "PPR91816", "doi": "10.1101/763581"}
+        f = RxivFake(details=rxiv(), search=search(ppr))
+        s, rep, _ = run_rxiv(f, value="PPR91816", kind="ppr")
+        self.assertEqual((s, rep["europepmc_id"], rep["fulltext_source"]), (200, "PPR91816", "bioRxiv PDF"))
+
+    def test_journal_doi_under_10_1101_is_not_a_preprint(self):
+        f = RxivFake(details={"collection": []}, idconv=idconv(doi="10.1101/gad.1"), search=search())
+        s, body, pdfs = run_rxiv(f, value="10.1101/gad.1")
+        self.assertEqual((s, pdfs), (404, []))
+
+
+class FetchPdf(unittest.TestCase):
+    def test_a_refusal_is_not_retried(self):
+        import urllib.error
+        n = []
+
+        def urlopen(req, timeout=None):
+            n.append(req.full_url)
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+        with mock.patch.object(pf.urllib.request, "urlopen", urlopen):
+            with self.assertRaises(pf.PdfUnavailable):
+                pf.fetch_pdf("https://www.biorxiv.org/content/10.1101/1v1.full.pdf")
+        self.assertEqual(len(n), 1)
+
+    def test_honest_user_agent(self):
+        seen = {}
+
+        class R:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def geturl(self): return "https://www.biorxiv.org/x.pdf"
+            def read(self, n): return b"%PDF-1.5 ..."
+
+        def urlopen(req, timeout=None):
+            seen.update(req.headers)
+            return R()
+        with mock.patch.object(pf.urllib.request, "urlopen", urlopen):
+            self.assertTrue(pf.fetch_pdf("https://www.biorxiv.org/x.pdf").startswith(b"%PDF"))
+        self.assertEqual(seen.get("User-agent"), ap.UA)
+        self.assertNotIn("Cookie", seen)
+
+    def test_challenge_page_with_200_is_refused(self):
+        class R:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def geturl(self): return "https://www.biorxiv.org/x.pdf"
+            def read(self, n): return b"<!DOCTYPE html><title>Just a moment...</title>"
+        with mock.patch.object(pf.urllib.request, "urlopen", lambda req, timeout=None: R()):
+            with self.assertRaises(pf.PdfUnavailable):
+                pf.fetch_pdf("https://www.biorxiv.org/x.pdf")

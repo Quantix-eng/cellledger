@@ -7,14 +7,55 @@ export type MethodsBlock = { section: "Methods"; text: string; kind: "p" };
 
 export const PDF_LIMITS = { maxBytes: 30 * 1024 * 1024, maxPages: 60 } as const;
 
-const START =
-  /^\s*(?:\d+[.)]?\s*)?(materials and methods|methods and materials|methods|experimental procedures|experimental methods|star methods)\s*$/gim;
-const END =
-  /^\s*(?:\d+[.)]?\s*)?(results|results and discussion|discussion|references|acknowledg(?:e)?ments|conclusions?|data availability)\s*$/gim;
+// Same lists as _PDF_HEAD / _PDF_TAIL in scripts/audit_preprints.py (widened 2026-12-13 after bioRxiv PDFs
+// with "Materials and Protocols" and margin line numbers failed).
+const HEAD =
+  "materials? (?:and|&) methods|methods (?:and|&) materials?|materials? (?:and|&) protocols|" +
+  "methods (?:and|&) protocols|(?:patients|subjects|participants) (?:and|&) methods|methods|" +
+  "experimental procedures?|experimental methods|experimental section|methodology|online methods|" +
+  "star\\s*\\u2605?\\s*methods";
+const TAIL =
+  "results|results (?:and|&) discussion|discussion|references|bibliography|acknowledg(?:e)?ments?|" +
+  "conclusions?|data availability(?: statement)?|author contributions?|funding|competing interests?|" +
+  "conflicts? of interests?|figure legends|supplementary (?:information|materials?|figures?)";
+const START = new RegExp(`^\\s*(?:\\d+[.)]?\\s*)?(?:${HEAD})\\s*[.:]?\\s*$`, "gim");
+const END = new RegExp(`^\\s*(?:\\d+[.)]?\\s*)?(?:${TAIL})\\s*[.:]?\\s*$`, "gim");
 
 const ws = (s: string) => s.replace(/\s+/g, " ").trim();
 
-export function methodsFromText(text: string): MethodsBlock[] {
+const LEAD_NUM = /^\s*(\d{1,4})(?:\s+|$)/;
+const TRAIL_NUM = /(?:^|\s+)(\d{1,4})\s*$/;
+
+/** Numbers at one edge of the lines look like manuscript line numbers (mirror of _numbered in Python). */
+function numbered(nums: (number | null)[]) {
+  const vals = nums.filter((n): n is number => n !== null);
+  if (vals.length < 20 || vals.length < 0.5 * nums.length) return false;
+  let steps = 0;
+  for (let i = 1; i < vals.length; i++) if (vals[i] - vals[i - 1] >= 1 && vals[i] - vals[i - 1] <= 3) steps++;
+  return steps >= 0.6 * (vals.length - 1);
+}
+
+/** Removes margin line numbers when the whole text is line-numbered (mirror of strip_line_numbers). */
+export function stripLineNumbers(text: string): string {
+  const lines = text.split("\n");
+  const body = lines.filter((l) => l.trim());
+  const lead = body.map((l) => (LEAD_NUM.exec(l) ? Number(LEAD_NUM.exec(l)![1]) : null));
+  const trail = body.map((l) => (TRAIL_NUM.exec(l) ? Number(TRAIL_NUM.exec(l)![1]) : null));
+  const doLead = numbered(lead);
+  const doTrail = numbered(trail);
+  if (!doLead && !doTrail) return text;
+  return lines
+    .map((l) => {
+      let x = l;
+      if (doLead) x = x.replace(LEAD_NUM, "");
+      if (doTrail) x = x.replace(TRAIL_NUM, "");
+      return x;
+    })
+    .join("\n");
+}
+
+export function methodsFromText(raw: string): MethodsBlock[] {
+  const text = stripLineNumbers(raw);
   const starts = [...text.matchAll(START)];
   if (starts.length === 0) return [];
   const first = starts.length === 1 ? starts[0] : starts[starts.length - 1];

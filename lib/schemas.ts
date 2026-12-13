@@ -79,7 +79,11 @@ export const report = z.object({
   // checks run by a visitor on the site: "on_demand" (DOI / PMID / link, text fetched by the server) and
   // "on_demand_pdf" (Methods text read in the visitor's browser: not verifiable, kept private).
   origin: z.enum(["scan", "on_demand", "on_demand_pdf"]).nullish(),
-  fulltext_source: z.string().nullish(), // where an on-demand report got the text: "NCBI PMC" | "Europe PMC"
+  fulltext_source: z.string().nullish(), // on-demand text source: "NCBI PMC" | "Europe PMC" | "bioRxiv PDF" | "medRxiv PDF"
+  // "published": the visitor submitted a preprint (preprint_doi) and its published version in PMC was analysed.
+  analysed_version: z.enum(["preprint", "published"]).nullish(),
+  preprint_doi: z.string().nullish(),
+  published_doi: z.string().nullish(), // a preprint analysed as such whose published version exists (not in PMC)
   added_at: z.string().nullish(), // ISO time the on-demand report was added to the database
   stats: z.object({ sentences: z.number(), str_claims: z.number(), engine: z.string() }).partial(),
   openalex: openalex.nullish(),

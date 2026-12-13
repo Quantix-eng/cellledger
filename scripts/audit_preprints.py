@@ -734,13 +734,56 @@ def cmd_lookup(a):
         sys.exit(1)
 
 
-PDF_START = re.compile(r"^\s*(?:\d+[.)]?\s*)?(materials and methods|methods and materials|methods|"
-                       r"experimental procedures|experimental methods|star methods)\s*$", re.I | re.M)
-PDF_END = re.compile(r"^\s*(?:\d+[.)]?\s*)?(results|results and discussion|discussion|references|"
-                     r"acknowledg(?:e)?ments|conclusions?|data availability)\s*$", re.I | re.M)
+# Methods headings in text extracted from a PDF. Mirrored in lib/pdf-methods.ts (browser): change both.
+# 2026-12-13: wider list (singular "Material", "& ", protocols, patients/subjects, methodology, online methods)
+# after bioRxiv PDFs failed on "Materials and Protocols"; more end headings so Methods stops earlier.
+_PDF_HEAD = (r"materials? (?:and|&) methods|methods (?:and|&) materials?|materials? (?:and|&) protocols|"
+             r"methods (?:and|&) protocols|(?:patients|subjects|participants) (?:and|&) methods|methods|"
+             r"experimental procedures?|experimental methods|experimental section|methodology|online methods|"
+             r"star\s*\u2605?\s*methods")
+_PDF_TAIL = (r"results|results (?:and|&) discussion|discussion|references|bibliography|acknowledg(?:e)?ments?|"
+             r"conclusions?|data availability(?: statement)?|author contributions?|funding|competing interests?|"
+             r"conflicts? of interests?|figure legends|supplementary (?:information|materials?|figures?)")
+PDF_START = re.compile(rf"^\s*(?:\d+[.)]?\s*)?(?:{_PDF_HEAD})\s*[.:]?\s*$", re.I | re.M)
+PDF_END = re.compile(rf"^\s*(?:\d+[.)]?\s*)?(?:{_PDF_TAIL})\s*[.:]?\s*$", re.I | re.M)
+
+_LEAD_NUM = re.compile(r"^\s*(\d{1,4})(?:\s+|$)")
+_TRAIL_NUM = re.compile(r"(?:^|\s+)(\d{1,4})\s*$")
+
+
+def _numbered(nums):
+    """True when the numbers found at one edge of the lines look like manuscript line numbers:
+    present on most lines and mostly increasing by small steps (numbering may restart on each page)."""
+    vals = [n for n in nums if n is not None]
+    if len(vals) < 20 or len(vals) < 0.5 * len(nums):
+        return False
+    steps = sum(1 for a, b in zip(vals, vals[1:]) if 1 <= b - a <= 3)
+    return steps >= 0.6 * (len(vals) - 1)
+
+
+def strip_line_numbers(text):
+    """Removes the line numbers that preprint servers print in the margin (bioRxiv: "MATERIALS AND METHODS 19",
+    "14 Materials and Methods", "ATL 22 cell lines"). Only when the whole text is line-numbered, so a number that
+    belongs to a sentence ("at 37") is kept in ordinary PDFs."""
+    lines = text.split("\n")
+    body = [l for l in lines if l.strip()]
+    lead = [(_LEAD_NUM.match(l) and int(_LEAD_NUM.match(l).group(1))) for l in body]
+    trail = [(_TRAIL_NUM.search(l) and int(_TRAIL_NUM.search(l).group(1))) for l in body]
+    do_lead, do_trail = _numbered(lead), _numbered(trail)
+    if not (do_lead or do_trail):
+        return text
+    out = []
+    for l in lines:
+        if do_lead:
+            l = _LEAD_NUM.sub("", l, count=1)
+        if do_trail:
+            l = _TRAIL_NUM.sub("", l, count=1)
+        out.append(l)
+    return "\n".join(out)
 
 
 def methods_from_text(text):
+    text = strip_line_numbers(text)
     starts = list(PDF_START.finditer(text))
     if not starts:
         return []
@@ -751,6 +794,20 @@ def methods_from_text(text):
     if len(paras) <= 1:  # pypdf often has no blank lines: re-join lines
         paras = [ws(chunk)]
     return [{"section": "Methods", "text": p, "kind": "p"} for p in paras]
+
+
+def pdf_text(data, max_pages=60):
+    """Text of a PDF given as bytes (pypdf). ApiError 422 if it cannot be read."""
+    import io
+    from pypdf import PdfReader
+    from pypdf.errors import PdfReadError
+    try:
+        reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted:
+            raise ApiError(422, "Encrypted PDF.")
+        return "\n".join((pg.extract_text() or "") for pg in reader.pages[:max_pages])
+    except PdfReadError:
+        raise ApiError(422, "Unreadable PDF.")
 
 
 def cmd_pdf(a):

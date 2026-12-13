@@ -1,0 +1,47 @@
+{
+ "note": "Shared cases for methods_from_text (scripts/audit_preprints.py) and methodsFromText (lib/pdf-methods.ts). Both must return 'expected'. Regenerate only after reviewing the output.",
+ "cases": [
+  {
+   "name": "bioRxiv trailing line numbers (MATERIALS AND METHODS 19)",
+   "text": "Introduction sentence number 0 about hepatocytes. 1 \nIntroduction sentence number 1 about hepatocytes. 2 \nIntroduction sentence number 2 about hepatocytes. 3 \nIntroduction sentence number 3 about hepatocytes. 4 \nIntroduction sentence number 4 about hepatocytes. 5 \nIntroduction sentence number 5 about hepatocytes. 6 \nIntroduction sentence number 6 about hepatocytes. 7 \nIntroduction sentence number 7 about hepatocytes. 8 \nIntroduction sentence number 8 about hepatocytes. 9 \nIntroduction sentence number 9 about hepatocytes. 10 \nIntroduction sentence number 10 about hepatocytes. 11 \nIntroduction sentence number 11 about hepatocytes. 12 \nIntroduction sentence number 12 about hepatocytes. 13 \nIntroduction sentence number 13 about hepatocytes. 14 \nIntroduction sentence number 14 about hepatocytes. 15 \nIntroduction sentence number 15 about hepatocytes. 16 \nIntroduction sentence number 16 about hepatocytes. 17 \nIntroduction sentence number 17 about hepatocytes. 18 \nIntroduction sentence number 18 about hepatocytes. 19 \nIntroduction sentence number 19 about hepatocytes. 20 \nIntroduction sentence number 20 about hepatocytes. 21 \nIntroduction sentence number 21 about hepatocytes. 22 \nIntroduction sentence number 22 about hepatocytes. 23 \nIntroduction sentence number 23 about hepatocytes. 24 \nIntroduction sentence number 24 about hepatocytes. 25 \n 26 \nMATERIALS AND METHODS 27 \nCell lines were purchased from ATCC and authenticated by STR. ATL 28 \ncell lines were cultured at 37 °C. 29 \n 30 \nRESULTS 31 \nIt worked. 32 ",
+   "expected": [
+    "Cell lines were purchased from ATCC and authenticated by STR. ATL cell lines were cultured at 37 °C."
+   ]
+  },
+  {
+   "name": "leading line numbers (14 Materials and Methods)",
+   "text": "1 Introduction sentence number 0 about hepatocytes.\n2 Introduction sentence number 1 about hepatocytes.\n3 Introduction sentence number 2 about hepatocytes.\n4 Introduction sentence number 3 about hepatocytes.\n5 Introduction sentence number 4 about hepatocytes.\n6 Introduction sentence number 5 about hepatocytes.\n7 Introduction sentence number 6 about hepatocytes.\n8 Introduction sentence number 7 about hepatocytes.\n9 Introduction sentence number 8 about hepatocytes.\n10 Introduction sentence number 9 about hepatocytes.\n11 Introduction sentence number 10 about hepatocytes.\n12 Introduction sentence number 11 about hepatocytes.\n13 Introduction sentence number 12 about hepatocytes.\n14 Introduction sentence number 13 about hepatocytes.\n15 Introduction sentence number 14 about hepatocytes.\n16 Introduction sentence number 15 about hepatocytes.\n17 Introduction sentence number 16 about hepatocytes.\n18 Introduction sentence number 17 about hepatocytes.\n19 Introduction sentence number 18 about hepatocytes.\n20 Introduction sentence number 19 about hepatocytes.\n21 Introduction sentence number 20 about hepatocytes.\n22 Introduction sentence number 21 about hepatocytes.\n23 Introduction sentence number 22 about hepatocytes.\n24 Introduction sentence number 23 about hepatocytes.\n25 Introduction sentence number 24 about hepatocytes.\n26 Materials and Methods\n27 Patient samples\n28 L-02 cells were obtained from the Cell Bank.\n29 Results\n30 Done.",
+   "expected": [
+    "Patient samples L-02 cells were obtained from the Cell Bank."
+   ]
+  },
+  {
+   "name": "Materials and Protocols heading",
+   "text": "Intro\nText.\n\nMaterials and Protocols\nMice\nL-02 cells were cultured.\n\nResults\nx",
+   "expected": [
+    "Mice L-02 cells were cultured."
+   ]
+  },
+  {
+   "name": "singular Material and methods, with colon",
+   "text": "Intro\n\nMaterial and methods:\nHeLa cells were used.\n\nDiscussion\nx",
+   "expected": [
+    "HeLa cells were used."
+   ]
+  },
+  {
+   "name": "numbers in ordinary text are kept",
+   "text": "Methods\nCells were grown at\n37\ndegrees for 24\nhours.\n\nReferences\n1. x",
+   "expected": [
+    "Cells were grown at 37 degrees for 24 hours."
+   ]
+  },
+  {
+   "name": "ends at Author contributions",
+   "text": "Methods\nHEK293 cells were used.\n\nAuthor contributions\nA did B.",
+   "expected": [
+    "HEK293 cells were used."
+   ]
+  }
+ ]
+}

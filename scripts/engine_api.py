@@ -13,6 +13,7 @@ Payloads
   {"kind": "blocks", "title": "file.pdf", "blocks": [{"text": "..."}]}   audit Methods text sent by the browser
 Every error is {"error": "clear message", "status": 4xx|5xx, "code": "...", "retryable": bool, "paper_url"?}:
 invalid input is never a raw 500. Codes: invalid_input, not_found, not_indexed, no_open_fulltext, no_methods,
+pdf_unavailable (bioRxiv/medRxiv refused the PDF: paper_url is the direct PDF link for a guided upload),
 upstream_slow, upstream_error, engine_error.
 """
 import json
@@ -91,7 +92,11 @@ def audit_paper(kind, value):
                             paper_url=pf.paper_url_of(rec))
     rep = ap.build_report(rec, matcher())
     rep["doc_type"] = rec.get("doc_type")
-    rep["fulltext_source"] = rec.get("fulltext_source")
+    rep["fulltext_source"] = rec.get("fulltext_source")  # NCBI PMC | Europe PMC | bioRxiv PDF | medRxiv PDF
+    # "published": the visitor gave a preprint, its published version (in PMC) was analysed instead
+    rep["analysed_version"] = rec.get("analysed_version") or ("preprint" if rec.get("doc_type") == "preprint" else None)
+    rep["preprint_doi"] = rec.get("preprint_doi")
+    rep["published_doi"] = rec.get("published_doi")
     # OpenAlex gets what is left of the budget; it never fails the audit (status "unavailable" instead)
     ap.set_deadline(max(4, TOTAL_BUDGET_S - FETCH_BUDGET_S))
     rep["openalex"] = ap.openalex_attention(rep.get("doi"), rep.get("pmid"), rep.get("pmcid"))

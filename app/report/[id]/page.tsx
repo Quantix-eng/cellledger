@@ -9,7 +9,7 @@ import { PaperFacts } from "@/components/evidence/PaperFacts";
 import { Verdict } from "@/components/evidence/Verdict";
 import { lineNames } from "@/components/ledger/LedgerRow";
 import { DataState } from "@/components/ui/DataState";
-import { docTypeLabel, ON_DEMAND, REPORT } from "@/lib/copy";
+import { docTypeLabel, ON_DEMAND, pdfServer, REPORT } from "@/lib/copy";
 import { cleanTitle, formatDate } from "@/lib/format";
 import { getLiveReport } from "@/lib/audits/store";
 import { loadDescendants } from "@/lib/extras";
@@ -71,6 +71,18 @@ export default async function ReportPage({ params }: Props) {
           <p role="note" className="card mt-4 border-l-4 border-l-brand px-4 py-3 text-sm text-ink-2">
             <span className="font-medium text-ink">{rep.origin === "on_demand_pdf" ? ON_DEMAND.pdfBadge : ON_DEMAND.badge}.</span>{" "}
             {rep.origin === "on_demand_pdf" ? ON_DEMAND.pdfNotice : ON_DEMAND.publicNotice}
+          </p>
+        )}
+        {rep.origin === "on_demand" && pdfServer(rep) && (
+          <p role="note" className="card mt-3 border-l-4 border-l-sev-medium px-4 py-3 text-sm text-ink-2">
+            <span className="font-medium text-ink">{ON_DEMAND.pdfSourceBadge(pdfServer(rep)!)}.</span>{" "}
+            {ON_DEMAND.pdfSourceNotice(pdfServer(rep)!)}
+          </p>
+        )}
+        {rep.analysed_version === "published" && rep.preprint_doi && (
+          <p role="note" className="card mt-3 border-l-4 border-l-sev-medium px-4 py-3 text-sm text-ink-2">
+            <span className="font-medium text-ink">{ON_DEMAND.publishedBadge}.</span>{" "}
+            {ON_DEMAND.publishedNotice(rep.preprint_doi)}
           </p>
         )}
       </header>

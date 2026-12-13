@@ -14,6 +14,11 @@ The offline scan (audit_preprints.py cmd_scan) is unchanged: it still reads Euro
 Every failure is an AuditError with a stable `code` the web page maps to an action (upload PDF, retry...).
 """
 import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 
 import audit_preprints as ap
@@ -174,8 +179,11 @@ def epmc_find(kind, value):
     return res[0] if res else None
 
 
-def epmc_record(kind, value, matcher):
-    r = epmc_find(kind, value)
+_NOT_SEARCHED = object()
+
+
+def epmc_record(kind, value, matcher, found=_NOT_SEARCHED):
+    r = epmc_find(kind, value) if found is _NOT_SEARCHED else found
     ids = {"doi": value if kind == "doi" else None, "pmid": value if kind == "pmid" else None,
            "pmcid": value if kind == "pmcid" else None, "ppr": value if kind == "ppr" else None}
     if r is None:
@@ -215,9 +223,135 @@ def epmc_record(kind, value, matcher):
     return rec
 
 
+# ----------------------------------------------------------------------------- bioRxiv / medRxiv
+# Most preprints have no full text in Europe PMC (inEPMC = N). bioRxiv's XML and HTML pages are behind a
+# Cloudflare bot challenge, which CellLedger never bypasses; the versioned PDF is served to a plain request
+# (measured 2026-12-13: 200, 2-4 MB, 1.3-4 s; medRxiv answered 403). Rules agreed with the user 2026-12-13:
+# one honest request (identified User-Agent, no cookies, no browser emulation), stop at the first refusal
+# (no retry), the PDF is read in memory and never stored; only the report (with the quoted sentence) is kept.
+# On refusal the visitor gets the direct PDF link to download it and drop it on the page (guided upload).
+RXIV_API = "https://api.biorxiv.org/details/{server}/{doi}"
+RXIV_SITE = {"biorxiv": ("bioRxiv", "https://www.biorxiv.org"), "medrxiv": ("medRxiv", "https://www.medrxiv.org")}
+RXIV_DOI = re.compile(r"^10\.(1101|64898)/")
+MAX_PDF_BYTES = 40 * 1024 * 1024
+
+
+class PdfUnavailable(Exception):
+    pass
+
+
+def rxiv_details(doi):
+    """Latest version of a bioRxiv / medRxiv preprint from the official API, or None if it is not one."""
+    if not RXIV_DOI.match(doi):
+        return None
+    # both servers use 10.1101 and, since 2025-2026, 10.64898; medRxiv suffixes have 8 digits
+    servers = ["medrxiv", "biorxiv"] if re.search(r"\.\d{8}$", doi) else ["biorxiv", "medrxiv"]
+    for server in servers:
+        try:
+            d = ap.http_get(RXIV_API.format(server=server, doi=doi), retries=2, timeout=8, as_json=True)
+        except ap.ApiError:
+            continue
+        coll = [c for c in (d or {}).get("collection") or [] if (c.get("doi") or "").lower() == doi]
+        if not coll:
+            continue
+        coll.sort(key=lambda c: int(c.get("version") or 0))
+        last = coll[-1]
+        published = (last.get("published") or "").strip().lower()
+        name, site = RXIV_SITE[server]
+        return {"server": name, "site": site, "version": int(last.get("version") or 1),
+                "title": ap.ws(last.get("title") or ""), "date": coll[0].get("date"), "license": last.get("license"),
+                "published": published if published.startswith("10.") else None}
+    return None
+
+
+def fetch_pdf(url):
+    """One plain GET. PdfUnavailable on any refusal, error or non-PDF answer: never retried."""
+    left = None if ap._DEADLINE[0] is None else ap._DEADLINE[0] - time.monotonic()
+    if left is not None and left < 5:
+        raise PdfUnavailable("no time left")
+    req = urllib.request.Request(url, headers={"User-Agent": ap.UA, "Accept": "application/pdf"})
+    try:
+        with urllib.request.urlopen(req, timeout=25 if left is None else min(25, left - 2)) as r:
+            final = urllib.parse.urlsplit(r.geturl()).hostname or ""
+            if not re.search(r"(^|\.)(bio|med)rxiv\.org$", final):
+                raise PdfUnavailable("redirected elsewhere")
+            data = r.read(MAX_PDF_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        raise PdfUnavailable(f"HTTP {e.code}")
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+        raise PdfUnavailable(type(e).__name__)
+    if len(data) > MAX_PDF_BYTES:
+        raise PdfUnavailable("too large")
+    if not data.startswith(b"%PDF-"):
+        raise PdfUnavailable("not a PDF")  # e.g. a challenge page
+    return data
+
+
+def published_record(det, preprint_doi, matcher):
+    """C. The published version of the preprint, when it is in PMC with a Methods section."""
+    if not det.get("published"):
+        return None
+    pub = ncbi_ids(det["published"])
+    if not pub.get("pmcid"):
+        return None
+    rec = ncbi_record(pub["pmcid"], matcher, pub)
+    if rec is None or rec["status"] != "ok":
+        return None
+    rec.update(analysed_version="published", preprint_doi=preprint_doi)
+    return rec
+
+
+def rxiv_pdf_record(det, doi, matcher, ppr=None):
+    """A. The preprint's own PDF. AuditError pdf_unavailable / no_methods when it cannot be used."""
+    pdf_url = f"{det['site']}/content/{doi}v{det['version']}.full.pdf"
+    unavailable = AuditError(
+        422, "pdf_unavailable",
+        f"{det['server']} did not let CellLedger download this preprint's PDF automatically. Download it with the "
+        "link below, then drop it here: only its Methods text is sent.", paper_url=pdf_url)
+    try:
+        data = fetch_pdf(pdf_url)
+        text = ap.pdf_text(data)
+    except (PdfUnavailable, ap.ApiError) as e:
+        print(f"[paper_fetch] {det['server']} PDF unavailable: {e}", file=sys.stderr)
+        raise unavailable
+    blocks = ap.methods_from_text(text)
+    if not blocks:
+        raise AuditError(422, "no_methods",
+                         f"The {det['server']} PDF of this preprint has no Methods heading that CellLedger "
+                         "recognises, and only the Methods section is checked.", paper_url=pdf_url)
+    return {"id": ppr, "doi": doi, "pmid": None, "pmcid": None, "title": det["title"], "date": det["date"],
+            "server": det["server"], "doc_type": "preprint", "selection": "on_demand", "status": "ok",
+            "blocks": blocks, "whole_text_hits": {}, "fulltext_source": f"{det['server']} PDF",
+            "analysed_version": "preprint", "published_doi": det.get("published"), "pdf_url": pdf_url}
+
+
+def rxiv_flow(doi, matcher, ppr=None, epmc_found=_NOT_SEARCHED):
+    """bioRxiv / medRxiv preprint: published version in PMC (C) -> preprint PDF (A) -> Europe PMC XML ->
+    guided upload (B, the AuditError carries the direct PDF link). None if the DOI is not a preprint."""
+    det = rxiv_details(doi)
+    if det is None:
+        return None
+    rec = published_record(det, doi, matcher)
+    if rec is not None:
+        return rec
+    try:
+        return rxiv_pdf_record(det, doi, matcher, ppr)
+    except AuditError as pdf_err:
+        try:  # the few preprints that Europe PMC holds as XML
+            rec = epmc_record("ppr" if ppr else "doi", ppr or doi, matcher, found=epmc_found)
+            rec.setdefault("published_doi", det.get("published"))
+            return rec
+        except AuditError as e:
+            if e.code in ("upstream_slow", "upstream_error") and pdf_err.code == "no_methods":
+                raise
+            raise pdf_err
+
+
 # ----------------------------------------------------------------------------- entry point
 def fetch_paper(kind, value, matcher):
-    """Record with Methods blocks (status ok or no_methods_section), or AuditError."""
+    """Record with Methods blocks (status ok or no_methods_section), or AuditError.
+    Order: NCBI PMC (about 1 s) -> bioRxiv/medRxiv (published version in PMC, else the preprint PDF) ->
+    Europe PMC -> AuditError with the action to take."""
     value = validate(kind, value)
     known = {}
     if kind == "pmcid":
@@ -228,9 +362,21 @@ def fetch_paper(kind, value, matcher):
         rec = ncbi_record(known["pmcid"], matcher, known)
         if rec is not None and rec["status"] in ("ok", "no_methods_section"):
             return rec  # same XML as Europe PMC: no point asking it again for a missing Methods section
+    if kind == "doi":
+        rec = rxiv_flow(value, matcher)
+        if rec is not None:
+            return rec
+    if kind == "ppr":
+        r = epmc_find("ppr", value)
+        doi = ((r or {}).get("doi") or "").lower()
+        has_xml = r is not None and r.get("inEPMC") == "Y" and r.get("isOpenAccess") == "Y"
+        if doi and not has_xml:
+            rec = rxiv_flow(doi, matcher, ppr=value, epmc_found=r)
+            if rec is not None:
+                return rec
+        return epmc_record(kind, value, matcher, found=r)
     return epmc_record(kind, value, matcher)
 
 
 def paper_url_of(rec):
-    return _paper_url(doi=rec.get("doi"), pmcid=rec.get("pmcid"), pmid=rec.get("pmid"))
-
+    return rec.get("pdf_url") or _paper_url(doi=rec.get("doi"), pmcid=rec.get("pmcid"), pmid=rec.get("pmid"))
