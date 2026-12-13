@@ -62,7 +62,14 @@ The labelled STR false positive (HL-7702) loses its flag; the other STR flags ar
 4. Metrics: `scripts/evaluate_v3.py` -> `data/validation_metrics_v3.json`: precision of v2 and v3 on the same pairs, relative recall (share of confirmed uses each engine finds), STR flag precision, Wilson 95% intervals.
 5. Switch rule: v3 replaces v2 only if, on the fresh set, its precision is at least v2's and it finds at least as many confirmed uses. Otherwise v2 stays and v3 stays documented here.
 
-## 6. Not done yet
+## 6. Switch steps (only if the rule of section 5 is met)
+
+1. `scripts/audit_preprints.py`: import the engine from `detector_v3`; `rec_from_xml` calls `extract_methods(root, extended=True)`. The on-demand audit (`engine_api.py`, `paper_fetch.py`) follows, since it goes through `audit_preprints`.
+2. `scripts/citing_api.py` and `scripts/citation_descendants.py`: import `ENGINE_VERSION` / `analyse_blocks` from `detector_v3`.
+3. Re-run `audit_preprints.py scan`. The published precision becomes `data/validation_metrics_v3.json` (fresh set); the v2 numbers stay as history on `/methodology`.
+4. `tests/test_audit.py` keeps testing v2 (history); `tests/test_detector_v3.py` tests production.
+
+## 7. Not done yet
 
 - Homonym resolution from the context (`human hepatocyte L-02` vs the homonym CVCL_YD61): every L-02 still says "verify the accession".
 - Tables placed in `<floats-group>` and cited from Methods are not read (not measured).

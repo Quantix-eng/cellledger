@@ -45,6 +45,21 @@ Passe maintenant directement à la suite !
 - **Pourquoi.** Sans tes étiquettes, je ne peux donner ni précision, ni rappel, ni "faux positifs pour 100 détections". Je ne m'étiquette pas moi-même : ce serait me noter moi-même.
 - **Débloque.** Q2 de `docs/PHASE1_OBJECTIFS.md` et la section honnêteté du site.
 
+## A3. Étiqueter en aveugle l'échantillon du moteur v3 (décide la bascule v2 -> v3)
+
+- [ ] **À faire entre 15:00 et 16:30 GMT** (option A, Loïc, 2026-12-13). Priorité A. Durée : environ 1 h (~1 min par ligne).
+- **Fichier.** `data/validation_v3_sample.csv`, ouvert dans un tableur. __ROWS__ lignes, une par couple (papier, lignée).
+- **Aveugle.** La feuille ne dit jamais si v2 ou v3 a accepté la lignée, ni si c'est une détection ou un nom rejeté. Ne lance pas `scripts/eval_engine.py` sur ce jeu et n'ouvre pas `data/raw/heldout_v3_cache.jsonl` avant d'avoir fini.
+- **Ce que tu remplis, ligne par ligne.**
+  - `human_label_uses_line (yes/no/unsure)` : `yes` si le papier utilise la lignée de la colonne `cell_line` comme matériel de ses expériences (cultivée, traitée, injectée, achetée...), même s'il dit qu'elle est contaminée. `no` si le nom désigne autre chose : jeu de données, article cité, recherche bibliographique, autre lignée ou mot homonyme. `unsure` si tu ne peux pas trancher.
+  - `human_label_str_contradiction (yes/no/na)` : seulement quand la colonne `authentication_sentences` est remplie (lignée ICLAC Table 1). `yes` si le papier affirme une authentification STR de cette lignée sans dire qu'elle est contaminée. `no` si le STR est nié, impossible, ou sert à montrer la contamination. `na` sinon.
+  - `human_notes` : une phrase si le cas est ambigu.
+  - `labeller` : tes initiales.
+- **Astuce.** `methods_excerpt` montre la phrase où le nom apparaît (entre « »), avec la phrase d'avant et celle d'après. Ouvre `paper_url` seulement si l'extrait ne suffit pas.
+- **Pourquoi.** Les papiers ont été récupérés après le gel de v3 (commit `1cafbc5`) : c'est la seule mesure honnête de v3. Je ne m'étiquette pas moi-même.
+- **Ensuite.** Dis-le-moi : je lance `python3 scripts/evaluate_v3.py`. Règle de bascule : v3 remplace v2 seulement si sa précision est au moins égale à celle de v2 et s'il trouve au moins autant d'usages confirmés.
+- **Débloque.** La bascule vers v3 (site, audit à la demande) et les nouveaux chiffres de précision.
+
 ## B1. Retrouver les sources des chiffres non vérifiés
 
 - [x] Fait (Loïc, 2026-12-12). Reporté dans `CLAUDE.md` section 10. Priorité B (critère "honnêteté").
