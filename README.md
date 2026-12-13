@@ -1,10 +1,37 @@
+<div align="center">
+
+<img src="public/brand/cellledger-logo.png" alt="CellLedger logo" width="120" height="120">
+
 # CellLedger
 
-**Open-Access Literature & Preprint Integrity Auditor.** Built for the BlindSpot Hackathon 2026: *After the headlines*.
+**Open-Access Literature & Preprint Integrity Auditor**
+
+*Built for the BlindSpot Hackathon 2026, theme: "After the headlines"*
+
+### [🔬 Open the live site: cellledger.vercel.app](https://cellledger.vercel.app)
+
+[Ledger](https://cellledger.vercel.app/dashboard) · [Check a cell line](https://cellledger.vercel.app/cell-line-check) · [Public API](https://cellledger.vercel.app/editors) · [Method and limits](https://cellledger.vercel.app/methodology)
+
+No sign-in needed. Try it: [SMMC-7721 in the API](https://cellledger.vercel.app/api/v1/check?cell=SMMC-7721)
+
+</div>
+
+---
 
 Misidentified and cross-contaminated cell lines made headlines around 2017, and then the story left the news. The problem did not go away. CellLedger checks recent open-access papers (journal articles and bioRxiv/medRxiv preprints, 2025-2026, via Europe PMC) for cell lines listed in the ICLAC register v14 or flagged by Cellosaurus. It reads only the Methods section, quotes the exact sentence it matched, and tells a lab whether an authentic stock of the line exists.
 
-**Live site:** <https://cellledger.vercel.app> (no sign-in needed). Public API: `/editors`. Method, measured precision and limits: `/methodology`.
+## What was built during the hackathon
+
+| Area | Delivered |
+|---|---|
+| Data | A merged cell-line base from Cellosaurus v57.0 and ICLAC v14 (1,182 lines: 559 Table 1, 48 Table 2, 575 Cellosaurus only) plus 4 non-verifiable identifiers; a separate index of every other Cellosaurus line for "not flagged" answers |
+| Detection engine | Rule-based detector with a written reason for every rejected candidate; frozen before the held-out papers were fetched. Engine v3 built and evaluated, not shipped |
+| Evidence | A 50-row human-labelled sample, precision with Wilson intervals, a documented false-positive incident (`docs/INCIDENT_01_FAUX_POSITIFS.md`) |
+| Ledger | 67 flagged papers in `public/reports.json`, each with the quoted Methods sentence, tier, STR contradiction candidates and citation exposure |
+| On-demand audit | DOI, PMID, PMCID, link or PDF, through Europe PMC, NCBI PMC and bioRxiv/medRxiv, with quotas and cached failures |
+| Tools for users | Pre-order cell-line check, evidence cards, public JSON API and open data |
+| Operations | Weekly scan in GitHub Actions, CI (typecheck, 60 Node tests, 94 Python tests), CLI deployment from a clean export of `HEAD` |
+| Honesty rules | Wording kept in one file (`lib/copy.ts`); e-mail to authors disabled; every number carries a source or the label "unverified" |
 
 ## What you can do on the site
 
@@ -55,14 +82,28 @@ Limits of these numbers: a single labeller who saw the automatic output; some ro
 
 ## For editors: public API and open data
 
-`GET /api/v1/check` returns the same diagnostic as the website, as JSON (page `/editors`, with a one-click "Try it"):
+`GET /api/v1/check` returns the same diagnostic as the website, as JSON. No key, CORS open, GET only. The page [`/editors`](https://cellledger.vercel.app/editors) has a one-click "Try it". Give exactly one parameter:
+
+| Parameter | Checks | Example |
+|---|---|---|
+| `cell` | a cell line by name, synonym, `CVCL_` accession or bank catalogue number | `?cell=SMMC-7721` |
+| `doi`, `pmid`, `pmcid` | a paper | `?doi=10.1097/cad.0000000000001829` |
+| `input` | a paper link or identifier | `?input=https://doi.org/...` |
 
 ```sh
-curl -s "https://cellledger.vercel.app/api/v1/check?cell=SMMC-7721"          # cell line: name, CVCL accession or catalogue number
-curl -s "https://cellledger.vercel.app/api/v1/check?doi=10.1097/cad.0000000000001829"   # paper: doi, pmid, pmcid or input=<link>
+curl -s "https://cellledger.vercel.app/api/v1/check?cell=SMMC-7721"
+curl -s "https://cellledger.vercel.app/api/v1/check?doi=10.1097/cad.0000000000001829"
 ```
 
-Each answer carries the verdict, the findings with their Methods sentences and sources, whether a person reviewed the report, the measured precision and the caveats. A paper not seen before runs the engine and uses the quotas of the check bar (10 new analyses per hour per client, 300 per day for the site); it is then added to the public ledger as "On request, not human-reviewed". Open data: `/reports.json` and `/data/cell_lines_db.json`, under the licences below.
+**Cell-line answer:** `status`, `matches[]` (name, Cellosaurus `accession`, `tier` and `tier_label`, `advice`, ICLAC table and ID, `authentic_stock`, claimed and actual identity, contaminating line), `did_you_mean`, `sources`.
+
+**Paper answer:** `paper`, `report`, `verdict`, `findings[]` (the Methods sentence and flags), `citation_exposure` (OpenAlex, bibliographic attention, not confirmed reuse), `measured_precision`, `caveats`, `sources`. Every answer says whether a person reviewed it.
+
+**Errors** are JSON with a 4xx status, an `error` message and a stable `code` (for example `invalid_input`, `not_found`, `no_open_fulltext`, `quota`); never a raw 500.
+
+**Limits:** a paper not seen before runs the engine and uses the quotas of the check bar (10 new analyses per hour per client, 300 per day for the site); it is then added to the public ledger as "On request, not human-reviewed". Cell-line lookups and known papers are not limited this way.
+
+**Open data:** [`/reports.json`](https://cellledger.vercel.app/reports.json) and [`/data/cell_lines_db.json`](https://cellledger.vercel.app/data/cell_lines_db.json), under the licences in "Sources and attribution".
 
 ## E-mail to authors: disabled
 
