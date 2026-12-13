@@ -46,23 +46,32 @@ SAMPLE_PATH = ROOT / "data" / "census_sample_30.csv"
 LABELS_50 = ROOT / "data" / "validation_sample_50.csv"
 START, END = "2025-01-01", "2026-12-12"  # fixed window, same end date as data/literature_counts.json
 SCHEMA_VERSION = 1
-MIN_ALIAS_LEN = 4  # retrieval only: "KB" or "T1" would return most of the literature
 
 
-def retrieval_aliases(entry):
+def retrieval_terms(entry):
+    """Quoted search terms for one line. Mirrors the engine's alias modes (retrieval only, the engine is unchanged):
+    a 'normal' alias (4+ characters) is searched as is; a 'strict' alias (5 characters or fewer, or a common word,
+    for which the engine demands strong evidence anyway) only as a phrase with a cell noun: "X cells", "X cell",
+    "line X". Without this, names such as Grey, Horse, SA-4 or DAPT returned more than 128,000 papers
+    (measured 2026-12-13)."""
     out = []
     for a in entry.get("match_aliases", []):
         t = a["text"].strip()
-        if a["mode"] == "off" or len(t) < MIN_ALIAS_LEN or '"' in t:
+        if a["mode"] == "off" or '"' in t or len(t) < 2:
             continue
-        if t.lower() not in {x.lower() for x in out}:
-            out.append(t)
+        if a["mode"] == "normal" and len(t) >= 4:
+            terms = [t]
+        else:
+            terms = [f"{t} cells", f"{t} cell", f"line {t}"]
+        for x in terms:
+            if x.lower() not in {y.lower() for y in out}:
+                out.append(x)
     return out
 
 
 def line_query(entry):
-    al = retrieval_aliases(entry)
-    return "(" + " OR ".join(f'"{t}"' for t in al) + ")" if al else None
+    terms = retrieval_terms(entry)
+    return "(" + " OR ".join(f'"{t}"' for t in terms) + ")" if terms else None
 
 
 NCBI = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
@@ -99,7 +108,13 @@ def cmd_plan(a):
         except ApiError as e:
             return {"ac": ac, "name": name, "tier": tier, "query_names": q, "count": None, "error": str(e),
                     "pmc_uids": []}
-    rows = []
+    prev = {}
+    if PLAN_PATH.exists():  # resume: a line whose query did not change keeps its result
+        prev = {(r["ac"], r["query_names"]): r for r in json.loads(PLAN_PATH.read_text(encoding="utf-8"))["lines"]
+                if r.get("count") is not None and len(r["pmc_uids"]) >= min(r["count"], a.cap)}
+    rows = [{**prev[(j[0], j[3])], "tier": j[2]} for j in jobs if (j[0], j[3]) in prev]
+    jobs = [j for j in jobs if (j[0], j[3]) not in prev]
+    print(f"[plan] {len(rows)} lines reused, {len(jobs)} to query", file=sys.stderr)
     with ThreadPoolExecutor(3) as ex:
         for i, r in enumerate(ex.map(one, jobs), 1):
             rows.append(r)
@@ -245,8 +260,10 @@ def cmd_scan(a):
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "window": [START, END],
         "method": {
-            "retrieval": "NCBI PMC esearch, open-access subset, one query per database line (its name and aliases of "
-                         "4 characters or more, alias mode not 'off'), publication date in the window: " + plan["source"],
+            "retrieval": "NCBI PMC esearch, open-access subset, one query per database line, publication date in the "
+                         "window. Long unambiguous names are searched as is; short or common-word names only as "
+                         "'NAME cells', 'NAME cell' or 'line NAME' (the engine demands such evidence for them anyway). "
+                         "Query: " + plan["source"],
             "full_text": "NCBI PMC efetch (JATS XML, the same format the engine was validated on)",
             "not_covered": "preprints; papers outside the PMC open-access subset",
             "engine": "detector v2, rules frozen in commit 9ff0f42, unchanged; Methods section only",
@@ -320,7 +337,7 @@ def main():
     s.add_argument("--cap", type=int, default=3000, help="max PMC ids kept per line")
     s.set_defaults(fn=cmd_plan)
     s = sub.add_parser("fetch")
-    s.add_argument("--batch", type=int, default=20)
+    s.add_argument("--batch", type=int, default=100)
     s.set_defaults(fn=cmd_fetch)
     s = sub.add_parser("scan")
     s.add_argument("--seed", type=int, default=2026)

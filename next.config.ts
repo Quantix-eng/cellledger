@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     "/report/[id]": ["./public/reports.json", "./public/descendants.json"],
     "/methodology": ["./public/reports.json", "./public/descendants.json"],
     "/api/audit": ["./public/reports.json"],
+    "/api/v1/check": ["./public/reports.json", "./data/cell_lines_db.json", "./data/literature_counts.json"],
     "/api/citing/[id]": ["./public/reports.json", "./public/descendants.json"],
   },
   async redirects() {
