@@ -119,6 +119,25 @@ The problem did not end with the headlines, so the tool is built to keep running
 - **Open by design.** The data and the code are public, so editors, labs or other tools can reuse the ledger through `/reports.json` and `/api/v1/check`.
 - **Limits of the deployment.** It runs on free tiers (Vercel, Upstash Redis, public APIs), so quotas apply and there is no uptime guarantee. The production site is deployed by hand from a clean export of `HEAD`; the weekly job redeploys it automatically only if the repository variable `WEEKLY_DEPLOY` is `true` and the Vercel secrets are set.
 
+## Roadmap and ideas (not built yet)
+
+These are directions we are considering, not promises. Nothing here is in the deployed site.
+
+**Engine**
+- A language-model second pass on the candidate sentences the rules already found, to separate real uses from criticism, data-only mentions and homonyms. It would be judged the same way as engine v3: on a fresh blind sample, with precision and missed uses reported with their intervals, and shipped only if it beats the current engine.
+- Engine v3 (already written, `docs/ENGINE_V3.md`) once a larger blind sample can tell it apart from v2.
+- Measure recall properly (only 12 miss checks so far) and publish the census (`scripts/census.py`) with its human-labelled precision.
+
+**Author contact**
+- A queue linked to the weekly watch that prepares the polite draft for each new detection, so a person can review and send it in a few clicks. The sending code exists but is switched off (`lib/mail/policy.ts`).
+- We do **not** plan fully automatic e-mail: the measured precision is 92% (about 8 wrong detections in 100), so a person must read the paper before anyone is contacted.
+
+**Coverage**
+- More sources of full text, so preprints (about 7% have full text in Europe PMC) are covered better.
+- Antibody and DNA-sequence identity checks, a browser extension and an editorial webhook, so a journal can check a manuscript at submission.
+
+**Ideas welcome.** Open an [issue](https://github.com/Quantix-eng/cellledger/issues) to suggest a feature, report a wrong detection, or tell us about a cell line or a data source we miss.
+
 ## Limits
 
 - Only the Methods section is scanned. Europe PMC has full text for a small share of preprints, so most detections are in journal articles, not preprints (`docs/INCIDENT_01_FAUX_POSITIFS.md`).
