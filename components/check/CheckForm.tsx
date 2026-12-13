@@ -10,7 +10,7 @@ import { PDF_LIMITS } from "@/lib/pdf-methods";
 export type IndexEntry = { id: string; doi: string | null; pmid: string | null; pmcid: string | null; ppr: string | null };
 
 type Outcome =
-  | { kind: "error"; message: string; suggestPdf?: boolean }
+  | { kind: "error"; message: string; suggestPdf?: boolean; retry?: boolean; paperUrl?: string }
   | { kind: "analysing"; what: string }
   | { kind: "pdf_reading"; page: number; total: number }
   | { kind: "pdf_unreadable"; name: string; result: PdfExtraction }
@@ -25,9 +25,15 @@ function lookup(index: IndexEntry[], ref: PaperRef) {
   );
 }
 
-// The server answers {error} with a clear message. Anything else (a platform timeout page, a dropped
-// connection) is turned into a plain sentence here, so the visitor never sees raw output.
-async function postAudit(body: unknown): Promise<{ ok: true; id: string } | { ok: false; message: string; status: number }> {
+type AuditFailure = { ok: false; message: string; status: number; code: string; retryable: boolean; paperUrl?: string };
+
+// Codes where the paper cannot be read from PMC / Europe PMC: the PDF is the way forward.
+const PDF_CODES = new Set(["no_open_fulltext", "not_found", "not_indexed", "no_methods"]);
+const PAPER_URL = /^https:\/\/(doi\.org|pmc\.ncbi\.nlm\.nih\.gov|pubmed\.ncbi\.nlm\.nih\.gov|europepmc\.org)\//;
+
+// The server answers {error, code, retryable} with a clear message. Anything else (a platform timeout page,
+// a dropped connection) is turned into a plain sentence here, so the visitor never sees raw output.
+async function postAudit(body: unknown): Promise<{ ok: true; id: string } | AuditFailure> {
   let res: Response;
   try {
     res = await fetch("/api/audit", {
@@ -41,20 +47,27 @@ async function postAudit(body: unknown): Promise<{ ok: true; id: string } | { ok
     return {
       ok: false,
       status: 0,
+      code: timeout ? "timeout" : "network",
+      retryable: true,
       message: timeout
         ? "The analysis is taking too long. Try again in a minute."
         : "The server could not be reached. Check your connection and try again.",
     };
   }
-  const data = (await res.json().catch(() => null)) as { id?: unknown; error?: unknown } | null;
+  const data = (await res.json().catch(() => null)) as
+    | { id?: unknown; error?: unknown; code?: unknown; retryable?: unknown; paper_url?: unknown }
+    | null;
   if (res.ok && data && typeof data.id === "string" && /^[A-Za-z0-9_.-]+$/.test(data.id)) return { ok: true, id: data.id };
+  const code = typeof data?.code === "string" ? data.code : res.status >= 500 ? "server_error" : "unknown";
+  const retryable = typeof data?.retryable === "boolean" ? data.retryable : res.status >= 500 || res.status === 0;
+  const paperUrl = typeof data?.paper_url === "string" && PAPER_URL.test(data.paper_url) ? data.paper_url : undefined;
   const message =
     typeof data?.error === "string" && data.error
       ? data.error
       : res.status === 504
         ? "The analysis took too long. Try again in a minute."
         : "The analysis failed. Try again later.";
-  return { ok: false, status: res.status, message };
+  return { ok: false, status: res.status, message, code, retryable, paperUrl };
 }
 
 function isPdf(f: File) {
@@ -122,11 +135,20 @@ export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string |
     }
     // Not in the ledger yet: analyse it now and add it to the database.
     setPending(true);
-    setOutcome({ kind: "analysing", what: "Fetching the full text from Europe PMC and reading its Methods section. This can take up to a minute." });
+    setOutcome({
+      kind: "analysing",
+      what: "Finding the full text (PubMed Central, then Europe PMC) and reading its Methods section. Usually a few seconds; a preprint can take up to a minute.",
+    });
     const ans = await postAudit({ input: raw });
     if (!ans.ok) {
       setPending(false);
-      return setOutcome({ kind: "error", message: ans.message, suggestPdf: ans.status === 422 || ans.status === 404 });
+      return setOutcome({
+        kind: "error",
+        message: ans.message,
+        suggestPdf: PDF_CODES.has(ans.code),
+        retry: ans.retryable && ans.code !== "quota",
+        paperUrl: ans.paperUrl,
+      });
     }
     router.push(`/report/${encodeURIComponent(ans.id)}`);
   }
@@ -228,13 +250,24 @@ export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string |
         {outcome?.kind === "error" && (
           <p role="alert" className="text-center text-sev-critical">
             {outcome.message}
-            {outcome.suggestPdf && (
-              <>
-                {" "}
-                <button type="button" onClick={() => fileRef.current?.click()} className="link text-brand-strong">
-                  Upload the PDF instead
-                </button>
-              </>
+            {(outcome.suggestPdf || outcome.retry) && (
+              <span className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                {outcome.retry && (
+                  <button type="button" onClick={() => void checkLink(value)} className="link text-brand-strong">
+                    Try again
+                  </button>
+                )}
+                {outcome.suggestPdf && (
+                  <button type="button" onClick={() => fileRef.current?.click()} className="link text-brand-strong">
+                    Upload the PDF instead
+                  </button>
+                )}
+                {outcome.suggestPdf && outcome.paperUrl && (
+                  <a href={outcome.paperUrl} target="_blank" rel="noopener noreferrer" className="link text-brand-strong">
+                    Open the paper to download its PDF
+                  </a>
+                )}
+              </span>
             )}
           </p>
         )}

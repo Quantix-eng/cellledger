@@ -105,3 +105,39 @@ export async function withAuditLock<T>(key: string, fn: () => Promise<T>): Promi
     await b.unlock(k).catch(() => {});
   }
 }
+
+// --- known failures -----------------------------------------------------------------------------
+// A paper with no open full text (or not indexed yet) gives the same answer for hours. Remembering it answers
+// a second try at once and without using the visitor's quota. Source errors (slow, down) are never kept.
+export type KnownFailure = { status: number; error: string; code: string; paper_url?: string };
+const FAIL_KEY = (key: string) => `cellledger:audit-fail:${key}`;
+export const FAILURE_TTL_S: Record<string, number> = {
+  no_open_fulltext: 24 * 3600,
+  no_methods: 24 * 3600,
+  not_found: 6 * 3600,
+  not_indexed: 6 * 3600,
+};
+
+export async function getKnownFailure(key: string): Promise<KnownFailure | null> {
+  try {
+    const raw = await backend().cacheGet(FAIL_KEY(key));
+    if (!raw) return null;
+    const v = JSON.parse(raw) as KnownFailure & { until?: number };
+    // the local file store ignores TTLs: the expiry is also kept in the value
+    if (typeof v.until === "number" && v.until < Date.now()) return null;
+    if (typeof v.status !== "number" || typeof v.error !== "string" || typeof v.code !== "string") return null;
+    return { status: v.status, error: v.error, code: v.code, paper_url: v.paper_url };
+  } catch {
+    return null; // a cache problem never blocks an analysis
+  }
+}
+
+export async function saveKnownFailure(key: string, f: KnownFailure): Promise<void> {
+  const ttl = FAILURE_TTL_S[f.code];
+  if (!ttl) return;
+  try {
+    await backend().cacheSet(FAIL_KEY(key), JSON.stringify({ ...f, until: Date.now() + ttl * 1000 }), ttl);
+  } catch {
+    /* not critical */
+  }
+}

@@ -220,7 +220,7 @@ Decided by the user on 2026-12-12. Override any earlier wording in this file for
 - **UI language: English.** The French mockup in `docs/maquetteV1.png` is a layout reference only.
 - **Remove** the "Vérifier plusieurs articles" button from v1.
 - **PDF auditor (option b):** the browser extracts the text (for example with pdf.js). Only the Methods section is sent to a server function that runs the matching. The PDF file is never uploaded. Unverified: that the Python function on Vercel fits the 10-second limit. Test before relying on it.
-- **Admin:** no modal on the home page. Two buttons at the top right of the header: "Log in to admin dashboard" (goes to `/admin`) and "View demo". The password is checked on the server only.
+- **Admin:** no modal on the home page. One button at the top right of the header: "Log in" (goes to `/admin`). "View demo" lives on `/admin/login` only (user, 2026-12-13, see 12.3). The password is checked on the server only.
 - **Ledger section** under the hero: three rows, then a button "View full dashboard" that opens `/dashboard`.
   - `/dashboard` lists every detected study: sort, search (is a given study in the list?), more detail, link to its report.
   - Default (not yet confirmed by the user): read-only and public. It shows no author e-mails.
@@ -244,13 +244,23 @@ Decided by the user on 2026-12-12. Override any earlier wording in this file for
 Decided by the user on 2026-12-12 (4 questions). The check bar on `/` now works end to end.
 
 - **Engine:** the Python detector v2, unchanged. `scripts/engine_api.py` (`run(payload)`) is the single entry point; `api/engine.py` is the Vercel Python function (secret header `ENGINE_SECRET`, not public); locally `lib/audits/engine.ts` runs the same file in a child process. No TypeScript port.
-- **Route:** `POST /api/audit` (`app/api/audit/route.ts`), body `{input}` (link, DOI, PMID, PMCID, PPR id) or `{pdf: {title, blocks}}`. Same-site only, JSON only, 1 MB cap, 4xx JSON for every bad input. Links are never fetched: only the identifier is read, and only from doi.org, bioRxiv, medRxiv, PubMed, PMC, Europe PMC links (`lib/parse-input.ts`, re-run on the server).
+- **Route:** `POST /api/audit` (`app/api/audit/route.ts`), body `{input}` (link, DOI, PMID, PMCID, PPR id) or `{pdf: {title, blocks}}`. Same-site only, JSON only, 1 MB cap, 4xx JSON for every bad input. Links are never fetched: only the identifier written in them is read (`lib/parse-input.ts`, re-run on the server). Since 2026-12-13 (user decision) any http(s) link that contains a DOI is accepted (publisher pages), plus Europe PMC / PubMed / PMC links and `nature.com/articles/<id>`; a link without a DOI gets "copy the DOI". Local and IP addresses are refused.
+- **Errors:** every error body is `{error, code, retryable, paper_url?}`. Codes: `invalid_input`, `not_found`, `not_indexed` (preprint not in Europe PMC yet), `no_open_fulltext`, `no_methods`, `upstream_slow`, `upstream_error`, `quota`, `busy`, `engine_unavailable`, `store_unavailable`. The check bar picks its action from `code` (upload PDF, open the paper, try again), never from the wording. Never tell the visitor to "try again" for a failure that cannot change.
+- **Known failures:** `no_open_fulltext` and `no_methods` are remembered 24 h, `not_found` and `not_indexed` 6 h (`lib/audits/store.ts`), answered at once and without quota. Source errors are never remembered.
 - **Flow:** known paper (scan or earlier check) -> open it, no quota. Else quota (10 new analyses per hour per visitor, 300 per day for the site, `lib/audits/store.ts`) -> one analysis per paper at a time (lock) -> engine -> report validated with zod -> stored.
 - **Storage:** same store as the admin contacts (Upstash Redis; local file `data/raw/cellledger_audits.local.json` in dev). Redis is required on Vercel: without it `/api/audit` answers 503 (quotas cannot be kept). `public/reports.json` is never written.
 - **Publication:** a DOI/PMID/link report is added to the public ledger (home, `/dashboard`) with the badge "On request, not human-reviewed" (`origin: "on_demand"`). Statistics and `meta.honesty` still describe the offline scan only. A PDF report is private (`origin: "on_demand_pdf"`): random id `pdf_...`, never listed, `noindex`, deleted after 30 days, because its text cannot be checked against the paper. Only the Methods text leaves the browser.
-- **Full text:** NCBI PMC E-utilities first (same PMC JATS XML, about 1 s), Europe PMC if NCBI has no usable text. Europe PMC alone took 20 to 66 s or failed (500) on 2026-12-12. The offline scan is unchanged (Europe PMC only). Cite NCBI PMC where sources are listed.
+- **Full text (`scripts/paper_fetch.py`, on-demand only):** DOI/PMID -> NCBI PMC ID converter (0.3-0.5 s) -> NCBI efetch JATS XML (about 0.6 s); metadata from the JATS front matter. Europe PMC only when PMC has no open body (preprints, papers outside PMC), and its `fullTextXML` is requested only when the search record says `inEPMC = Y` and `isOpenAccess = Y`. Measured 2026-12-13: journal papers in PMC 1.2-2.6 s end to end; preprint without text refused in about 1-15 s (was 24-54 s then a false "try again"); preprint with text 15-40 s (Europe PMC `fullTextXML` alone 14-31 s). A missing Methods section in PMC XML is final (no Europe PMC retry: same XML). The offline scan is unchanged (Europe PMC only). Cite NCBI PMC where sources are listed.
 - **Time budget:** `api/engine.py` and the route have `maxDuration` 60 (`vercel.json`); the engine stops starting requests after 54 s.
 - **Not done:** `/admin` still lists only scan studies (open question D2 in `human-request.md`). The Python function next to Next.js on Vercel is untested until the first deployment (D1).
+
+### 12.3 Admin sandbox (built 2026-12-13)
+
+Asked by the user on 2026-12-13: "View demo" moved from the header to `/admin/login`, and it opens the post-login dashboard in an isolated sandbox.
+
+- **Route:** `/admin/sandbox` (static page). `proxy.ts` lets it through without a session. It never calls `requireAdmin`, never reads the contact store (no real status, no address) and shows the same flagged studies as `/admin` (public scan only).
+- **Simulation:** `AdminDashboard` takes a `sandbox` kit (e-mail inputs built on the server with `toEmailReport`). Dismiss, restore, "Look up all contacts" and send run in the tab's memory only: no Server Action, no `/api/admin/*` call, no Resend call. The recipient is an `example.org` address (reserved domain). A reload resets the sandbox; "View report" opens a new tab to keep it.
+- **Marker:** animated gradient ring around the window plus a pinned banner ("Sandbox", Log in, Exit sandbox), `components/admin/SandboxFrame.tsx`. Wording in `SANDBOX` (`lib/copy.ts`).
 
 Open points (not decided yet):
 

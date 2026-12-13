@@ -84,7 +84,7 @@ class Paper(unittest.TestCase):
         self.assertIn("slowly", body["error"])
 
     def test_unexpected_exception_is_a_500_without_details(self):
-        with mock.patch.object(ap, "resolve_record", side_effect=RuntimeError("secret path /x")):
+        with mock.patch.object(E.pf, "fetch_paper", side_effect=RuntimeError("secret path /x")):
             s, body = E.run({"kind": "doi", "value": "10.1234/abc"})
         self.assertEqual(s, 500)
         self.assertNotIn("secret", body["error"])

@@ -1,7 +1,8 @@
 // Turns what a user pastes into a paper identifier. Pure function, used in the browser AND on the server
 // (app/api/audit re-parses the raw input: the browser is never trusted).
-// A link is never fetched: only the identifier inside it is used, and only links from known
-// scholarly sites are accepted, so this cannot be turned into a request to an arbitrary address.
+// A link is NEVER fetched: only the identifier written inside it is read. That is why a link from any
+// https site is accepted when it contains a DOI (publisher pages: Wiley, Springer, Frontiers, PLOS...):
+// the server only ever contacts NCBI PMC and Europe PMC with that identifier (user decision 2026-12-13).
 export type PaperRef =
   | { kind: "doi"; value: string }
   | { kind: "pmid"; value: string }
@@ -12,23 +13,79 @@ export type ParseResult = { ok: true; ref: PaperRef } | { ok: false; message: st
 
 export const MAX_INPUT_LENGTH = 400;
 
-const DOI = /(10\.\d{4,9}\/[^\s"<>?#]+)/i;
+// A DOI inside free text or a URL. In a URL it stops at "?", "#" and "&" (query separators).
+const DOI_IN_TEXT = /(10\.\d{4,9}\/[^\s"<>?#]+)/i;
+const DOI_IN_URL = /(10\.\d{4,9}\/[^\s"<>?#&]+)/i;
+const VALID_DOI = /^10\.\d{4,9}\/[^\s"\\]{1,200}$/;
 
-// Hosts whose links are accepted (exact name or a sub-domain of it).
-const ALLOWED_HOSTS = [
-  "doi.org",
-  "biorxiv.org",
-  "medrxiv.org",
-  "pubmed.ncbi.nlm.nih.gov",
-  "pmc.ncbi.nlm.nih.gov",
-  "ncbi.nlm.nih.gov",
-  "europepmc.org",
-  "ebi.ac.uk",
-];
+// What publisher and preprint sites append after the DOI in their links.
+const PUBLISHER_SUFFIX = /\/(full|abstract|pdf|epdf|pdfdirect|html|fulltext|meta|figures|references|tables|suppl|supplementary|info|metrics|text)(\/.*)?$/i;
 
-const hostAllowed = (host: string) => ALLOWED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+const NO_DOI_IN_LINK =
+  "This link does not contain a DOI, so CellLedger cannot tell which paper it is. Open the paper, copy its DOI (it starts with 10.) or its PubMed ID, and paste it here.";
+const BAD_LINK = "Only web links (https://...) can be used. Paste the paper's DOI, PubMed ID or its link.";
 
-const BAD_LINK = "This link is not from a supported site. Use a DOI, a PubMed or PMC link, or a bioRxiv / medRxiv link.";
+function decodeSafe(s: string) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+function cleanDoi(raw: string, fromPreprintSite: boolean, inUrl: boolean): string | null {
+  let doi = decodeSafe(raw);
+  if (inUrl) doi = doi.replace(PUBLISHER_SUFFIX, "");
+  // bioRxiv / medRxiv: .../10.1101/2025.01.02.123456v2.full.pdf -> 10.1101/2025.01.02.123456
+  // (bioRxiv also issues DOIs under 10.64898)
+  if (fromPreprintSite || /^10\.(1101|64898)\//.test(doi)) {
+    doi = doi.replace(/(v\d+)?(\.full(\.pdf|-text)?|\.abstract|\.supplementary-material|\.article-info|\.article-metrics)?\/?$/i, "");
+  }
+  doi = doi.replace(/\.pdf$/i, "").replace(/[/.,;:)\]]+$/, "");
+  return VALID_DOI.test(doi) ? doi.toLowerCase() : null;
+}
+
+/** Identifier written inside a link. null = the link names no paper we can read. */
+function fromUrl(url: URL): ParseResult {
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  const path = decodeSafe(url.pathname);
+  const full = decodeSafe(url.pathname + url.search);
+
+  // Europe PMC: /article/MED/123, /abstract/MED/123, /article/PMC/PMC123, /article/PPR/PPR123
+  const epmc = /(^|\.)europepmc\.org$/.test(host) ? path.match(/\/(?:article|abstract)\/(MED|PMC|PPR)\/((?:PMC|PPR)?\d{1,12})/i) : null;
+  if (epmc) {
+    const [, src, id] = epmc;
+    if (src.toUpperCase() === "MED" && /^\d{1,9}$/.test(id)) return { ok: true, ref: { kind: "pmid", value: id } };
+    if (src.toUpperCase() === "PMC") return { ok: true, ref: { kind: "pmcid", value: (id.toUpperCase().startsWith("PMC") ? id : `PMC${id}`).toUpperCase() } };
+    if (src.toUpperCase() === "PPR" && /^PPR\d{3,12}$/i.test(id)) return { ok: true, ref: { kind: "ppr", value: id.toUpperCase() } };
+  }
+  const ppr = full.match(/\b(PPR\d{3,12})\b/i);
+  if (ppr) return { ok: true, ref: { kind: "ppr", value: ppr[1].toUpperCase() } };
+
+  // PubMed: pubmed.ncbi.nlm.nih.gov/123, ncbi.nlm.nih.gov/pubmed/123
+  const pm = /(^|\.)ncbi\.nlm\.nih\.gov$/.test(host) ? path.match(/^\/(?:pubmed\/)?(\d{1,9})\/?$/) : null;
+  if (pm && (host.startsWith("pubmed.") || path.startsWith("/pubmed/"))) return { ok: true, ref: { kind: "pmid", value: pm[1] } };
+
+  // PMC article: pmc.ncbi.nlm.nih.gov/articles/PMC123, ncbi.nlm.nih.gov/pmc/articles/PMC123
+  const pmc = /(^|\.)(ncbi\.nlm\.nih\.gov|europepmc\.org)$/.test(host) ? path.match(/\b(PMC\d{1,9})\b/i) : null;
+  if (pmc) return { ok: true, ref: { kind: "pmcid", value: pmc[1].toUpperCase() } };
+
+  // A DOI anywhere in the link (doi.org, bioRxiv, medRxiv, publisher pages, ?id=10.x/...)
+  const preprintSite = /(^|\.)(bio|med)rxiv\.org$/.test(host);
+  const m = full.match(DOI_IN_URL);
+  if (m) {
+    const doi = cleanDoi(m[1], preprintSite, true);
+    return doi ? { ok: true, ref: { kind: "doi", value: doi } } : { ok: false, message: "This DOI is not valid." };
+  }
+  // nature.com/articles/<id>: Nature's article id is the DOI suffix (10.1038/<id>)
+  const nat = host === "nature.com" ? path.match(/^\/articles\/([a-z0-9.\-]{4,80})\/?$/i) : null;
+  if (nat) return { ok: true, ref: { kind: "doi", value: `10.1038/${nat[1].toLowerCase()}` } };
+
+  if (preprintSite) {
+    return { ok: false, message: "This bioRxiv / medRxiv link does not show the DOI. Open the preprint and paste the link of its page (it contains 10.1101/... or 10.64898/...)." };
+  }
+  return { ok: false, message: NO_DOI_IN_LINK };
+}
 
 export function parsePaperInput(input: string): ParseResult {
   const s = input.trim();
@@ -36,57 +93,48 @@ export function parsePaperInput(input: string): ParseResult {
   if (s.length > MAX_INPUT_LENGTH) return { ok: false, message: "This text is too long to be a link or an identifier." };
   // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(s)) return { ok: false, message: "This text contains characters that are not allowed." };
-
   if (/["'<>\\`]/.test(s)) return { ok: false, message: "This text contains characters that are not allowed." };
 
-  // A link: check the site first. Anything with a scheme must be http(s) from a scholarly host.
-  if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^(doi|pmid|pmc|pmcid):/i.test(s)) {
+  // Prefixed identifiers: doi:10.x/y, pmid: 123, pmcid: PMC123
+  const prefixed = s.match(/^(doi|pmid|pmcid|pmc)\s*:\s*(.+)$/i);
+  const body = prefixed ? prefixed[2].trim() : s;
+  const prefix = prefixed?.[1].toLowerCase();
+
+  // A link: with a scheme, or "site.org/..." pasted without it.
+  const hasScheme = !prefix && /^[a-z][a-z0-9+.-]*:/i.test(body);
+  const bareHost = !prefix && !hasScheme && /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(body) && !/^10\./.test(body);
+  if (hasScheme || bareHost) {
     let url: URL;
     try {
-      url = new URL(s);
+      url = new URL(hasScheme ? body : `https://${body}`);
     } catch {
       return { ok: false, message: "This link is not valid." };
     }
     if (url.protocol !== "https:" && url.protocol !== "http:") return { ok: false, message: BAD_LINK };
     if (url.username || url.password) return { ok: false, message: BAD_LINK };
-    if (!hostAllowed(url.hostname.toLowerCase())) return { ok: false, message: BAD_LINK };
-  } else if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+\//i.test(s) && !/^10\./.test(s)) {
-    // "biorxiv.org/content/..." pasted without the scheme
-    const host = s.split("/")[0].toLowerCase().replace(/^www\./, "");
-    if (!hostAllowed(host)) return { ok: false, message: BAD_LINK };
+    const host = url.hostname.toLowerCase();
+    if (host === "localhost" || /^[\d.]+$/.test(host) || host.includes(":")) return { ok: false, message: BAD_LINK };
+    return fromUrl(url);
   }
 
-  // Europe PMC preprint ID, e.g. PPR981685 or a europepmc.org/article/PPR/PPR981685 link
-  const ppr = s.match(/\b(PPR\d{3,})\b/i);
+  // Europe PMC preprint id: PPR981685
+  const ppr = body.match(/^(PPR\d{3,12})$/i);
   if (ppr) return { ok: true, ref: { kind: "ppr", value: ppr[1].toUpperCase() } };
 
-  // PMC article: PMC1234567, or a link to /pmc/articles/PMC1234567
-  const pmc = s.match(/\b(PMC\d{4,9})\b/i);
-  if (pmc && !DOI.test(s)) return { ok: true, ref: { kind: "pmcid", value: pmc[1].toUpperCase() } };
+  // PMC id: PMC1234567 (or "pmcid: 1234567")
+  const pmc = body.match(/^(?:PMC)?(\d{1,9})$/i);
+  if ((/^PMC\d/i.test(body) || prefix === "pmcid" || prefix === "pmc") && pmc) return { ok: true, ref: { kind: "pmcid", value: `PMC${pmc[1]}` } };
 
-  // PubMed: bare number or pubmed.ncbi.nlm.nih.gov/12345678
-  const pm = s.match(/^(?:pmid:?\s*)?(\d{5,9})$/i) || s.match(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d{5,9})/i);
-  if (pm) return { ok: true, ref: { kind: "pmid", value: pm[1] } };
+  // PubMed id: digits (5+ when bare, to avoid reading a stray number as a paper), or "PMID 123"
+  const pm = body.match(/^(?:pmid\s*)?(\d{1,9})$/i);
+  if (pm && (prefix === "pmid" || /^pmid/i.test(body) || pm[1].length >= 5)) return { ok: true, ref: { kind: "pmid", value: pm[1] } };
 
-  // DOI, bare or inside a doi.org / biorxiv.org / medrxiv.org link
-  const m = s.match(DOI);
+  // DOI, bare (10.x/y) or written in a sentence
+  const m = decodeSafe(body).match(DOI_IN_TEXT);
   if (m) {
-    let doi: string;
-    try {
-      doi = decodeURIComponent(m[1]);
-    } catch {
-      return { ok: false, message: "This DOI is not valid." };
-    }
-    // bioRxiv / medRxiv links: .../10.1101/2025.01.02.123456v2.full.pdf -> 10.1101/2025.01.02.123456
-    // (bioRxiv also issues DOIs under 10.64898, seen in the scan data)
-    if (/(bio|med)rxiv\.org/i.test(s) || /^10\.(1101|64898)\//.test(doi)) doi = doi.replace(/(v\d+)?(\.full(\.pdf|-text)?|\.abstract|\.supplementary-material)?\/?$/i, "");
-    doi = doi.replace(/[.,;)\]]+$/, "");
-    if (!/^10\.\d{4,9}\/[^\s"\\]{1,200}$/.test(doi)) return { ok: false, message: "This DOI is not valid." };
-    return { ok: true, ref: { kind: "doi", value: doi.toLowerCase() } };
+    const doi = cleanDoi(m[1], false, false);
+    return doi ? { ok: true, ref: { kind: "doi", value: doi } } : { ok: false, message: "This DOI is not valid." };
   }
 
-  return {
-    ok: false,
-    message: "This does not look like a bioRxiv or medRxiv link, a DOI, or a PubMed ID.",
-  };
+  return { ok: false, message: "This does not look like a DOI, a PubMed ID or a link to a paper." };
 }

@@ -1,7 +1,7 @@
 // POST /api/audit  { input: "<link, DOI, PMID, PMCID>" }  or  { pdf: { title, blocks: [{ text }] } }
 // Runs the detection engine on one paper and adds the report to the database. Public, so it is guarded:
 // same-site requests only, size cap, hourly quota per visitor, one analysis per paper at a time.
-// The engine call can wait on Europe PMC (13-40 s measured), hence maxDuration 60.
+// Most papers take 1-2 s (NCBI PMC); a preprint read from Europe PMC takes 15-40 s (measured), hence maxDuration 60.
 import { NextResponse, type NextRequest } from "next/server";
 import { auditFromInput, auditFromPdf, type AuditResult } from "@/lib/audits/service";
 
@@ -13,7 +13,8 @@ const MAX_BODY_BYTES = 1_000_000;
 function send(r: AuditResult) {
   return NextResponse.json(r.body, { status: r.status, headers: { "Cache-Control": "no-store", ...r.headers } });
 }
-const fail = (status: number, error: string) => send({ status, body: { error } });
+const fail = (status: number, error: string) =>
+  send({ status, body: { error, code: status >= 500 ? "server_error" : "invalid_input", retryable: status >= 500 } });
 
 function clientIp(req: NextRequest) {
   // Vercel overwrites x-forwarded-for with the real client address.
