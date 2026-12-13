@@ -30,7 +30,7 @@ const CARDS = [
   {
     icon: BadgeCheck,
     title: "Validity",
-    body: "Each flag is a candidate for human review, not a verdict. Detection precision has not been measured yet.",
+    body: "Each flag is a candidate for human review, not a verdict. Measured on papers labelled by hand: 48 of 52 detections were real uses (92%, 95% interval 82–97%); 35 of 38 on our first sample. One labeller, small samples, recall not fully measured.",
     href: "/methodology",
   },
 ];
