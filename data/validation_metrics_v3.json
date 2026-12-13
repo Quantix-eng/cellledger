@@ -1,0 +1,133 @@
+{
+ "schema_version": 1,
+ "computed_at": "2026-12-13T12:18:08Z",
+ "engines": {
+  "v2": "2.0",
+  "v3": "3.0"
+ },
+ "source": "data/validation_v3_sample.csv (blind labels, papers fetched after the v3 freeze commit 1cafbc5)",
+ "partial_preview": false,
+ "labelling": {
+  "labellers": [
+   "LM"
+  ],
+  "rows": 68,
+  "unsure": 0,
+  "caveats": [
+   "One labeller, blind to the engine decisions but not to the cell line name.",
+   "Recall is relative: share of confirmed uses found among the pairs in the sheet (detections of either engine plus a sample of names both rejected)."
+  ]
+ },
+ "precision": {
+  "v2_all": {
+   "k": 48,
+   "n": 52,
+   "rate": 0.9231,
+   "wilson95": [
+    0.8183,
+    0.9697
+   ],
+   "false_positives": 4,
+   "false_positives_per_100": 7.7
+  },
+  "v3_all": {
+   "k": 49,
+   "n": 53,
+   "rate": 0.9245,
+   "wilson95": [
+    0.8214,
+    0.9703
+   ],
+   "false_positives": 4,
+   "false_positives_per_100": 7.5
+  },
+  "v2_general": {
+   "k": 28,
+   "n": 32,
+   "rate": 0.875,
+   "wilson95": [
+    0.7193,
+    0.9503
+   ],
+   "false_positives": 4,
+   "false_positives_per_100": 12.5
+  },
+  "v3_general": {
+   "k": 29,
+   "n": 33,
+   "rate": 0.8788,
+   "wilson95": [
+    0.7267,
+    0.9518
+   ],
+   "false_positives": 4,
+   "false_positives_per_100": 12.1
+  }
+ },
+ "confirmed_uses_found": {
+  "v2_all": {
+   "k": 48,
+   "n": 49,
+   "rate": 0.9796,
+   "wilson95": [
+    0.8931,
+    0.9964
+   ]
+  },
+  "v3_all": {
+   "k": 49,
+   "n": 49,
+   "rate": 1.0,
+   "wilson95": [
+    0.9273,
+    1.0
+   ]
+  },
+  "v2_general": {
+   "k": 28,
+   "n": 29,
+   "rate": 0.9655,
+   "wilson95": [
+    0.8282,
+    0.9939
+   ]
+  },
+  "v3_general": {
+   "k": 29,
+   "n": 29,
+   "rate": 1.0,
+   "wilson95": [
+    0.883,
+    1.0
+   ]
+  }
+ },
+ "disagreements": {
+  "v3_only_confirmed": 1,
+  "v3_only_false": 0,
+  "v2_only_confirmed": 0,
+  "v2_only_false": 0,
+  "missed_by_both_confirmed": 0
+ },
+ "str_flag_precision": {
+  "v2": {
+   "k": 1,
+   "n": 1,
+   "rate": 1.0,
+   "wilson95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "v3": {
+   "k": 2,
+   "n": 2,
+   "rate": 1.0,
+   "wilson95": [
+    0.3424,
+    1.0
+   ]
+  }
+ },
+ "switch_rule_met": true
+}
