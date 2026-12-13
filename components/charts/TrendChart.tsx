@@ -1,8 +1,9 @@
 "use client";
 
 // Line chart: yearly mentions per 100,000 Europe PMC records, one line per cell line.
-// Two series, named at their line ends (no legend needed), one y-axis, the incomplete year dashed and shaded,
-// a crosshair tooltip on hover or with the arrow keys. The data table sits next to it (TrendCard).
+// Two series, named at their line ends (no legend needed), one y-axis, complete years only (the current,
+// incomplete year stays in the data table: user decision 2026-12-13), a crosshair tooltip on hover or with
+// the arrow keys. The data table sits next to it (TrendCard).
 import { useRef, useState } from "react";
 import { TREND } from "@/lib/copy";
 import type { TrendFile } from "@/lib/schemas";
@@ -20,11 +21,13 @@ const PH = H - M.t - M.b;
 const short = (label: string) => label.replace(" (also known as ", " / ").replace(/\)$/, "");
 const fmt = (v: number | null) => (v == null ? "n/a" : v.toFixed(1));
 
-export function TrendChart({ data, measuredOn }: { data: TrendFile; measuredOn: string }) {
-  const years = data.series[0].points.map((p) => p.year);
+export function TrendChart({ data }: { data: TrendFile }) {
+  // Complete years only: a partial year reads as a fall that is mostly indexing lag.
+  const series = data.series.map((s) => ({ ...s, points: s.points.filter((p) => p.complete) }));
+  const years = series[0].points.map((p) => p.year);
   const y0 = years[0];
   const y1 = years[years.length - 1];
-  const max = Math.max(...data.series.flatMap((s) => s.points.map((p) => p.per_100k ?? 0)));
+  const max = Math.max(...series.flatMap((s) => s.points.map((p) => p.per_100k ?? 0)));
   const step = max > 40 ? 10 : 5;
   const top = Math.ceil((max * 1.08) / step) * step;
   const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
@@ -49,23 +52,13 @@ export function TrendChart({ data, measuredOn }: { data: TrendFile; measuredOn: 
   }
 
   const ref = data.reference;
-  const inc = data.incomplete_year;
   const hx = hover != null ? x(hover) : null;
 
   return (
     <div className="relative" tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)}
       aria-label={`${TREND.title}. Use the left and right arrow keys to read each year.`}>
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-        aria-label={`${data.series.map((s) => s.name).join(" and ")}: ${TREND.axis}, ${y0} to ${y1}.`}>
-        {/* incomplete year band */}
-        {inc >= y0 && inc <= y1 && (
-          <>
-            <rect x={x(inc) - half} y={M.t} width={half} height={PH} fill="var(--color-rule)" opacity={0.45} />
-            <text x={x(inc)} y={M.t - 8} textAnchor="end" className="fill-muted text-[11px]">
-              {TREND.incomplete(inc, measuredOn)}
-            </text>
-          </>
-        )}
+        aria-label={`${series.map((s) => s.name).join(" and ")}: ${TREND.axis}, ${y0} to ${y1}.`}>
         {/* grid + y axis */}
         {ticks.map((t) => (
           <g key={t}>
@@ -75,7 +68,7 @@ export function TrendChart({ data, measuredOn }: { data: TrendFile; measuredOn: 
         ))}
         <text x={M.l} y={M.t - 20} className="fill-muted text-[11px]">{TREND.axis}</text>
         {/* x axis */}
-        {years.filter((yr) => yr % 2 === 0 || yr === y1).map((yr) => (
+        {years.filter((yr) => (y1 - yr) % 2 === 0).map((yr) => (
           <text key={yr} x={x(yr)} y={H - 12} textAnchor="middle" className="tnum fill-muted text-[11px]">{yr}</text>
         ))}
         {/* reference year */}
@@ -86,22 +79,15 @@ export function TrendChart({ data, measuredOn }: { data: TrendFile; measuredOn: 
           </>
         )}
         {/* series */}
-        {data.series.map((s, si) => {
+        {series.map((s, si) => {
           const color = SERIES_COLORS[si % SERIES_COLORS.length];
-          const done = s.points.filter((p) => p.complete && p.per_100k != null);
-          const open = s.points.filter((p) => !p.complete && p.per_100k != null);
+          const done = s.points.filter((p) => p.per_100k != null);
           const d = done.map((p, i) => `${i ? "L" : "M"}${x(p.year)} ${y(p.per_100k!)}`).join("");
           const last = done[done.length - 1];
-          const end = open[open.length - 1] ?? last;
+          const end = last;
           return (
             <g key={s.name}>
               <path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-              {last && open.map((p) => (
-                <g key={p.year}>
-                  <line x1={x(last.year)} y1={y(last.per_100k!)} x2={x(p.year)} y2={y(p.per_100k!)} stroke={color} strokeWidth={2} strokeDasharray="4 4" />
-                  <circle cx={x(p.year)} cy={y(p.per_100k!)} r={4} fill="var(--color-surface)" stroke={color} strokeWidth={2} />
-                </g>
-              ))}
               {last && <circle cx={x(last.year)} cy={y(last.per_100k!)} r={4} fill={color} stroke="var(--color-surface)" strokeWidth={2} />}
               {end && (
                 <text x={x(end.year) + 10} y={y(end.per_100k!) + 4} className="fill-ink text-[12px] font-medium">
@@ -115,7 +101,7 @@ export function TrendChart({ data, measuredOn }: { data: TrendFile; measuredOn: 
         {hx != null && hover != null && (
           <g pointerEvents="none">
             <line x1={hx} x2={hx} y1={M.t} y2={M.t + PH} stroke="var(--color-ink-2)" strokeWidth={1} />
-            {data.series.map((s, si) => {
+            {series.map((s, si) => {
               const p = s.points.find((q) => q.year === hover);
               return p?.per_100k != null ? (
                 <circle key={s.name} cx={hx} cy={y(p.per_100k)} r={5} fill={SERIES_COLORS[si]} stroke="var(--color-surface)" strokeWidth={2} />
@@ -130,9 +116,9 @@ export function TrendChart({ data, measuredOn }: { data: TrendFile; measuredOn: 
       {hover != null && hx != null && (
         <div role="status" className="pointer-events-none absolute z-10 w-56 rounded-lg border border-rule bg-surface px-3 py-2 text-xs shadow-[var(--shadow-card)]"
           style={{ left: `${(hx / W) * 100}%`, top: 8, transform: hx > W * 0.6 ? "translateX(calc(-100% - 12px))" : "translateX(12px)" }}>
-          <p className="font-semibold text-ink">{hover}{hover === inc ? ` (incomplete, to ${measuredOn})` : ""}</p>
+          <p className="font-semibold text-ink">{hover}</p>
           <ul className="mt-1 space-y-1">
-            {data.series.map((s, si) => {
+            {series.map((s, si) => {
               const p = s.points.find((q) => q.year === hover);
               return (
                 <li key={s.name} className="flex items-start gap-2">

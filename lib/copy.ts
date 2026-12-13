@@ -705,6 +705,8 @@ export const TREND = {
   label: "mentions, not confirmed uses",
   axis: "per 100,000 records",
   incomplete: (year: number, date: string) => `${year} incomplete (to ${date})`,
+  excluded: (year: number, date: string) =>
+    `${year} is not drawn: the year is incomplete (data to ${date}) and recent papers are still being indexed. Its counts are in the data table.`,
   table: "Show the data table",
   undercount: "HL-7702 is also sold as L-02; only the name HL-7702 is counted (L-02 has many homonyms), so that line is undercounted.",
 };

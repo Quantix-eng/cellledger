@@ -42,7 +42,7 @@ export function TrendCard({ state }: { state: FileState<TrendFile> }) {
       {line && <p className="mt-2 max-w-3xl text-[15px] font-medium text-ink">{line}</p>}
 
       <div className="mt-5">
-        <TrendChart data={d} measuredOn={measuredOn} />
+        <TrendChart data={d} />
       </div>
 
       <figcaption className="mt-4 space-y-1.5 border-t border-rule pt-3 text-xs text-muted">
@@ -61,6 +61,7 @@ export function TrendCard({ state }: { state: FileState<TrendFile> }) {
           ))}
           . {TREND.undercount}
         </p>
+        <p>{TREND.excluded(d.incomplete_year, measuredOn)}</p>
         <p>
           Reference line: <a className="link" href={d.reference.url}>{d.reference.citation}</a>
         </p>
