@@ -30,7 +30,8 @@ export function CitingFan({ items }: { items: CitingPaper[] }) {
   const pts = items.map((c, i) => {
     const deg = n === 1 ? 90 : 166 - (i * 152) / (n - 1);
     const t = (deg * Math.PI) / 180;
-    return { x: CX + RX * Math.cos(t), y: CY - RY * Math.sin(t), c };
+    // Rounded: Math.sin/cos may differ in the last digit between server and browser (hydration).
+    return { x: Math.round((CX + RX * Math.cos(t)) * 100) / 100, y: Math.round((CY - RY * Math.sin(t)) * 100) / 100, c };
   });
   const a = active != null ? pts[active] : null;
   const size = n > 40 ? 6 : n > 20 ? 8 : 10;

@@ -72,6 +72,31 @@ Passe maintenant directement à la suite !
 1. Pour `CELLOSAURUS_CONTAMINATED` : "Flagged by Cellosaurus v57.0 (not in ICLAC v14 Register)"
 2. Pour `IMPOSSIBLE_STR_CLAIM` : "Contradiction to verify: ICLAC Table 1 line (no authentic stock) + STR authentication claimed" (le nom technique interne reste `IMPOSSIBLE_STR_CLAIM`).
 
+## B3. Relire les 9 articles citants qui nomment la même lignée
+
+- [ ] **À faire avant de tourner la vidéo** (Loïc, demain matin). Priorité B. Durée : environ 15 min.
+- **Quoi.** `scripts/citation_descendants.py` a lu les Methods des articles qui citent nos rapports (OpenAlex, puis texte intégral Europe PMC, moteur v2 inchangé). 9 articles citants nomment la même lignée signalée que l'article qu'ils citent. Ce sont des détections du moteur, pas encore vérifiées.
+- **Où.** `data/descendants_review.csv`, une ligne par cas. Remplis trois colonnes :
+  - `human_label_uses_same_line (yes/no/unsure)` : `yes` si les Methods de l'article citant utilisent cette lignée comme matériel expérimental ; `no` si le nom n'est pas une utilisation (autre lignée, simple mention, faux positif) ; `unsure` sinon ;
+  - `human_notes` : une phrase si utile ;
+  - `labeller` : tes initiales. Sans ce champ, le cas reste « pending ».
+- **Attention.** `yes` ne veut pas dire que les cellules viennent de l'article cité : le site l'écrit toujours (« a citation is not a transfer of cells »).
+- **Pourquoi.** Seuls les cas confirmés sont mis en avant (losange plein) sur les pages de rapport et dans la vidéo. En attendant, le site montre les 9 cas avec le badge « Human review pending » et les chiffres globaux sur /methodology.
+- **Ensuite.** Dis-le-moi : je relance `python3 scripts/citation_descendants.py` (environ 2 min), qui garde tes colonnes et republie `public/descendants.json`. Un `no` retire le cas du groupe « same line ».
+- **Débloque.** La phrase de la vidéo « N articles citants utilisent la même lignée, vérifiés à la main ».
+
+| # | Lignée | Article citant (Europe PMC) | Rapport cité | Phrase détectée (extrait) |
+|---|---|---|---|---|
+| 1 | SK-N-MC | [PMC13852246](https://europepmc.org/article/PMC/PMC13852246) | [39922188](/report/39922188) | The human cell lines A-673, SK-N-MC, and BJ-5-ta were obtained from the American Type Culture Collection (ATCC). |
+| 2 | SK-N-MC | [PMC13251664](https://europepmc.org/article/PMC/PMC13251664) | [39922188](/report/39922188) | ES cell lines (TC-71, A673, STA-ET-1, and SK-N-MC) and OS cell lines (STA-OS-1, STA-OS-2, STA-OS-3, STA-OS-5, U2OS, and OS143B) were cult... |
+| 3 | Intestine 407 | [PMC12903218](https://europepmc.org/article/PMC/PMC12903218) | [40671100](/report/40671100) | Adherence of B. safensis to INT-407 cells was performed as described previously [23] with minor modifications. |
+| 4 | Intestine 407 | [PMC13284076](https://europepmc.org/article/PMC/PMC13284076) | [40671100](/report/40671100) | The INT 407 (ATCC CCL-6) cell line was obtained from the American Type Culture Collection (ATCC). |
+| 5 | U-87MG ATCC | [PMC13705087](https://europepmc.org/article/PMC/PMC13705087) | [41439468](/report/41439468) | The study used an in vitro model based on the human glioblastoma cell line U87, also known as U-87 MG (European Collection of Authenticat... |
+| 6 | U-87MG ATCC | [PMC13430001](https://europepmc.org/article/PMC/PMC13430001) | [40925600](/report/40925600) | The U87 cell line was purchased from ATCC (cat. #HTB-14) and maintained in high-glucose DMEM (Gibco, cat. #11965) supplemented with 10% (... |
+| 7 | U-87MG ATCC | [PMC13162599](https://europepmc.org/article/PMC/PMC13162599) | [40564997](/report/40564997) | The human glioblastoma multiforme cell lines U87, LN229, U373, and U118 were obtained from ATCC. |
+| 8 | U-87MG ATCC | [PMC13265223](https://europepmc.org/article/PMC/PMC13265223) | [40564997](/report/40564997) | GBM cell lines U87 and SHG140 were obtained from Cell Bank of the Chinese Academy of Sciences and Typical Culture Collection Center. |
+| 9 | U-87MG ATCC | [PMC13486710](https://europepmc.org/article/PMC/PMC13486710) | [40564997](/report/40564997) | Human GBM cell lines U87 MG U87-MG (ATCC® HTB-14TM) and LN229 (ATCC® CRL-2611TM), obtained from the American Type Culture Collection (ATC... |
+
 ## C1. Secrets de l'admin (local et Vercel)
 
 - [ ] Priorité B (débloque la démo de l'admin). Durée : 5 min.

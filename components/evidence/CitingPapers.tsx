@@ -33,19 +33,37 @@ function Title({ c }: { c: CitingPaper }) {
   return href ? <a className="link" href={href}>{t}</a> : <>{t}</>;
 }
 
-function Legend({ counts }: { counts: Record<CitingGroup, number> }) {
+function Legend({ counts, confirmed }: { counts: Record<CitingGroup, number>; confirmed: number }) {
   return (
     <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2">
-      {ORDER.filter((g) => g !== "other_line" || counts[g] > 0).map((g) => (
-        <li key={g} className="flex items-center gap-2">
+      {confirmed > 0 && (
+        <li className="flex items-center gap-2">
           <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden>
-            <Shape l={look(g, false)} x={12} y={12} s={7} />
+            <Shape l={look("same_line", true)} x={12} y={12} s={7} />
           </svg>
           <span>
-            {CITING.group[g].label} <span className="tnum font-medium text-ink">({counts[g]})</span>
+            {CITING.group.same_line.label}, {CITING.review.confirmed.toLowerCase()}{" "}
+            <span className="tnum font-medium text-ink">({confirmed})</span>
           </span>
         </li>
-      ))}
+      )}
+      {ORDER.filter((g) => g !== "other_line" || counts[g] > 0).map((g) => {
+        // The open diamond means "same line, not confirmed yet"; confirmed links have their own entry above.
+        const n = g === "same_line" ? counts[g] - confirmed : counts[g];
+        if (g === "same_line" && confirmed > 0 && n === 0) return null;
+        return (
+          <li key={g} className="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden>
+              <Shape l={look(g, false)} x={12} y={12} s={7} />
+            </svg>
+            <span>
+              {CITING.group[g].label}
+              {g === "same_line" && n > 0 && `, ${CITING.review.pending.toLowerCase()}`}{" "}
+              <span className="tnum font-medium text-ink">({n})</span>
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -61,7 +79,11 @@ export function CitingPapers({ rep, entry, fileState, generatedAt }: Props) {
   else {
     const kids = entry.children;
     const counts = Object.fromEntries(ORDER.map((g) => [g, kids.filter((c) => c.group === g).length])) as Record<CitingGroup, number>;
-    const same = kids.filter((c) => c.group === "same_line" || c.group === "other_line");
+    // Confirmed links first: only human-confirmed cases are put forward.
+    const confirmedFirst = (c: CitingPaper) => (c.lines.some((x) => x.review === "confirmed") ? 0 : 1);
+    const same = kids
+      .filter((c) => c.group === "same_line" || c.group === "other_line")
+      .sort((a, b) => confirmedFirst(a) - confirmedFirst(b));
     const read = kids.filter((c) => c.group === "no_listed_line");
     const notRead = kids.filter((c) => c.group === "not_read");
     body = (
@@ -77,7 +99,7 @@ export function CitingPapers({ rep, entry, fileState, generatedAt }: Props) {
         <div className="mt-4 rounded-xl border border-rule bg-paper/60 px-2 pt-2 pb-3">
           <CitingFan items={kids} />
         </div>
-        <Legend counts={counts} />
+        <Legend counts={counts} confirmed={kids.filter((c) => c.lines.some((x) => x.review === "confirmed")).length} />
 
         {same.length > 0 && (
           <div className="mt-6 space-y-4">

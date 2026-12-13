@@ -34,7 +34,8 @@ Limits of these numbers: a single labeller who saw the automatic output; some ro
 
 1. `scripts/build_cell_lines_db.py` merges the Cellosaurus OBO and the ICLAC v14 register into `data/cell_lines_db.json` (1,182 lines: 559 ICLAC Table 1, 48 ICLAC Table 2, 575 flagged by Cellosaurus only). The two raw files are not in this repository.
 2. `scripts/audit_preprints.py fetch` downloads full-text XML from Europe PMC. `scan` runs the detector (`scripts/detector.py`) on the Methods section and writes `public/reports.json`.
-3. The Next.js site reads only the generated JSON in `public/`. No scan runs on request.
+3. `scripts/citation_descendants.py` lists the papers citing each report (OpenAlex) and runs the same detector on their Methods (Europe PMC full text) to find those naming the same line: `public/descendants.json`, human labels in `data/descendants_review.csv`. `scripts/literature_trend.py` counts yearly Europe PMC mentions of SMMC-7721 and HL-7702 per 100,000 records: `public/literature_trend.json`.
+4. The Next.js site reads only the generated JSON in `public/`. No scan runs on request.
 
 ```sh
 .venv/bin/python scripts/build_cell_lines_db.py     # needs the two raw files, kept out of the repo
@@ -52,7 +53,8 @@ Cell line data derived from Cellosaurus (CC BY 4.0) and cross-referenced with th
 - Cellosaurus v57.0, https://www.cellosaurus.org/ (CC BY 4.0). Changes made: selection of lines with the status Contaminated, Misidentified or Misidentified/contaminated, alias rules for matching.
 - ICLAC Register of Misidentified Cell Lines v14, https://iclac.org/databases/cross-contaminations/ (CC BY-NC-ND 4.0). Used to classify lines into Table 1 and Table 2; Table 3 (withdrawn) is ignored. One join key is corrected for U-87 MG (ICLAC-00535), documented in `scripts/build_cell_lines_db.py`.
 - Europe PMC REST API, https://europepmc.org/ (search and full text).
-- OpenAlex, https://openalex.org/ (`cited_by_count`, shown as bibliographic attention, not confirmed reuse).
+- OpenAlex, https://openalex.org/ (`cited_by_count`, shown as bibliographic attention, not confirmed reuse; the list of citing works, `filter=cites:`, for the one-level "Papers citing this one" section).
+- Horbach SPJM, Halffman W. The ghosts of HeLa: How cell line misidentification contaminates the scientific literature. PLoS ONE 2017;12(10):e0186281, https://doi.org/10.1371/journal.pone.0186281 (reference line of the home page chart).
 
 ## AI tools used
 
