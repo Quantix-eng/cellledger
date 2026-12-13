@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { APP_NAME } from "@/lib/copy";
+import { MobileMenu } from "./MobileMenu";
 import { NavPills } from "./NavPills";
 
 export function Header() {
@@ -15,7 +16,8 @@ export function Header() {
         </Link>
         <NavPills />
         <div className="flex items-center gap-2 justify-self-end text-sm">
-          <Link href="/admin" className="btn rounded-full py-1.5">Log in</Link>
+          <Link href="/admin" className="btn hidden rounded-full py-1.5 md:inline-flex">Log in</Link>
+          <MobileMenu />
         </div>
       </div>
     </header>

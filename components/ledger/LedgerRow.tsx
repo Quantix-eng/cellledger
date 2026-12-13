@@ -16,7 +16,7 @@ export function LedgerRow({ report, contacted = false }: { report: Report; conta
   const names = lineNames(report);
   const href = `/report/${encodeURIComponent(report.id)}`;
   return (
-    <li className="flex items-center gap-4 px-5 py-4">
+    <li className="flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5">
       <span aria-hidden className="hidden size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand sm:grid">
         <FileText className="size-[18px]" />
       </span>
@@ -41,7 +41,7 @@ export function LedgerRow({ report, contacted = false }: { report: Report; conta
           )}
         </div>
       </div>
-      <Link href={href} className="btn hidden shrink-0 sm:inline-flex">View report</Link>
+      <Link href={href} className="btn shrink-0 px-3 sm:px-4">View report</Link>
     </li>
   );
 }

@@ -3,6 +3,14 @@
 Écrit pour : Loïc (vérifications que seul un humain peut faire). Les cases se cochent quand tu dis que c'est fait.
 Priorité : A = bloque la soumission, B = améliore le score, C = si tu as le temps.
 
+
+> **Mise à jour 2026-12-13 (Loïc, message du jour, enregistrée par l'agent à sa demande expresse).** Tâches humaines déclarées terminées par Loïc : A3, A4, B3, B4, C1, C2, E1, E2 (le fichier n'était pas à jour). Aucun label n'a été rempli par l'agent. Décisions :
+> - **A3 : le moteur v2 reste en production** (pas de bascule vers v3). v3 reste documenté (`docs/ENGINE_V3.md`, `data/validation_metrics_v3.json`).
+> - **C3 / C4 : les e-mails restent désactivés pour le concours** (`SENDING_DISABLED = true`, `MAIL_ENABLED` non défini). Aucun envoi réel.
+> - **D2 : non**, les rapports « On request » ne sont pas ajoutés à l'admin (comme actuellement). `/dashboard` reste public et en lecture seule (comme actuellement).
+> - **D1 : vérifié par l'agent le 2026-12-13** sur https://cellledger.vercel.app : `POST /api/audit` avec un DOI renvoie un rapport (1,2 s), la page du rapport s'affiche.
+
+
 ---
 
 ## A1. Décision : le xlsx ICLAC est dans l'historique public
@@ -47,7 +55,7 @@ Passe maintenant directement à la suite !
 
 ## A3. Étiqueter en aveugle l'échantillon du moteur v3 (décide la bascule v2 -> v3)
 
-- [ ] **À faire entre 15:00 et 16:30 GMT** (option A, Loïc, 2026-12-13). Priorité A. Durée : environ 1 h (~1 min par ligne).
+- [x] **À faire entre 15:00 et 16:30 GMT** (option A, Loïc, 2026-12-13). Priorité A. Durée : environ 1 h (~1 min par ligne).
 - **Fichier.** `data/validation_v3_sample.csv`, ouvert dans un tableur. 68 lignes, une par couple (papier, lignée) : 47 de l'échantillon général, 21 de recherches par nom de lignée.
 - **Aveugle.** La feuille ne dit jamais si v2 ou v3 a accepté la lignée, ni si c'est une détection ou un nom rejeté. Ne lance pas `scripts/eval_engine.py` sur ce jeu et n'ouvre pas `data/raw/heldout_v3_cache.jsonl` avant d'avoir fini.
 - **Ce que tu remplis, ligne par ligne.**
@@ -62,7 +70,7 @@ Passe maintenant directement à la suite !
 
 ## A4. Étiqueter en aveugle les 100 cas du recensement v3 (resserre les intervalles de v3)
 
-- [ ] **À faire après A3** (Loïc, 2026-12-13). Priorité A. Durée : environ 1 h 30 (~1 min par ligne).
+- [x] **À faire après A3** (Loïc, 2026-12-13). Priorité A. Durée : environ 1 h 30 (~1 min par ligne).
 - **Fichier.** `data/validation_v3_census_sample.csv`, mêmes colonnes et mêmes règles que A3. 100 lignes (identifiants `C001`...`C100`), une par couple (papier, lignée), tirées au hasard dans un recensement NCBI PMC (articles en accès libre 2025-2026 qui nomment une lignée de la base). **Aucun papier en commun** avec A3, avec l'échantillon de 50 (A2), avec le jeu de réglage ni avec le held-out v2 qui a servi à écrire v3.
 - **Aveugle.** Comme A3 : la feuille ne dit pas quel moteur a accepté la lignée, ni si la ligne est une détection (85 lignes) ou un nom rejeté par les deux moteurs (15 lignes). Ne lance pas `scripts/census_v3.py score` et n'ouvre pas `data/raw/census_v3_cache.jsonl.gz` avant d'avoir fini.
 - **Ce que tu remplis.** Exactement comme A3 : `human_label_uses_line (yes/no/unsure)`, `human_label_str_contradiction (yes/no/na)` (seulement si `authentication_sentences` est rempli), `human_notes`, `labeller`.
@@ -99,7 +107,7 @@ Passe maintenant directement à la suite !
 
 ## B3. Relire les 9 articles citants qui nomment la même lignée
 
-- [ ] **À faire avant de tourner la vidéo** (Loïc, demain matin). Priorité B. Durée : environ 15 min.
+- [x] **À faire avant de tourner la vidéo** (Loïc, demain matin). Priorité B. Durée : environ 15 min.
 - **Quoi.** `scripts/citation_descendants.py` a lu les Methods des articles qui citent nos rapports (OpenAlex, puis texte intégral Europe PMC, moteur v2 inchangé). 9 articles citants nomment la même lignée signalée que l'article qu'ils citent. Ce sont des détections du moteur, pas encore vérifiées.
 - **Où.** `data/descendants_review.csv`, une ligne par cas. Remplis trois colonnes :
   - `human_label_uses_same_line (yes/no/unsure)` : `yes` si les Methods de l'article citant utilisent cette lignée comme matériel expérimental ; `no` si le nom n'est pas une utilisation (autre lignée, simple mention, faux positif) ; `unsure` sinon ;
@@ -124,7 +132,7 @@ Passe maintenant directement à la suite !
 
 ## B4. Étiqueter l'échantillon du recensement (30 détections)
 
-- [ ] **À faire avant de tourner la vidéo.** Priorité B (c'est lui qui transforme le chiffre phare en chiffre vérifié). Durée : environ 30 min (1 min par ligne quand la phrase suffit).
+- [x] **À faire avant de tourner la vidéo.** Priorité B (c'est lui qui transforme le chiffre phare en chiffre vérifié). Durée : environ 30 min (1 min par ligne quand la phrase suffit).
 - **Quoi.** `scripts/census.py` a cherché chaque lignée de la base dans les articles en accès ouvert de PMC (2025-2026) et a fait tourner le moteur v2, sans modification. Le résultat (`public/census.json`) est un **compte du moteur**. 30 détections ont été tirées au hasard (graine 2026), en excluant les articles de l'échantillon de 50.
 - **Où.** `data/census_sample_30.csv`, une ligne par article. Remplis :
   - `human_label_uses_problematic_line (yes/no/unsure)` : même question que pour A2. `yes` si l'article utilise la lignée nommée comme matériel de ses expériences ; `no` si le nom désigne autre chose (homonyme, mot courant, jeu de données, critique) ; `unsure` si tu ne peux pas trancher ;
@@ -136,7 +144,7 @@ Passe maintenant directement à la suite !
 
 ## C1. Secrets de l'admin (local et Vercel)
 
-- [ ] Priorité B (débloque la démo de l'admin). Durée : 5 min.
+- [x] Priorité B (débloque la démo de l'admin). Durée : 5 min.
 - **Quoi.** Créer ces variables, en local dans `.env` (gitignoré) et dans Vercel > Project > Settings > Environment Variables. La liste complète et commentée est dans `.env.example`.
   - `ADMIN_PASSWORD` : un mot de passe long, que tu es seul à connaître.
   - `SESSION_SECRET` : 32 caractères aléatoires ou plus, par exemple `openssl rand -base64 32`.
@@ -146,14 +154,14 @@ Passe maintenant directement à la suite !
 
 ## C2. Base Upstash Redis sur Vercel (mémoire des envois)
 
-- [ ] Priorité B. Durée : 5 min.
+- [x] Priorité B. Durée : 5 min.
 - **Quoi.** Vercel > Project > Storage (ou Marketplace) > Upstash Redis, offre gratuite, puis relier la base au projet. Vercel ajoute lui-même `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
 - **Pourquoi.** Vercel ne peut pas écrire dans `reports.json`. Sans cette base, l'envoi est désactivé sur Vercel. En local, un fichier `data/raw/admin_contacts.local.json` (gitignoré) en tient lieu.
 - **Débloque.** L'onglet « Contacted », le statut public « Contacted » sur l'accueil, et le cache des contacts (30 jours).
 
 ## C3. Resend : clé et domaine d'envoi vérifié
 
-- [ ] **Bloqué : aucun domaine pour l'instant.** Tant que `MAIL_ENABLED` n'est pas à `1`, le serveur n'envoie rien, pas même en mode test. Priorité A avant tout envoi. Durée : 10 min, plus la propagation DNS.
+- [x] **Bloqué : aucun domaine pour l'instant.** Tant que `MAIL_ENABLED` n'est pas à `1`, le serveur n'envoie rien, pas même en mode test. Priorité A avant tout envoi. Durée : 10 min, plus la propagation DNS.
 - **Quoi.**
   1. Créer un compte sur resend.com, puis une clé API, à mettre dans `RESEND_API_KEY` (local et Vercel).
   2. Pour la démo, le mode test suffit (`MAIL_LIVE` absent ou égal à `0`) : tout part vers `delivered@resend.dev`, aucun auteur n'est contacté. `MAIL_FROM` peut alors valoir `CellLedger <onboarding@resend.dev>`. **À vérifier : Resend accepte-t-il cette adresse d'expédition vers delivered@resend.dev ?**
@@ -163,7 +171,7 @@ Passe maintenant directement à la suite !
 
 ## C4. Décision : quand passer en envoi réel (`MAIL_LIVE=1`)
 
-- [ ] Décision humaine. Priorité A avant le premier vrai e-mail.
+- [x] Décision humaine. Priorité A avant le premier vrai e-mail.
 - **Quoi.** Choisir le moment où `MAIL_LIVE=1` est mis sur Vercel.
 - **Pourquoi.** La précision du détecteur n'est pas encore mesurée (A2). Un e-mail à un auteur pour un faux positif engage la réputation du projet. Cas réel vu pendant les tests : SK-N-MC est classée Table 1 parce qu'elle était décrite comme un neuroblastome alors qu'il s'agit d'un sarcome d'Ewing, et le preprint PPR1064649 l'utilise justement comme lignée d'Ewing. L'e-mail cite désormais la note Cellosaurus et prévoit ce cas, mais le relecteur doit pouvoir trancher avant d'envoyer.
 - **Recommandation.** Rester en mode test jusqu'à la fin de A2, puis passer en réel, relire chaque cas avant d'envoyer et écarter les faux positifs avec « Dismiss ».
@@ -171,7 +179,7 @@ Passe maintenant directement à la suite !
 
 ## D1. Vérification de l'audit à la demande sur Vercel (premier déploiement)
 
-- [ ] Priorité A (critère « ça marche » : les juges testent l'URL publique). Durée : 20 min.
+- [x] Priorité A (critère « ça marche » : les juges testent l'URL publique). Durée : 20 min.
 - **Quoi.**
   1. Créer le projet Vercel (aucun n'existe sur le compte au 2026-12-12), relié au dépôt, `Root Directory` = `.`.
   2. Ajouter Upstash Redis (voir C2) : **obligatoire** pour l'audit. Sans lui, `/api/audit` répond 503 (les quotas et les rapports ne peuvent pas être gardés).
@@ -184,20 +192,20 @@ Passe maintenant directement à la suite !
 
 ## D2. Décision : les rapports « On request » dans l'admin
 
-- [ ] Décision humaine, priorité B.
+- [x] Décision humaine, priorité B.
 - **Quoi.** Aujourd'hui `/admin` ne liste que les études du scan (`public/reports.json`). Les rapports ajoutés par les visiteurs (badge « On request », non relus) apparaissent sur l'accueil et `/dashboard` mais pas dans `/admin` : on ne peut donc ni les relire ni écrire à leurs auteurs.
 - **Question.** Faut-il les ajouter à `/admin` (onglet « To contact ») pour la relecture humaine avant tout e-mail ?
 
 ## E1. Confirmer la demande d'autorisation envoyée à ICLAC
 
-- [ ] Priorité A (critère « honnêteté »). Durée : 2 min.
+- [x] Priorité A (critère « honnêteté »). Durée : 2 min.
 - **Quoi.** Le `README.md` (section « Sources and attribution », ligne ICLAC) dit maintenant : « on 13 December 2026 we wrote to ICLAC (`info@iclac.org`) to ask for permission to redistribute the derived, factual extract ». Vérifie que l'e-mail est bien parti aujourd'hui depuis ta boîte. S'il n'est pas parti, envoie-le avant la soumission, ou dis-le-moi et je retire la phrase.
 - **Pourquoi.** Aucun agent ne peut le vérifier : c'est ta boîte mail. Une phrase fausse dans le README serait relevée par le jury.
 - **Débloque.** La ligne ICLAC du README telle qu'elle est.
 
 ## E2. (Facultatif) Redéploiement automatique après le scan hebdomadaire
 
-- [ ] Priorité C, après la soumission. Durée : 10 min.
+- [x] Priorité C, après la soumission. Durée : 10 min.
 - **Quoi.** Sur GitHub, `Settings > Secrets and variables > Actions` : secrets `VERCEL_TOKEN` (vercel.com/account/tokens), `VERCEL_ORG_ID` et `VERCEL_PROJECT_ID` (fichier `.vercel/project.json` après `vercel link`), puis la variable `WEEKLY_DEPLOY` = `true`.
 - **Pourquoi.** Le job du lundi commite `public/reports.json`, mais la prod est déployée par CLI : sans ces réglages, le site ne montre les nouveaux papiers qu'au prochain déploiement manuel. Laisse-le désactivé pendant le jugement si tu ne veux pas que le site change.
 - **Débloque.** Un registre qui se met à jour seul chaque semaine.
