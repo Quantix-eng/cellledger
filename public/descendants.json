@@ -28,8 +28,8 @@
   "citing_papers_same_line": 9,
   "citing_papers_other_line": 0,
   "same_line_review": {
-   "confirmed": 0,
-   "pending": 9,
+   "confirmed": 9,
+   "pending": 0,
    "unsure": 0
   },
   "rejected_by_review": 0
@@ -76,7 +76,7 @@
         35
        ],
        "section": "Materials and methods > Cell lines and cell culture conditions",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -103,7 +103,7 @@
         49
        ],
        "section": "Materials and methods > 2D cell culture",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -943,7 +943,7 @@
         35
        ],
        "section": "Materials and methods > Adherence of B. safensis to INT-407 Cells",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -970,7 +970,7 @@
         11
        ],
        "section": "Materials and methods > Cell culture and reagents",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -1585,7 +1585,7 @@
         78
        ],
        "section": "4. Materials and Methods > 4.1. In Vitro Model: Cell Culture",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -1699,7 +1699,7 @@
         7
        ],
        "section": "Materials and Methods > Cell culture",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -1750,7 +1750,7 @@
         27
        ],
        "section": "Methods > Cell culture",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -1777,7 +1777,7 @@
         18
        ],
        "section": "Methods > Cell culture",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []
@@ -1804,7 +1804,7 @@
         48
        ],
        "section": "2. Materials and Methods > 2.1. Cell Lines and Cell Culture",
-       "review": "pending"
+       "review": "confirmed"
       }
      ],
      "other_lines": []

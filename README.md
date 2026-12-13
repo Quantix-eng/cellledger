@@ -30,6 +30,7 @@ Cell lines are the raw material of a large share of biomedical research. When a 
 
 - **Scale.** Horbach and Halffman counted **32,755 articles** reporting research on misidentified cells, *"in turn cited by an estimated half a million other papers"* (PLoS ONE 2017, doi 10.1371/journal.pone.0186281).
 - **It did not stop after the headlines.** The problem made news around 2017, then left it. Papers naming the HeLa-derived "liver" line L-02 grew from 263 (2022) to 666 (March 2025) (Research Integrity and Peer Review 2025, doi 10.1186/s41073-025-00170-2). Our own Europe PMC count: SMMC-7721, sold as liver cancer but actually HeLa, was still named in 29.2 of every 100,000 records in 2025 (542 records; mentions, not confirmed uses; `public/literature_trend.json`).
+- **The error is already spreading.** Of the 67 papers in our ledger (2025-2026), 33 are already cited, by 157 papers. We read the Methods of the 57 citing papers with open full text: **9 of them use the same problematic line again**, all 9 confirmed by a human reading the paper (`data/descendants_review.csv`, `public/descendants.json`). A citation alone is not proof that cells were shared; these 9 name the line in their own Methods.
 - **Measured by us, today.** In our human-labelled general sample of recent open-access papers, **8 of 256** papers with a readable Methods section used a line from ICLAC Table 1, for which no authentic stock exists anywhere (about 1 in 32; 95% interval 1.6% to 6.0%; one labeller, `data/validation_metrics.json`).
 
 **If CellLedger worked perfectly and were widely used:** an editor or reviewer would see, at submission, that a manuscript's Methods name a line with no authentic stock; a lab would learn, before ordering, that a line is misidentified and where an authenticated stock exists (ICLAC Table 2) or which line to use instead. Each catch stops one more paper, and the papers that would build on it, from describing the wrong cells.
@@ -58,7 +59,7 @@ Because the core is small: a reference list (ICLAC v14 + Cellosaurus), a rule-ba
 
 ## Prior Work & Pre-Kickoff Preparation
 
-No line of code and no mockup was written before the kickoff (12 December 2026, 18:00 GMT). Before the kickoff, the team kept only brainstorming notes in a local folder outside this repository; none of its content was copied into the repo. The repository was created after the kickoff (first commit 18:02 GMT) and its full history is public. Per the contest rules, only work done after the kickoff is scored, and nothing is hidden.
+No line of code and no mockup was written before the kickoff (12 December 2026, 18:00 GMT). Before the kickoff, the author kept only brainstorming notes in a local folder outside this repository; none of its content was copied into the repo. The repository was created after the kickoff (first commit 18:02 GMT) and its full history is public. Per the contest rules, only work done after the kickoff is scored, and nothing is hidden.
 
 **Commit history.** A local loop committed and pushed the working tree every 15 minutes (`autosync` commits) so that no work could be lost and the history stays complete. The other commits are hand-written, with a prefix (`web:`, `scripts:`, `data:`, `docs:`).
 
@@ -102,7 +103,7 @@ A detection is a name match with cell-line evidence (RRID, cell bank, "cells" af
 
 **First sample (not blind):**
 
-The detection rules were frozen in commit `9ff0f42` before 350 new papers were downloaded (340 journal articles, 10 preprints). One team member then labelled a sample of 50 detections and non-detections (`data/validation_sample_50.csv`). Computed by `scripts/evaluate_validation.py`, written to `data/validation_metrics.json`:
+The detection rules were frozen in commit `9ff0f42` before 350 new papers were downloaded (340 journal articles, 10 preprints). The author then labelled a sample of 50 detections and non-detections (`data/validation_sample_50.csv`). Computed by `scripts/evaluate_validation.py`, written to `data/validation_metrics.json`:
 
 | Measure | Result | 95% interval (Wilson) |
 |---|---|---|
@@ -234,7 +235,7 @@ Declared in full, as the contest rules ask ("which tools and how"):
 - **ElevenLabs**: the English voice-over of the demo video.
 - **Git auto-sync loop** (not AI): commits and pushes every 15 minutes (`autosync` commits).
 
-No AI model decides a flag: detection is deterministic, rule-based matching on the Methods section. Human decisions (scope, wording, licences) and all validation labels were made by the team.
+No AI model decides a flag: detection is deterministic, rule-based matching on the Methods section. Human decisions (scope, wording, licences) and all validation labels were made by the author (solo entry, initials LM in the label files).
 
 ## License
 
