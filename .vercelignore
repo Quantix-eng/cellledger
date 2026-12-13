@@ -10,3 +10,4 @@ data/raw/
 cellosaurus.obo.txt
 *.xlsx
 tsconfig.tsbuildinfo
+docs/video/

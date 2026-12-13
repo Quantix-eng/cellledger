@@ -14,6 +14,8 @@
 
 ### [▶️ Demo video](https://www.youtube.com/watch?v=ijHRNgNFEzA)
 
+Backup copy of the same video in this repository: [`docs/video/cellledger-demo.mp4`](docs/video/cellledger-demo.mp4) (1:57, 51 MB)
+
 No sign-in needed. Try it: [SMMC-7721 in the API](https://cellledger.vercel.app/api/v1/check?cell=SMMC-7721)
 
 </div>
