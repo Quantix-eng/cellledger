@@ -47,9 +47,9 @@ export default function AdminSandbox() {
             </span>
           </h1>
           <p className="mt-2 max-w-2xl text-ink-2">{ADMIN.intro}</p>
-          {r.state === "ok" && <p className="mt-1 text-[13px] text-muted">Scan of {formatStamp(r.data.meta.generated_at)}</p>}
+          {r.state === "ok" && <p className="mt-1 text-[14px] text-muted">Scan of {formatStamp(r.data.meta.generated_at)}</p>}
         </div>
-        <p role="note" className="mt-6 rounded-lg border border-brand/20 bg-brand-soft px-3 py-2 text-[13px] text-brand-strong">
+        <p role="note" className="mt-6 rounded-lg border border-brand/20 bg-brand-soft px-3 py-2 text-[14px] text-brand-strong">
           {SANDBOX.intro}
         </p>
         <div className="mt-8">

@@ -93,7 +93,7 @@ export default async function Home() {
             </div>
 
             {demos.length > 0 && (
-              <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
+              <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[14px] text-muted">
                 <span>Examples:</span>
                 {demos.map((d) => (
                   <Link
@@ -112,7 +112,7 @@ export default async function Home() {
         overlay={
           <a
             href="#about"
-            className="absolute bottom-8 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 text-[13px] text-muted hover:text-ink"
+            className="absolute bottom-8 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 text-[14px] text-muted hover:text-ink"
           >
             <ArrowDown aria-hidden className="size-3.5 motion-safe:animate-bounce" />
             Scroll
@@ -145,13 +145,13 @@ export default async function Home() {
 
       {/* 3. The ledger */}
       <section aria-labelledby="latest-h" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5" id="latest">
-        <p className="text-[13px] font-medium text-brand-strong">After the headlines</p>
+        <p className="text-[14px] font-medium text-brand-strong">After the headlines</p>
         <div className="mt-2">
           <TrendCard state={loadTrend()} />
         </div>
         <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="latest-h" className="text-2xl font-semibold tracking-tight">Latest detected and contacted preprints</h2>
-          {data && <p className="text-[13px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
+          {data && <p className="text-[14px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
         </div>
         <div className="mt-4">
           {r.state !== "ok" ? (

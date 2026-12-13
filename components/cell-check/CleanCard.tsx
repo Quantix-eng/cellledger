@@ -59,7 +59,6 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
           <AdviceCol tone="invalid" title={CELL_CHECK.invalidFor} items={advice.invalid} />
           <AdviceCol tone="usable" title={CELL_CHECK.usableFor} items={advice.usable} />
         </div>
-        <p className="mt-2 text-xs text-muted">{CELL_CHECK.usageNote}</p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -80,7 +79,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
                   {line.warn.pubmed.length > 0 && (
                     <span className="mt-1 flex flex-wrap gap-x-3">
                       {line.warn.pubmed.map((p) => (
-                        <a key={p} className="link font-mono text-[13px]" href={pubmedUrl(p)}>PMID {p}</a>
+                        <a key={p} className="link font-mono text-[14px]" href={pubmedUrl(p)}>PMID {p}</a>
                       ))}
                     </span>
                   )}
@@ -144,7 +143,6 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
                   })}
                 </ul>
                 <p className="mt-3">{CLEAN.stockAdvice}</p>
-                <p className="mt-1 text-xs text-muted">{CLEAN.stockLinks}</p>
               </>
             ) : (
               <p>{CLEAN.noStock}</p>

@@ -2,7 +2,7 @@
 // No hooks and no server-only imports: rendered by the server (CitingPapers) and in the browser (CitingLoader).
 import { BadgeCheck, CircleHelp, Clock } from "lucide-react";
 import { CITING } from "@/lib/copy";
-import { formatDate, plural } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import type { CitingGroup, CitingPaper, DescendantsEntry } from "@/lib/schemas";
 import { CitingFan, LoneNode } from "./CitingFan";
 import { look, Shape } from "./citing-shapes";
@@ -65,7 +65,9 @@ function Legend({ counts, confirmed }: { counts: Record<CitingGroup, number>; co
   );
 }
 
-export function CitingEntryView({ entry, year }: { entry: DescendantsEntry; year: string | null | undefined }) {
+type Props = { entry: DescendantsEntry; year: string | null | undefined; citedBy?: number | null };
+
+export function CitingEntryView({ entry, year, citedBy }: Props) {
   if (entry.status !== "ok") return <p className="text-sm text-muted">{CITING.unavailable}</p>;
   const onRequest =
     entry.mode === "on_request" && entry.computed_at ? (
@@ -93,7 +95,7 @@ export function CitingEntryView({ entry, year }: { entry: DescendantsEntry; year
   return (
     <>
       <p className="text-[15px] text-ink">
-        {plural(kids.length, "paper")} indexed in OpenAlex cite this one.{" "}
+        {CITING.citedBy(Math.max(citedBy ?? entry.citing_total ?? 0, kids.length), kids.length)}{" "}
         {counts.same_line > 0
           ? counts.same_line === 1
             ? "1 of them names the same line in its Methods."
@@ -104,7 +106,6 @@ export function CitingEntryView({ entry, year }: { entry: DescendantsEntry; year
         <CitingFan items={kids.slice(0, FAN_MAX)} />
       </div>
       <Legend counts={counts} confirmed={kids.filter((c) => c.lines.some((x) => x.review === "confirmed")).length} />
-      {kids.length > FAN_MAX && <p className="mt-1 text-xs text-muted">{CITING.fanCap(FAN_MAX, kids.length)}</p>}
 
       {same.length > 0 && (
         <div className="mt-6 space-y-4">

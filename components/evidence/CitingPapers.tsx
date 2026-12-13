@@ -10,6 +10,7 @@ import { countedFindings } from "@/lib/reports";
 import type { DescendantsEntry, Report } from "@/lib/schemas";
 import { CitingEntryView } from "./CitingEntryView";
 import { CitingLoader } from "./CitingLoader";
+import { SourcesNote } from "@/components/ui/SourcesNote";
 
 type Props = {
   rep: Report;
@@ -28,8 +29,9 @@ export function CitingPapers({ rep, entry, fileState, generatedAt }: Props) {
     !!rep.openalex.openalex_id;
 
   let body: React.ReactNode;
-  if (entry) body = <CitingEntryView entry={entry} year={year} />;
-  else if (canLoad) body = <CitingLoader id={rep.id} year={year} />;
+  const citedBy = rep.openalex?.status === "ok" ? rep.openalex.cited_by_count : null;
+  if (entry) body = <CitingEntryView entry={entry} year={year} citedBy={citedBy} />;
+  else if (canLoad) body = <CitingLoader id={rep.id} year={year} citedBy={citedBy} />;
   else if (fileState === "invalid") body = <p className="text-sm text-muted">{CITING.invalid}</p>;
   else if (countedFindings(rep).length === 0) body = <p className="text-sm text-muted">{CITING.nothingFlagged}</p>;
   else if (rep.openalex?.status === "ok" && rep.openalex.cited_by_count === 0) body = <p className="text-sm text-muted">{CITING.zero(year)}</p>;
@@ -40,14 +42,16 @@ export function CitingPapers({ rep, entry, fileState, generatedAt }: Props) {
       <h2 id="citing" className="text-lg font-semibold tracking-tight">{CITING.title}</h2>
       <p className="mt-1 text-sm text-muted">{CITING.intro}</p>
       <div className="mt-5">{body}</div>
-      <p className="mt-5 flex gap-2 border-t border-rule pt-3 text-xs text-muted">
-        <Info aria-hidden className="mt-px size-3.5 shrink-0" />
-        <span>
-          {CITING.caveat}
-          {/* The offline source date only describes a report the offline run actually covered. */}
-          {generatedAt && entry && <> {CITING.source(formatDate(generatedAt))}</>}
-        </span>
+      <p className="mt-5 flex gap-2 border-t border-rule pt-3 text-sm text-ink-2">
+        <Info aria-hidden className="mt-1 size-4 shrink-0 text-muted" />
+        <span>{CITING.caveat}</span>
       </p>
+      {/* The offline source date only describes a report the offline run actually covered. */}
+      {generatedAt && entry && (
+        <SourcesNote className="mt-2">
+          <p>{CITING.source(formatDate(generatedAt))}</p>
+        </SourcesNote>
+      )}
     </section>
   );
 }

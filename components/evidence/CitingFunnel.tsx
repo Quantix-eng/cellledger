@@ -1,5 +1,6 @@
 import { CITING, SOURCES } from "@/lib/copy";
 import { formatDate } from "@/lib/format";
+import { SourcesNote } from "@/components/ui/SourcesNote";
 import type { DescendantsFile } from "@/lib/schemas";
 
 /** Method page: from citing papers to the ones naming the same line. Every number comes from descendants.json. */
@@ -45,7 +46,9 @@ export function CitingFunnel({ d }: { d: DescendantsFile }) {
       <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
         {d.limitations.map((l) => <li key={l}>{l}</li>)}
       </ul>
-      <p className="mt-2 text-xs text-muted">{CITING.source(formatDate(d.generated_at))}</p>
+      <SourcesNote>
+        <p>{CITING.source(formatDate(d.generated_at))}</p>
+      </SourcesNote>
     </section>
   );
 }

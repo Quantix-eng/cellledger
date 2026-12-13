@@ -13,7 +13,7 @@ type State =
   | { kind: "ok"; entry: DescendantsEntry }
   | { kind: "error"; message: string; retryable: boolean };
 
-export function CitingLoader({ id, year }: { id: string; year: string | null | undefined }) {
+export function CitingLoader({ id, year, citedBy }: { id: string; year: string | null | undefined; citedBy?: number | null }) {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   const load = useCallback(async () => {
@@ -35,7 +35,7 @@ export function CitingLoader({ id, year }: { id: string; year: string | null | u
     void load();
   }, [load]);
 
-  if (state.kind === "ok") return <CitingEntryView entry={state.entry} year={year} />;
+  if (state.kind === "ok") return <CitingEntryView entry={state.entry} year={year} citedBy={citedBy} />;
   if (state.kind === "loading") {
     return (
       <p role="status" className="flex items-center gap-2 text-sm text-ink-2">

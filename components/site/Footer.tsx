@@ -13,7 +13,7 @@ export function Footer() {
   ];
   return (
     <footer className="mx-auto mt-24 max-w-6xl px-5">
-      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-rule py-8 text-[13px] text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-rule py-8 text-[14px] text-muted">
         <span>{APP_NAME} · BlindSpot Hackathon 2026</span>
         {links.map(([label, href]) => (
           <span key={label} className="flex items-center gap-2">
@@ -27,7 +27,7 @@ export function Footer() {
         ))}
       </div>
       {/* Licence attribution required by Cellosaurus (CC BY 4.0) and ICLAC (CC BY-NC-ND 4.0). */}
-      <p className="pb-8 text-center text-[12px] leading-relaxed text-muted">{DATA_ATTRIBUTION}</p>
+      <p className="pb-8 text-center text-[13px] leading-relaxed text-muted">{DATA_ATTRIBUTION}</p>
     </footer>
   );
 }

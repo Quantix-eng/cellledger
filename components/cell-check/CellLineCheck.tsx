@@ -360,7 +360,7 @@ export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
         }
         below={
           <div className="mx-auto w-full max-w-2xl">
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[14px] text-muted">
               <span>{CELL_CHECK.examples}</span>
               {CELL_CHECK.quick.map((b) => (
                 <button

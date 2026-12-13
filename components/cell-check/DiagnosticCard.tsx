@@ -1,6 +1,7 @@
 import { ArrowRight, Building2, ExternalLink, FileText, Search, ShieldAlert, TriangleAlert, XCircle } from "lucide-react";
 import Link from "next/link";
 import { SeverityMark, TIER_SEVERITY } from "@/components/ledger/SeverityMark";
+import { SourcesNote } from "@/components/ui/SourcesNote";
 import { bankLink, identityOf, isAuthenticStock, type CellIndex, type CellLine, type Via } from "@/lib/cell-search";
 import {
   bankUrl,
@@ -165,16 +166,20 @@ function Identity({ line, data }: { line: CellLine; data: CellIndex }) {
               )}
             </div>
           </div>
-          <p className="mt-2 text-xs text-muted">
-            {id.source === "iclac" ? CELL_CHECK.identityFromIclac(data.iclac_version) : CELL_CHECK.identityFromCellosaurus}
-            {line.via_parent_line && ` ${CELL_CHECK.viaParent}`}
-          </p>
+          {line.via_parent_line && <p className="mt-2 text-sm text-ink-2">{CELL_CHECK.viaParent}</p>}
         </>
       )}
-      {record && (
-        <p className="mt-2 text-xs text-muted">
-          {CELL_CHECK.record(data.cellosaurus_version)}: <span className="text-ink-2">{record}</span>
-        </p>
+      {(id.source !== "none" || record) && (
+        <SourcesNote>
+          {id.source !== "none" && (
+            <p>{id.source === "iclac" ? CELL_CHECK.identityFromIclac(data.iclac_version) : CELL_CHECK.identityFromCellosaurus}</p>
+          )}
+          {record && (
+            <p>
+              {CELL_CHECK.record(data.cellosaurus_version)}: <span className="text-ink-2">{record}</span>
+            </p>
+          )}
+        </SourcesNote>
       )}
     </div>
   );
@@ -312,10 +317,10 @@ function PubmedLinks({ ids, dois = [] }: { ids: string[]; dois?: string[] }) {
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {ids.map((p) => (
-        <a key={p} className="link font-mono text-[13px]" href={pubmedUrl(p)}>PMID {p}</a>
+        <a key={p} className="link font-mono text-[14px]" href={pubmedUrl(p)}>PMID {p}</a>
       ))}
       {dois.map((d) => (
-        <a key={d} className="link font-mono text-[13px]" href={doiUrl(d)}>doi:{d}</a>
+        <a key={d} className="link font-mono text-[14px]" href={doiUrl(d)}>doi:{d}</a>
       ))}
     </span>
   );
@@ -345,7 +350,7 @@ function Evidence({ line, data }: { line: CellLine; data: CellIndex }) {
                 )}
               </dd>
             </dl>
-            <a className="link mt-1.5 inline-block text-[13px]" href={SOURCES.iclac.url}>{CELL_CHECK.iclacNotes}</a>
+            <a className="link mt-1.5 inline-block text-[14px]" href={SOURCES.iclac.url}>{CELL_CHECK.iclacNotes}</a>
           </div>
         )}
         {line.cellosaurus_evidence && (
@@ -377,11 +382,13 @@ function Exposure({ line, data }: { line: CellLine; data: CellIndex }) {
             <Count value={e.preprints} label={CELL_CHECK.exposurePreprints} />
           </dl>
           <p className="mt-3 text-sm text-ink-2">{CELL_CHECK.exposureCaveat}</p>
-          <p className="mt-1 text-xs text-muted">{CELL_CHECK.exposureTerm(e.term)}</p>
-          <p className="mt-1 text-xs text-muted">
-            {lit.source} ({SOURCES.europepmc.name}), {lit.window}, measured {formatDate(lit.measured_on)}.{" "}
-            <a className="link" href={LITERATURE_COUNTS_URL}>{CELL_CHECK.exposureQueries}</a>
-          </p>
+          <SourcesNote className="mt-2">
+            <p>{CELL_CHECK.exposureTerm(e.term)}</p>
+            <p>
+              {lit.source} ({SOURCES.europepmc.name}), {lit.window}, measured {formatDate(lit.measured_on)}.{" "}
+              <a className="link" href={LITERATURE_COUNTS_URL}>{CELL_CHECK.exposureQueries}</a>
+            </p>
+          </SourcesNote>
         </>
       ) : (
         <p className="mt-2 text-sm text-muted">{CELL_CHECK.exposureNone}</p>

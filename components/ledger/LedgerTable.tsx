@@ -263,7 +263,7 @@ export function LedgerTable({ rows }: { rows: TableRow[] }) {
               <tr key={r.id} className="border-b border-rule align-middle hover:bg-surface">
                 <td className="whitespace-nowrap py-3 pr-4 font-mono text-xs text-muted">{formatDate(r.date)}</td>
                 <td className="py-3 pr-4"><SeverityMark severity={r.severity} /></td>
-                <td className="py-3 pr-4 font-mono text-[13px]">{r.lines.join(", ")}</td>
+                <td className="py-3 pr-4 font-mono text-[14px]">{r.lines.join(", ")}</td>
                 <td className="py-3 pr-4">
                   {r.url ? (
                     <a

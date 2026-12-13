@@ -11,6 +11,10 @@ export const KEY_SENTENCE = "Build for a problem that left the news but never re
 
 export const OPENALEX_LABEL = "bibliographic attention, not confirmed reuse";
 
+/** Label of the disclosure that holds traceability notes (sources, dates, queries), user decision 2026-12-13.
+ *  Honesty caveats tied to a number stay visible; only "where it comes from" notes go behind it. */
+export const SOURCES_TOGGLE = "Sources & method";
+
 // Citation exposure line at the top of a report (OpenAlex cited_by_count of the paper itself).
 export const CITATION_EXPOSURE = {
   title: "Citation exposure (OpenAlex)",
@@ -219,7 +223,7 @@ export const NEXT_STEPS = {
   lab: {
     title: "Working with this cell line",
     stock: "An authentic stock exists. Order from the bank and authenticate on arrival.",
-    noStock: "No authentic stock is known. Results describe the contaminating line, not the claimed tissue.",
+    noStock: "No authentic stock exists worldwide — consider replacing this model with a verified cell line of your target tissue.",
     other: "Check the Cellosaurus entry and authenticate your vials by STR before use.",
   },
 };
@@ -650,7 +654,6 @@ export const CLEAN = {
   stockTitle: "Where to get a reference stock",
   stockIntro: "Cell banks that distribute this line, according to Cellosaurus:",
   stockAdvice: "Ask the bank for its certificate of analysis with the STR profile, and profile your vials on arrival.",
-  stockLinks: "Links follow the Cellosaurus link templates.",
   stockNoLink: "no web page",
   discontinued: "No longer distributed",
   noStock: "No cell bank distributes this line. Ask the originating laboratory for an STR profile before use.",
@@ -713,7 +716,8 @@ export const CITING = {
     `Read on request on ${e.date}: OpenAlex lists ${e.citing_total ?? e.listed ?? 0} citing papers` +
     (e.citing_total && e.listed != null && e.listed < e.citing_total ? ` (the ${e.listed} most recent are shown)` : "") +
     `; the Methods of up to ${e.read_limit ?? 25} of them were read from NCBI PMC, most recent first. Not reviewed by a person.`,
-  fanCap: (shown: number, total: number) => `The diagram shows ${shown} of ${total} citing papers; every one is listed below.`,
+  // Total from OpenAlex cited_by_count (same number as the sidebar); shown = papers listed in this section.
+  citedBy: (total: number, shown: number) => `Cited by ${plural(total, "paper")} (showing ${shown.toLocaleString("en-US")} indexed below).`,
   unavailable: "OpenAlex could not be reached for this report at scan time.",
   invalid: "The citing-papers file could not be read, so nothing is shown.",
   source: (date: string) => `Citations: OpenAlex, retrieved ${date}. Full text: Europe PMC, Methods section only.`,

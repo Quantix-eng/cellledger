@@ -5,6 +5,7 @@ import { parseIdentity } from "@/lib/identity";
 import type { Finding } from "@/lib/schemas";
 import { IdentityCompare } from "./IdentityCompare";
 import { Quote } from "./Quote";
+import { SourcesNote } from "@/components/ui/SourcesNote";
 
 const AcLink = ({ ac }: { ac: string }) =>
   /^CVCL_/.test(ac) ? <a className="link font-mono" href={cellosaurusUrl(ac)}>{ac}</a> : <span className="font-mono">{ac}</span>;
@@ -18,10 +19,10 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-/** Register status and where to get cells: the part a lab reads first. */
+/** Register status and where to get cells: the part a lab reads first. Catalogue numbers of the flagged line
+ *  live on /cell-line-check only (user decision 2026-12-13): on a paper report they were noise. */
 function Stock({ f }: { f: Finding }) {
   const stock = f.authentic_stock ?? [];
-  const catalogue = f.catalogue.filter((c) => !c.discontinued);
   return (
     <div className="space-y-2 text-[15px] text-ink-2">
       <p className="font-medium text-ink">{TIER[f.tier].long}</p>
@@ -35,12 +36,6 @@ function Stock({ f }: { f: Finding }) {
         ) : (
           <p className="text-sm text-muted">No bank catalogue number for the authentic stock is recorded in our extract. See the ICLAC register.</p>
         ))}
-      {catalogue.length > 0 && (
-        <p className="text-xs text-muted">
-          Catalogue numbers for this line (Cellosaurus):{" "}
-          <span className="font-mono text-ink-2">{catalogue.map((c) => `${c.bank} ${c.id}`).join(" · ")}</span>
-        </p>
-      )}
     </div>
   );
 }
@@ -165,8 +160,10 @@ export function FindingCard({ f, compact = false }: { f: Finding; compact?: bool
         </Block>
       </div>
 
-      <footer className="border-t border-rule bg-paper/60 px-5 py-3 text-xs text-muted sm:px-6">
-        Sources: Cellosaurus <AcLink ac={f.ac} />
+      <footer className="border-t border-rule bg-paper/60 px-5 py-3 sm:px-6">
+        <SourcesNote className="">
+        <p>
+        Cellosaurus <AcLink ac={f.ac} />
         {f.iclac_id && <> · ICLAC v14 {f.iclac_id}</>}
         {f.evidence_pubmed.length > 0 && (
           <>
@@ -176,12 +173,14 @@ export function FindingCard({ f, compact = false }: { f: Finding; compact?: bool
             ))}
           </>
         )}
+        </p>
         {id.actual && f.cellosaurus_evidence && (
-          <details className="mt-1.5">
-            <summary className="cursor-pointer hover:text-ink">Cellosaurus comment as written</summary>
-            <p className="mt-1 text-ink-2">{f.cellosaurus_status && `${f.cellosaurus_status}. `}{f.cellosaurus_evidence}</p>
-          </details>
+          <p>
+            <span className="font-medium text-ink-2">Cellosaurus comment as written: </span>
+            {f.cellosaurus_status && `${f.cellosaurus_status}. `}{f.cellosaurus_evidence}
+          </p>
         )}
+        </SourcesNote>
       </footer>
     </article>
   );

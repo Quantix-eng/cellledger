@@ -35,6 +35,12 @@
   --shadow-card: 0 1px 2px rgb(28 35 51 / 0.06), 0 6px 20px rgb(28 35 51 / 0.06);
   --shadow-bar: 0 1px 2px rgb(28 35 51 / 0.06), 0 12px 34px rgb(67 97 238 / 0.14);
 
+  /* Type scale (user decision 2026-12-13): nothing on screen below 13px. text-xs = 13px, text-sm = 15px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.25 / 0.8125);
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: calc(1.4 / 0.9375);
+
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -78,8 +84,8 @@
 }
 
 @utility eyebrow {
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   font-weight: 500;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -101,7 +107,7 @@
   border: 1px solid var(--color-rule-strong);
   background: var(--color-surface);
   padding: 0.5rem 0.875rem;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--color-ink);
   box-shadow: 0 1px 2px rgb(28 35 51 / 0.04);
   transition: border-color 0.15s, background-color 0.15s;

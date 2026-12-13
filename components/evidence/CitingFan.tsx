@@ -68,7 +68,7 @@ export function CitingFan({ items }: { items: CitingPaper[] }) {
           return <line key={`e${i}`} x1={CX} y1={CY} x2={x} y2={y} stroke={l.edge} strokeWidth={active === i ? l.edgeW + 1 : l.edgeW} />;
         })}
         <circle cx={CX} cy={CY} r={15} fill="var(--color-brand)" stroke="var(--color-surface)" strokeWidth={3} />
-        <text x={CX} y={CY + 36} textAnchor="middle" className="fill-ink text-[13px] font-semibold">{CITING.center}</text>
+        <text x={CX} y={CY + 36} textAnchor="middle" className="fill-ink text-[14px] font-semibold">{CITING.center}</text>
         {pts.map(({ x, y, c }, i) => {
           const l = look(c.group, isConfirmed(c));
           const link = href(c);

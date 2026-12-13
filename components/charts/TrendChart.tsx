@@ -4,7 +4,7 @@
 // Two series, named at their line ends (no legend needed), one y-axis, complete years only (the current,
 // incomplete year stays in the data table: user decision 2026-12-13), a crosshair tooltip on hover or with
 // the arrow keys. The data table sits next to it (TrendCard).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TREND } from "@/lib/copy";
 import type { TrendFile } from "@/lib/schemas";
 
@@ -12,17 +12,30 @@ import type { TrendFile } from "@/lib/schemas";
 // Neither is a severity colour.
 export const SERIES_COLORS = ["#4361ee", "#00a888"];
 
-const W = 720;
-const H = 320;
-const M = { l: 46, r: 150, t: 34, b: 34 };
-const PW = W - M.l - M.r;
-const PH = H - M.t - M.b;
+// The viewBox follows the rendered width (ResizeObserver), so font sizes below are real pixels on every
+// screen: a fixed 720-unit viewBox shrank 11px labels to about 5px on a phone. Floor: 13px (2026-12-13).
+const NARROW = 520;
 
 const short = (label: string) => label.replace(" (also known as ", " / ").replace(/\)$/, "");
 const fmt = (v: number | null) => (v == null ? "n/a" : v.toFixed(1));
 
 export function TrendChart({ data }: { data: TrendFile }) {
   // Complete years only: a partial year reads as a fall that is mostly indexing lag.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(720);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(300, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const narrow = W < NARROW;
+  const H = Math.round(Math.min(440, Math.max(260, W * 0.42)));
+  const M = { l: 48, r: narrow ? 92 : 150, t: 38, b: 36 };
+  const PW = W - M.l - M.r;
+  const PH = H - M.t - M.b;
+
   const series = data.series.map((s) => ({ ...s, points: s.points.filter((p) => p.complete) }));
   const years = series[0].points.map((p) => p.year);
   const y0 = years[0];
@@ -55,7 +68,7 @@ export function TrendChart({ data }: { data: TrendFile }) {
   const hx = hover != null ? x(hover) : null;
 
   return (
-    <div className="relative" tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)}
+    <div ref={wrapRef} className="relative" tabIndex={0} onKeyDown={onKey} onBlur={() => setHover(null)}
       aria-label={`${TREND.title}. Use the left and right arrow keys to read each year.`}>
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
         aria-label={`${series.map((s) => s.name).join(" and ")}: ${TREND.axis}, ${y0} to ${y1}.`}>
@@ -63,19 +76,19 @@ export function TrendChart({ data }: { data: TrendFile }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={M.l} x2={M.l + PW} y1={y(t)} y2={y(t)} stroke="var(--color-rule)" strokeWidth={1} />
-            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" className="tnum fill-muted text-[11px]">{t}</text>
+            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" className="tnum fill-muted text-[13px]">{t}</text>
           </g>
         ))}
-        <text x={M.l} y={M.t - 20} className="fill-muted text-[11px]">{TREND.axis}</text>
+        <text x={M.l} y={M.t - 20} className="fill-muted text-[13px]">{TREND.axis}</text>
         {/* x axis */}
-        {years.filter((yr) => (y1 - yr) % 2 === 0).map((yr) => (
-          <text key={yr} x={x(yr)} y={H - 12} textAnchor="middle" className="tnum fill-muted text-[11px]">{yr}</text>
+        {years.filter((yr) => (y1 - yr) % (narrow ? 4 : 2) === 0).map((yr) => (
+          <text key={yr} x={x(yr)} y={H - 12} textAnchor="middle" className="tnum fill-muted text-[13px]">{yr}</text>
         ))}
         {/* reference year */}
         {ref.year >= y0 && ref.year <= y1 && (
           <>
             <line x1={x(ref.year)} x2={x(ref.year)} y1={M.t} y2={M.t + PH} stroke="var(--color-ink-2)" strokeWidth={1} strokeDasharray="4 3" />
-            <text x={x(ref.year) + 6} y={M.t + 12} className="fill-ink-2 text-[11px] font-medium">{ref.label}</text>
+            <text x={x(ref.year) + 6} y={M.t + 12} className="fill-ink-2 text-[13px] font-medium">{narrow ? ref.label.split(":")[0] : ref.label}</text>
           </>
         )}
         {/* series */}
@@ -90,8 +103,8 @@ export function TrendChart({ data }: { data: TrendFile }) {
               <path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
               {last && <circle cx={x(last.year)} cy={y(last.per_100k!)} r={4} fill={color} stroke="var(--color-surface)" strokeWidth={2} />}
               {end && (
-                <text x={x(end.year) + 10} y={y(end.per_100k!) + 4} className="fill-ink text-[12px] font-medium">
-                  {short(s.label)}
+                <text x={x(end.year) + 10} y={y(end.per_100k!) + 4} className="fill-ink text-[14px] font-medium">
+                  {narrow ? s.name : short(s.label)}
                 </text>
               )}
             </g>

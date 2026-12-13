@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { docTypeLabel } from "./copy";
-import { cleanTitle } from "./format";
+import { cleanCellosaurusText, cleanTitle } from "./format";
 import { CELL_INDEX_VERSION, normKey, type CellIndex, type CellLine, type Exposure, type Study } from "./cell-search";
 import { loadReports } from "./reports";
 import { tier } from "./schemas";
@@ -24,7 +24,7 @@ const line = z
     match_aliases: z.array(z.object({ shared_outside_db: z.array(z.string()), shared_inside_db: z.array(z.string()) }).loose()),
     tier,
     cellosaurus_status: z.string().nullable(),
-    cellosaurus_evidence: z.string().nullable(),
+    cellosaurus_evidence: z.string().nullable().transform(cleanCellosaurusText), // display fix, see lib/format.ts
     evidence_pubmed: z.array(z.string()),
     via_parent_line: z.boolean(),
     iclac_id: z.string().nullable(),

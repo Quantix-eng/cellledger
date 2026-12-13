@@ -3,6 +3,7 @@ import { SOURCES, TREND } from "@/lib/copy";
 import { formatDate } from "@/lib/format";
 import type { FileState } from "@/lib/extras";
 import type { TrendFile } from "@/lib/schemas";
+import { SourcesNote } from "@/components/ui/SourcesNote";
 import { TrendChart } from "./TrendChart";
 
 /** One sentence computed from the data: peak, then the last complete year. Never typed by hand. */
@@ -45,11 +46,15 @@ export function TrendCard({ state }: { state: FileState<TrendFile> }) {
         <TrendChart data={d} />
       </div>
 
-      <figcaption className="mt-4 space-y-1.5 border-t border-rule pt-3 text-xs text-muted">
+      <figcaption className="mt-4 border-t border-rule pt-3 text-sm text-muted">
         <p>
-          Source: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a> REST search, records matching the
-          quoted name divided by all records of the same year, pool <code>{d.pool}</code>, measured {measuredOn}.{" "}
+          Source: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a>, measured {measuredOn}.{" "}
           {TREND.label[0].toUpperCase() + TREND.label.slice(1)}: a name can appear in a citation, a critique or a list.
+        </p>
+        <SourcesNote className="mt-2">
+        <p>
+          Europe PMC REST search: records matching the quoted name divided by all records of the same year, pool{" "}
+          <code>{d.pool}</code>.
         </p>
         <p>
           Both lines are in ICLAC v14 Table 1 and are HeLa derivatives (Cellosaurus):{" "}
@@ -65,6 +70,7 @@ export function TrendCard({ state }: { state: FileState<TrendFile> }) {
         <p>
           Reference line: <a className="link" href={d.reference.url}>{d.reference.citation}</a>
         </p>
+        </SourcesNote>
       </figcaption>
 
       <details className="mt-3 text-sm">

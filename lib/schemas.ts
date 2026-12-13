@@ -1,6 +1,7 @@
 // Contract with the Python output (scripts/audit_preprints.py, SCHEMA_VERSION = 1).
 // If the Python side changes the shape, bump schema_version there and here together.
 import { z } from "zod";
+import { cleanCellosaurusText } from "./format.ts";
 
 export const SCHEMA_VERSION = 1;
 
@@ -45,7 +46,7 @@ const findingShape = z.object({
   str_claim: z.object({ sentence: z.string(), scope: z.enum(["local", "paper_wide"]) }).nullish(),
   cellosaurus_status: z.string().nullish(),
   via_parent_line: z.boolean(),
-  cellosaurus_evidence: z.string().nullish(),
+  cellosaurus_evidence: z.string().nullish().transform(cleanCellosaurusText), // display fix, see lib/format.ts
   evidence_pubmed: z.array(z.string()),
   authentic_stock: z.array(bankRef).nullish(),
   catalogue: z.array(bankRef.extend({ discontinued: z.boolean() })),

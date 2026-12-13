@@ -30,12 +30,12 @@ export function NavPills() {
     <nav
       aria-label="Main"
       onMouseLeave={() => setHover(null)}
-      className="relative hidden items-center rounded-full border border-rule bg-paper p-1 shadow-[inset_0_1px_2px_rgb(28_35_51/0.06)] md:flex"
+      className="relative hidden items-center rounded-full border border-white/60 bg-ink/[0.04] p-1 shadow-[inset_0_1px_2px_rgb(28_35_51/0.06)] md:flex"
     >
       {thumb && (
         <span
           aria-hidden
-          className="absolute top-1 bottom-1 rounded-full border border-rule bg-surface shadow-[0_1px_3px_rgb(28_35_51/0.12)] transition-all duration-300 ease-out"
+          className="absolute top-1 bottom-1 rounded-full border border-white/80 bg-surface/85 shadow-[0_1px_3px_rgb(28_35_51/0.12)] transition-all duration-300 ease-out"
           style={{ left: thumb.left, width: thumb.width }}
         />
       )}
