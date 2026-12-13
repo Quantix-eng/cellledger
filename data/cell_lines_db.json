@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema_version": 2,
-  "generated_at": "2026-12-12T22:18:47+00:00",
+  "generated_at": "2026-12-13T10:55:42+00:00",
   "sources": [
    {
     "name": "Cellosaurus",
@@ -59,11 +59,12 @@
   },
   "counts": {
    "terms_in_obo": 169026,
-   "entries": 1182,
+   "entries": 1186,
    "by_tier": {
     "ACTIONABLE_REPLACEMENT": 48,
     "CRITICAL_NO_STOCK": 559,
-    "CELLOSAURUS_CONTAMINATED": 575
+    "CELLOSAURUS_CONTAMINATED": 575,
+    "NON_VERIFIABLE": 4
    },
    "iclac_table1_rows": 560,
    "iclac_table2_rows": 48,
@@ -82,7 +83,20 @@
    ],
    "entries_with_homonym_flag": 82,
    "entries_with_strict_alias": 151,
-   "entries_via_parent_line": 387
+   "entries_via_parent_line": 387,
+   "non_verifiable_entries": 4
+  },
+  "non_verifiable_source": {
+   "citation": "Oste DJ, Pathmendra P, Richardson RAK, et al., Byrne JA. Misspellings or \"miscellings\": Non-verifiable and unknown cell lines in cancer research publications. Int J Cancer 2024.",
+   "doi": "10.1002/ijc.34995",
+   "pmid": "38751110",
+   "finding": "235 of 420 papers that mentioned 8 non-verifiable (NV) identifiers referred to 7 of them (BGC-803, BSG-803, BSG-823, GSE-1, HGC-7901, HGC-803, MGC-823) as independent cell lines; the authors found no publication describing how these lines were established, and the repositories claimed as sources did not index them (abstract).",
+   "not_added": {
+    "GSE-1": "excluded by the user (ambiguous with GEO series accessions and the real line GES-1)",
+    "BGC-803": "already matched: Cellosaurus v57.0 lists it as a misspelling of MGC-803 (CVCL_5334, ICLAC Table 1); a second entry would make every existing BGC-803 detection ambiguous",
+    "TIE-3": "not among the 7 identifiers the source found used as cell lines; Cellosaurus v57.0 lists it as a misspelling of TE-3 (CVCL_9971, ICLAC Table 1), already matched",
+    "BSG-823": "already matched: Cellosaurus v57.0 lists BSG823 as a misspelling of BGC-823 (CVCL_3360, ICLAC Table 1)"
+   }
   },
   "attribution": "Contains data from Cellosaurus (CC BY 4.0, https://www.cellosaurus.org/), changes made. ICLAC classification from the Register v14, cited above."
  },
@@ -87847,6 +87861,238 @@
     }
    ],
    "catalogue": []
+  },
+  {
+   "ac": "NV_BSG-803",
+   "pubmed_refs_in_cellosaurus": 0,
+   "name": "BSG-803",
+   "aliases": [
+    "BSG-803",
+    "BSG803"
+   ],
+   "strict_aliases": [],
+   "shared_aliases": {},
+   "disambiguation": null,
+   "homonym": false,
+   "misspellings": [],
+   "match_aliases": [
+    {
+     "text": "BSG-803",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    },
+    {
+     "text": "BSG803",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    }
+   ],
+   "tier": "NON_VERIFIABLE",
+   "cellosaurus_status": null,
+   "cellosaurus_evidence": null,
+   "evidence_pubmed": [
+    "38751110"
+   ],
+   "via_parent_line": false,
+   "iclac_id": null,
+   "iclac_table": null,
+   "authentic_stock": [],
+   "iclac_facts": null,
+   "species": [
+    {
+     "taxid": 9606,
+     "label": "Homo sapiens",
+     "note": "claimed by the papers, not verified"
+    }
+   ],
+   "sex": null,
+   "disease": [],
+   "catalogue": [],
+   "non_verifiable": {
+    "citation": "Oste DJ, Pathmendra P, Richardson RAK, et al., Byrne JA. Misspellings or \"miscellings\": Non-verifiable and unknown cell lines in cancer research publications. Int J Cancer 2024.",
+    "doi": "10.1002/ijc.34995",
+    "pmid": "38751110"
+   }
+  },
+  {
+   "ac": "NV_HGC-7901",
+   "pubmed_refs_in_cellosaurus": 0,
+   "name": "HGC-7901",
+   "aliases": [
+    "HGC-7901",
+    "HGC7901"
+   ],
+   "strict_aliases": [],
+   "shared_aliases": {},
+   "disambiguation": null,
+   "homonym": false,
+   "misspellings": [],
+   "match_aliases": [
+    {
+     "text": "HGC-7901",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    },
+    {
+     "text": "HGC7901",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    }
+   ],
+   "tier": "NON_VERIFIABLE",
+   "cellosaurus_status": null,
+   "cellosaurus_evidence": null,
+   "evidence_pubmed": [
+    "38751110"
+   ],
+   "via_parent_line": false,
+   "iclac_id": null,
+   "iclac_table": null,
+   "authentic_stock": [],
+   "iclac_facts": null,
+   "species": [
+    {
+     "taxid": 9606,
+     "label": "Homo sapiens",
+     "note": "claimed by the papers, not verified"
+    }
+   ],
+   "sex": null,
+   "disease": [],
+   "catalogue": [],
+   "non_verifiable": {
+    "citation": "Oste DJ, Pathmendra P, Richardson RAK, et al., Byrne JA. Misspellings or \"miscellings\": Non-verifiable and unknown cell lines in cancer research publications. Int J Cancer 2024.",
+    "doi": "10.1002/ijc.34995",
+    "pmid": "38751110"
+   }
+  },
+  {
+   "ac": "NV_HGC-803",
+   "pubmed_refs_in_cellosaurus": 0,
+   "name": "HGC-803",
+   "aliases": [
+    "HGC-803",
+    "HGC803"
+   ],
+   "strict_aliases": [],
+   "shared_aliases": {},
+   "disambiguation": null,
+   "homonym": false,
+   "misspellings": [],
+   "match_aliases": [
+    {
+     "text": "HGC-803",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    },
+    {
+     "text": "HGC803",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    }
+   ],
+   "tier": "NON_VERIFIABLE",
+   "cellosaurus_status": null,
+   "cellosaurus_evidence": null,
+   "evidence_pubmed": [
+    "38751110"
+   ],
+   "via_parent_line": false,
+   "iclac_id": null,
+   "iclac_table": null,
+   "authentic_stock": [],
+   "iclac_facts": null,
+   "species": [
+    {
+     "taxid": 9606,
+     "label": "Homo sapiens",
+     "note": "claimed by the papers, not verified"
+    }
+   ],
+   "sex": null,
+   "disease": [],
+   "catalogue": [],
+   "non_verifiable": {
+    "citation": "Oste DJ, Pathmendra P, Richardson RAK, et al., Byrne JA. Misspellings or \"miscellings\": Non-verifiable and unknown cell lines in cancer research publications. Int J Cancer 2024.",
+    "doi": "10.1002/ijc.34995",
+    "pmid": "38751110"
+   }
+  },
+  {
+   "ac": "NV_MGC-823",
+   "pubmed_refs_in_cellosaurus": 0,
+   "name": "MGC-823",
+   "aliases": [
+    "MGC-823",
+    "MGC823"
+   ],
+   "strict_aliases": [],
+   "shared_aliases": {},
+   "disambiguation": null,
+   "homonym": false,
+   "misspellings": [],
+   "match_aliases": [
+    {
+     "text": "MGC-823",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    },
+    {
+     "text": "MGC823",
+     "mode": "normal",
+     "reason": "",
+     "misspelling": false,
+     "shared_outside_db": [],
+     "shared_inside_db": []
+    }
+   ],
+   "tier": "NON_VERIFIABLE",
+   "cellosaurus_status": null,
+   "cellosaurus_evidence": null,
+   "evidence_pubmed": [
+    "38751110"
+   ],
+   "via_parent_line": false,
+   "iclac_id": null,
+   "iclac_table": null,
+   "authentic_stock": [],
+   "iclac_facts": null,
+   "species": [
+    {
+     "taxid": 9606,
+     "label": "Homo sapiens",
+     "note": "claimed by the papers, not verified"
+    }
+   ],
+   "sex": null,
+   "disease": [],
+   "catalogue": [],
+   "non_verifiable": {
+    "citation": "Oste DJ, Pathmendra P, Richardson RAK, et al., Byrne JA. Misspellings or \"miscellings\": Non-verifiable and unknown cell lines in cancer research publications. Int J Cancer 2024.",
+    "doi": "10.1002/ijc.34995",
+    "pmid": "38751110"
+   }
   }
  ]
 }

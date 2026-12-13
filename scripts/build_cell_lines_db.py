@@ -11,6 +11,8 @@ Tiers:
   CRITICAL_NO_STOCK          ICLAC Table 1
   ACTIONABLE_REPLACEMENT     ICLAC Table 2
   CELLOSAURUS_CONTAMINATED   Cellosaurus says Contaminated / Misidentified, not in ICLAC v14 Table 1/2
+  NON_VERIFIABLE             identifier with no established cell line behind it (Oste et al. 2024, Int J Cancer),
+                             curated in data/non_verifiable_lines.json; accession "NV_<name>", not a Cellosaurus AC
 ICLAC Table 3 (withdrawn) entries are dropped entirely, even if Cellosaurus still flags them.
 
 Usage:
@@ -248,6 +250,43 @@ def problematic(term):
     return None
 
 
+NV_PATH = ROOT / "data" / "non_verifiable_lines.json"
+
+
+def load_non_verifiable(name_index, db_acs, db_alias_keys, words):
+    """Tier NON_VERIFIABLE (user decision 2026-12-13): identifiers that Oste et al. 2024 (Int J Cancer,
+    doi 10.1002/ijc.34995) could not match to any established cell line. Input: data/non_verifiable_lines.json.
+    A name that Cellosaurus or the database already knows is refused: it would make existing matches ambiguous."""
+    src = json.loads(NV_PATH.read_text(encoding="utf-8"))
+    out = []
+    for line in src["lines"]:
+        ac = "NV_" + line["name"]
+        assert ac not in db_acs, ac
+        match_aliases = []
+        for n in line["aliases"]:
+            k = norm_key(n)
+            if name_index.get(k) or k in db_alias_keys:
+                sys.exit(f"{n}: already a Cellosaurus name or database alias; remove it from {NV_PATH.name}")
+            mode, reason = alias_mode(n, words)
+            match_aliases.append({"text": n, "mode": mode, "reason": reason, "misspelling": False,
+                                  "shared_outside_db": [], "shared_inside_db": []})
+        out.append({
+            "ac": ac, "pubmed_refs_in_cellosaurus": 0, "name": line["name"], "aliases": line["aliases"],
+            "strict_aliases": [], "shared_aliases": {}, "disambiguation": None, "homonym": False,
+            "misspellings": [], "match_aliases": match_aliases, "tier": "NON_VERIFIABLE",
+            "cellosaurus_status": None, "cellosaurus_evidence": None,
+            "evidence_pubmed": [src["source"]["pmid"]], "via_parent_line": False,
+            "iclac_id": None, "iclac_table": None, "authentic_stock": [], "iclac_facts": None,
+            # The papers present these lines as human; no record exists to confirm it. Needed so that a
+            # "mouse"/"rat" context still rejects the name (scripts/detector.py, species rule).
+            "species": [{"taxid": 9606, "label": "Homo sapiens", "note": "claimed by the papers, not verified"}],
+            "sex": None, "disease": [], "catalogue": [],
+            "non_verifiable": {"citation": src["source"]["citation"], "doi": src["source"]["doi"],
+                               "pmid": src["source"]["pmid"]},
+        })
+    return {"entries": out, "source": {**src["source"], "not_added": src["selection"]["not_added"]}}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--obo", default=str(ROOT / "cellosaurus.obo.txt"))
@@ -383,6 +422,9 @@ def main():
         }
         entries.append(entry)
 
+    nv = load_non_verifiable(name_index, {e["ac"] for e in entries}, {norm_key(a["text"]) for e in entries
+                                                                      for a in e["match_aliases"]}, words)
+    entries += nv["entries"]
     tiers = collections.Counter(e["tier"] for e in entries)
     meta = {
         # Bump with lib/cell-lines.ts (frontend) when the shape of an entry changes.
@@ -422,7 +464,9 @@ def main():
             "entries_with_homonym_flag": sum(e["homonym"] for e in entries),
             "entries_with_strict_alias": sum(bool(e["strict_aliases"]) for e in entries),
             "entries_via_parent_line": sum(e["via_parent_line"] for e in entries),
+            "non_verifiable_entries": len(nv["entries"]),
         },
+        "non_verifiable_source": nv["source"],
         "attribution": "Contains data from Cellosaurus (CC BY 4.0, https://www.cellosaurus.org/), "
                        "changes made. ICLAC classification from the Register v14, cited above.",
     }

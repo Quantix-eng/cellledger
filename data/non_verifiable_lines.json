@@ -1,0 +1,49 @@
+{
+ "about": "Curated input for scripts/build_cell_lines_db.py (tier NON_VERIFIABLE). Hand-written from the source below; edit here, never in data/cell_lines_db.json.",
+ "source": {
+  "citation": "Oste DJ, Pathmendra P, Richardson RAK, et al., Byrne JA. Misspellings or \"miscellings\": Non-verifiable and unknown cell lines in cancer research publications. Int J Cancer 2024.",
+  "doi": "10.1002/ijc.34995",
+  "pmid": "38751110",
+  "finding": "235 of 420 papers that mentioned 8 non-verifiable (NV) identifiers referred to 7 of them (BGC-803, BSG-803, BSG-823, GSE-1, HGC-7901, HGC-803, MGC-823) as independent cell lines; the authors found no publication describing how these lines were established, and the repositories claimed as sources did not index them (abstract)."
+ },
+ "selection": {
+  "decided": "2026-12-13, user: the identifiers of the source except GSE-1 (too close to GEO accessions and to the real line GES-1).",
+  "not_added": {
+   "GSE-1": "excluded by the user (ambiguous with GEO series accessions and the real line GES-1)",
+   "BGC-803": "already matched: Cellosaurus v57.0 lists it as a misspelling of MGC-803 (CVCL_5334, ICLAC Table 1); a second entry would make every existing BGC-803 detection ambiguous",
+   "TIE-3": "not among the 7 identifiers the source found used as cell lines; Cellosaurus v57.0 lists it as a misspelling of TE-3 (CVCL_9971, ICLAC Table 1), already matched",
+   "BSG-823": "already matched: Cellosaurus v57.0 lists BSG823 as a misspelling of BGC-823 (CVCL_3360, ICLAC Table 1)"
+  },
+  "checked": "None of the names below is a name, synonym or listed misspelling in Cellosaurus v57.0 or an alias of the database (checked by scripts/build_cell_lines_db.py at build time)."
+ },
+ "lines": [
+  {
+   "name": "BSG-803",
+   "aliases": [
+    "BSG-803",
+    "BSG803"
+   ]
+  },
+  {
+   "name": "HGC-7901",
+   "aliases": [
+    "HGC-7901",
+    "HGC7901"
+   ]
+  },
+  {
+   "name": "HGC-803",
+   "aliases": [
+    "HGC-803",
+    "HGC803"
+   ]
+  },
+  {
+   "name": "MGC-823",
+   "aliases": [
+    "MGC-823",
+    "MGC823"
+   ]
+  }
+ ]
+}

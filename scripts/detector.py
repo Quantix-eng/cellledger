@@ -120,7 +120,9 @@ def split_sentences(text):
 
 
 def tier_base(tier):
-    return {"CRITICAL_NO_STOCK": "high", "ACTIONABLE_REPLACEMENT": "medium", "CELLOSAURUS_CONTAMINATED": "low"}[tier]
+    # NON_VERIFIABLE added 2026-12-13 (user decision): a tier, not a matching rule; no existing match changes.
+    return {"CRITICAL_NO_STOCK": "high", "ACTIONABLE_REPLACEMENT": "medium", "CELLOSAURUS_CONTAMINATED": "low",
+            "NON_VERIFIABLE": "medium"}[tier]
 
 
 def defined_abbreviations(texts):
