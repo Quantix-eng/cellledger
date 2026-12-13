@@ -93,14 +93,14 @@ export default async function Home() {
             </div>
 
             {demos.length > 0 && (
-              <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[14px] text-muted">
+              <div id="examples" className="mt-5 flex flex-wrap items-center justify-center gap-2 text-base text-muted">
                 <span>Examples:</span>
                 {demos.map((d) => (
                   <Link
                     key={d.key}
                     href={`/report/${encodeURIComponent(d.id)}`}
                     title={d.hint}
-                    className="rounded-md border border-rule-strong bg-surface px-2 py-0.5 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
+                    className="rounded-md border border-rule-strong bg-surface px-2.5 py-1 text-sm text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
                   >
                     {d.label}
                   </Link>
@@ -112,7 +112,7 @@ export default async function Home() {
         overlay={
           <a
             href="#about"
-            className="absolute bottom-8 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 text-[14px] text-muted hover:text-ink"
+            className="absolute bottom-8 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 text-[15px] text-muted hover:text-ink"
           >
             <ArrowDown aria-hidden className="size-3.5 motion-safe:animate-bounce" />
             Scroll
@@ -128,7 +128,7 @@ export default async function Home() {
               <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-brand-soft text-brand">
                 <Icon className="size-5" />
               </span>
-              <h2 className="mt-4 text-[17px] font-semibold">{title}</h2>
+              <h2 className="mt-4 text-[18px] font-semibold">{title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
                 {body}
                 {href && (
@@ -145,13 +145,13 @@ export default async function Home() {
 
       {/* 3. The ledger */}
       <section aria-labelledby="latest-h" className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-5" id="latest">
-        <p className="text-[14px] font-medium text-brand-strong">After the headlines</p>
+        <p className="text-[15px] font-medium text-brand-strong">After the headlines</p>
         <div className="mt-2">
           <TrendCard state={loadTrend()} />
         </div>
         <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="latest-h" className="text-2xl font-semibold tracking-tight">Latest detected and contacted preprints</h2>
-          {data && <p className="text-[14px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
+          {data && <p className="text-[15px] text-muted">Last scan {formatStamp(data.meta.generated_at)}</p>}
         </div>
         <div className="mt-4">
           {r.state !== "ok" ? (
@@ -174,7 +174,7 @@ export default async function Home() {
       {/* 4. Method, limits, AI disclosure: short, sourced, linked */}
       <section aria-labelledby="method" className="mx-auto mt-16 max-w-6xl px-5">
         <div className="card p-6">
-          <h2 id="method" className="flex items-center gap-2 text-[17px] font-semibold">
+          <h2 id="method" className="flex items-center gap-2 text-[18px] font-semibold">
             <ShieldCheck aria-hidden className="size-5 text-brand" />
             Method, limits and AI disclosure
           </h2>

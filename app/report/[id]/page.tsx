@@ -66,7 +66,7 @@ export default async function ReportPage({ params }: Props) {
         <p className="mt-2 text-sm text-muted">
           {docTypeLabel(rep)} · {formatDate(rep.date)}
         </p>
-        <p className="mt-3 text-[15px] text-ink-2">{REPORT.intro}</p>
+        <p className="mt-3 text-[17px] text-ink-2">{REPORT.intro}</p>
         {rep.origin && (
           <p role="note" className="card mt-4 border-l-4 border-l-brand px-4 py-3 text-sm text-ink-2">
             <span className="font-medium text-ink">{rep.origin === "on_demand_pdf" ? ON_DEMAND.pdfBadge : ON_DEMAND.badge}.</span>{" "}

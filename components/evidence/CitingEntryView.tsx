@@ -71,7 +71,7 @@ export function CitingEntryView({ entry, year, citedBy }: Props) {
   if (entry.status !== "ok") return <p className="text-sm text-muted">{CITING.unavailable}</p>;
   const onRequest =
     entry.mode === "on_request" && entry.computed_at ? (
-      <p className="mt-4 text-xs text-muted">
+      <p className="mt-4 text-sm text-muted">
         {CITING.onRequest({ listed: entry.listed, citing_total: entry.citing_total, read_limit: entry.read_limit, date: formatDate(entry.computed_at) })}
       </p>
     ) : null;
@@ -94,7 +94,7 @@ export function CitingEntryView({ entry, year, citedBy }: Props) {
   const notRead = kids.filter((c) => c.group === "not_read");
   return (
     <>
-      <p className="text-[15px] text-ink">
+      <p className="text-[17px] text-ink">
         {CITING.citedBy(Math.max(citedBy ?? entry.citing_total ?? 0, kids.length), kids.length)}{" "}
         {counts.same_line > 0
           ? counts.same_line === 1
@@ -115,11 +115,11 @@ export function CitingEntryView({ entry, year, citedBy }: Props) {
                 {c.lines.map((x) => <ReviewBadge key={x.ac} review={x.review} />)}
                 <span className="text-xs text-muted">{c.year ?? "Year unknown"} · {CITING.group[c.group].short}</span>
               </div>
-              <h4 className="mt-2 text-[15px] font-medium leading-snug"><Title c={c} /></h4>
+              <h4 className="mt-2 text-[17px] font-medium leading-snug"><Title c={c} /></h4>
               {c.lines.map((x) =>
                 x.sentence ? (
                   <div key={x.ac} className="mt-3">
-                    <p className="mb-1.5 text-xs text-muted">Its Methods name <span className="font-medium text-ink">{x.cell_line}</span>:</p>
+                    <p className="mb-1.5 text-sm text-muted">Its Methods name <span className="font-medium text-ink">{x.cell_line}</span>:</p>
                     <Quote sentence={x.sentence} match={x.match ?? undefined} section={x.section ?? undefined} tone={x.review === "confirmed" ? "brand" : "warn"} />
                   </div>
                 ) : null,

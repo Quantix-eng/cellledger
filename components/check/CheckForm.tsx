@@ -231,7 +231,7 @@ export function CheckForm({ index }: { index: IndexEntry[]; scanLabel?: string |
               placeholder={dragging ? "Drop the PDF here" : "Paste a bioRxiv link, a DOI or a PMID, or upload a PDF"}
               autoComplete="off"
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] placeholder:text-muted focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[17px] placeholder:text-muted focus:outline-none"
             />
           </>
         )}
@@ -302,7 +302,7 @@ function PdfProblem({ name, r }: { name: string; r: PdfExtraction }) {
           <p className="mt-1">CellLedger reads only the Methods section, so this PDF cannot be checked.</p>
         </>
       )}
-      {r.pages > r.pagesRead && <p className="mt-1 text-xs text-muted">Only the first {r.pagesRead} of {r.pages} pages were read.</p>}
+      {r.pages > r.pagesRead && <p className="mt-1 text-sm text-muted">Only the first {r.pagesRead} of {r.pages} pages were read.</p>}
     </div>
   );
 }

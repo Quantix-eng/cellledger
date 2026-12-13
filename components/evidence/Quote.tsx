@@ -21,7 +21,7 @@ export function Quote({
   const frame = tone === "warn" ? "border-sev-medium bg-surface" : "border-brand bg-brand-soft/50";
   return (
     <figure className={`rounded-r-lg border-l-[3px] py-2.5 pr-3 pl-4 ${frame}`}>
-      <blockquote className="text-[15px] leading-relaxed text-ink">
+      <blockquote className="text-[17px] leading-relaxed text-ink">
         “
         {valid ? (
           <>
@@ -35,7 +35,7 @@ export function Quote({
         ”
       </blockquote>
       {(section || why) && (
-        <figcaption className="mt-1.5 text-xs text-muted">
+        <figcaption className="mt-1.5 text-sm text-muted">
           {section && <>{section.replace(/\s*>\s*/g, " › ")}</>}
           {section && why && " · "}
           {why && <>Read as a cell line: {why}</>}

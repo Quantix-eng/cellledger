@@ -46,7 +46,7 @@ function Col({ icon, title, body, children }: { icon: React.ReactNode; title: st
     <div className="card flex flex-col px-5 py-5">
       <div className="flex items-center gap-2.5">
         <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-brand-soft text-brand">{icon}</span>
-        <h3 className="text-[15px] font-semibold">{title}</h3>
+        <h3 className="text-[17px] font-semibold">{title}</h3>
       </div>
       <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-2">{body}</p>
       <div className="mt-4">{children}</div>

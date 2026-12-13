@@ -36,7 +36,7 @@ export default async function Login() {
         <FlaskConical aria-hidden className="size-4" />
         {SANDBOX.enter}
       </Link>
-      <p className="mt-2 text-center text-[14px] text-muted">{SANDBOX.enterHint}</p>
+      <p className="mt-2 text-center text-[15px] text-muted">{SANDBOX.enterHint}</p>
     </div>
   );
 }

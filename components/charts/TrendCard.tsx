@@ -39,14 +39,14 @@ export function TrendCard({ state }: { state: FileState<TrendFile> }) {
         </h2>
         <span className="rounded-full bg-sev-medium-soft px-2.5 py-0.5 text-xs font-medium text-sev-medium">{TREND.label}</span>
       </div>
-      <p className="mt-2 max-w-3xl text-[15px] text-ink-2">{TREND.intro}</p>
-      {line && <p className="mt-2 max-w-3xl text-[15px] font-medium text-ink">{line}</p>}
+      <p className="mt-2 max-w-3xl text-[17px] text-ink-2">{TREND.intro}</p>
+      {line && <p className="mt-2 max-w-3xl text-[17px] font-medium text-ink">{line}</p>}
 
       <div className="mt-5">
         <TrendChart data={d} />
       </div>
 
-      <figcaption className="mt-4 border-t border-rule pt-3 text-sm text-muted">
+      <figcaption className="mt-4 border-t border-rule pt-3 text-base text-muted">
         <p>
           Source: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a>, measured {measuredOn}.{" "}
           {TREND.label[0].toUpperCase() + TREND.label.slice(1)}: a name can appear in a citation, a critique or a list.
@@ -73,10 +73,10 @@ export function TrendCard({ state }: { state: FileState<TrendFile> }) {
         </SourcesNote>
       </figcaption>
 
-      <details className="mt-3 text-sm">
+      <details className="mt-3 text-base">
         <summary className="cursor-pointer text-ink-2 hover:text-ink">{TREND.table}</summary>
         <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead className="text-muted">
               <tr>
                 <th className="py-1.5 pr-3 font-medium">Year</th>

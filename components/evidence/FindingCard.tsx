@@ -24,7 +24,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 function Stock({ f }: { f: Finding }) {
   const stock = f.authentic_stock ?? [];
   return (
-    <div className="space-y-2 text-[15px] text-ink-2">
+    <div className="space-y-2 text-[17px] text-ink-2">
       <p className="font-medium text-ink">{TIER[f.tier].long}</p>
       <p className="text-sm">{TIER[f.tier].advice}</p>
       {f.tier === "ACTIONABLE_REPLACEMENT" &&
@@ -55,7 +55,7 @@ function ToVerify({ f }: { f: Finding }) {
           <div>
             <p className="mb-2 font-medium text-ink">{f.tier === "CRITICAL_NO_STOCK" ? VERIFY.str : "The Methods claim STR authentication."}</p>
             <Quote sentence={f.str_claim.sentence} tone="warn" />
-            <p className="mt-2 text-xs text-muted">{STR_SCOPE[f.str_claim.scope]} {VERIFY.strCaveat}</p>
+            <p className="mt-2 text-sm text-muted">{STR_SCOPE[f.str_claim.scope]} {VERIFY.strCaveat}</p>
           </div>
         )}
         {f.candidates.length > 1 && (
@@ -127,14 +127,14 @@ export function FindingCard({ f, compact = false }: { f: Finding; compact?: bool
             {id.actual ? (
               <IdentityCompare id={id} size="sm" />
             ) : f.cellosaurus_evidence ? (
-              <p className="text-[15px] text-ink-2">
+              <p className="text-[17px] text-ink-2">
                 {f.cellosaurus_status && <span className="font-medium text-ink">{f.cellosaurus_status}. </span>}
                 {f.cellosaurus_evidence}
               </p>
             ) : (
               <p className="text-sm text-muted">No identity note in Cellosaurus for this entry. See the ICLAC register.</p>
             )}
-            {f.via_parent_line && !id.viaParent && <p className="mt-2 text-xs text-muted">Flagged through its parent cell line.</p>}
+            {f.via_parent_line && !id.viaParent && <p className="mt-2 text-sm text-muted">Flagged through its parent cell line.</p>}
           </Block>
           <Block title="Register status and stock">
             <Stock f={f} />

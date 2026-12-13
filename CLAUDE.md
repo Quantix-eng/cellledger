@@ -201,6 +201,7 @@ Status: the Python side exists (`scripts/`, `data/`, `tests/`). The frontend is 
   - "bibliographic attention, not confirmed reuse" for OpenAlex counts;
   - "Flagged by Cellosaurus v57.0 (not in ICLAC v14 Register)" for tier 3 (never "new contamination" without a source; confirmed by the user 2026-12-12);
   - "Contradiction to verify: ICLAC Table 1 line (no authentic stock) + STR authentication claimed" for `IMPOSSIBLE_STR_CLAIM` (never "impossible" alone; confirmed by the user 2026-12-12).
+- Type scale (user decision 2026-12-13, raised twice): no text below 14px, SVG included (`text-xs` = 14px for short labels only, `text-sm` = 16px for notes and sentences, body 17px, `/methodology` 18px; set in `app/globals.css`). Traceability notes (source, version, date, query) go in `components/ui/SourcesNote.tsx` ("Sources & method"); caveats that qualify a number on screen (mentions vs uses, OpenAlex attention, STR) stay visible.
 - Severity is never shown by colour alone. Each tier has a text label and an icon (accessibility).
 - Secrets (`ADMIN_PASSWORD`, `RESEND_API_KEY`) are read only in `app/api/` on the server. Never prefix them with `NEXT_PUBLIC_`. A password check in the browser is not a security check.
 - Serverless functions time out after about 10 seconds. API routes never run a scan. They read `public/` or call a short external API.

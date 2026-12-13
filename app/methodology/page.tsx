@@ -16,18 +16,29 @@ const ci = (w: [number, number] | null) => (w ? `${whole(w[0])}–${whole(w[1])}
 const interval = (w: [number, number] | null) => (w ? `${pct(w[0])} to ${pct(w[1])}` : "n/a");
 const day = (iso: string) => iso.slice(0, 10);
 
+const TOC: [string, string][] = [
+  ["#scope", "What is scanned"],
+  ["#published", "What is published"],
+  ["#measured-h", "Measured results"],
+  ["#known-limits", "Known limits of the detection rules"],
+  ["#citing-h", "Papers citing a flagged report"],
+  ["#limits", "Known limits"],
+  ["#sources", "Sources and attribution"],
+  ["#ai", "AI tools used"],
+];
+
 function Figure({ label, k, n, rate, wilson95, note }: {
   label: string; k: number; n: number; rate: number | null; wilson95: [number, number] | null; note?: string;
 }) {
   return (
     <tr className="border-t border-rule align-top">
-      <td className="py-2.5 pr-4 text-ink-2">
+      <td className="py-3 pr-4 text-ink-2">
         {label}
-        {note && <span className="block text-xs text-muted">{note}</span>}
+        {note && <span className="block text-base text-muted">{note}</span>}
       </td>
-      <td className="py-2.5 pr-4 tabular-nums">{k} of {n}</td>
-      <td className="py-2.5 pr-4 tabular-nums">{rate === null ? "n/a" : pct(rate)}</td>
-      <td className="py-2.5 tabular-nums text-ink-2">{interval(wilson95)}</td>
+      <td className="py-3 pr-4 tabular-nums">{k} of {n}</td>
+      <td className="py-3 pr-4 tabular-nums">{rate === null ? "n/a" : pct(rate)}</td>
+      <td className="py-3 tabular-nums text-ink-2">{interval(wilson95)}</td>
     </tr>
   );
 }
@@ -37,8 +48,8 @@ function Measured({ m }: { m: ValidationMetrics }) {
   const c = m.general_sample_confirmed;
   const one = (x: number | null | undefined) => (x ? `about 1 in ${Math.round(x)} papers` : "n/a");
   return (
-    <section id="measured" aria-labelledby="measured-h" className="mt-10 scroll-mt-8">
-      <h2 id="measured-h" className="text-xl font-semibold">Measured results</h2>
+    <section id="measured" aria-labelledby="measured-h" className="mt-16 scroll-mt-24">
+      <h2 id="measured-h" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">Measured results</h2>
       <p className="mt-3 text-ink-2">
         A person checked each detection against the full Methods text. The papers come from a later download than the
         one used to write the detection rules, so none of them was used to tune the rules. Labelled by{" "}
@@ -46,7 +57,7 @@ function Measured({ m }: { m: ValidationMetrics }) {
         95% Wilson.
       </p>
 
-      <h3 className="mt-6 font-semibold">Precision of detections</h3>
+      <h3 className="mt-10 text-xl font-semibold">Precision of detections</h3>
       <p className="mt-2 text-ink-2">
         <strong className="font-semibold">Representative figure: {pct(p.general_sample_A1.rate ?? 0)}</strong>{" "}
         ({p.general_sample_A1.k}/{p.general_sample_A1.n}, Wilson 95% CI: {ci(p.general_sample_A1.wilson95)}). It
@@ -58,8 +69,8 @@ function Measured({ m }: { m: ValidationMetrics }) {
         right, not how many real uses were found.
       </p>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-muted">
+        <table className="w-full text-left text-base">
+          <thead className="text-sm uppercase tracking-wide text-muted">
             <tr>
               <th className="pb-2 pr-4 font-medium">Set</th>
               <th className="pb-2 pr-4 font-medium">Correct</th>
@@ -82,17 +93,17 @@ function Measured({ m }: { m: ValidationMetrics }) {
         </table>
       </div>
       {p.unsure_excluded > 0 && (
-        <p className="mt-2 text-xs text-muted">{p.unsure_excluded} detection(s) marked unsure are left out of these figures.</p>
+        <p className="mt-2 text-base text-muted">{p.unsure_excluded} detection(s) marked unsure are left out of these figures.</p>
       )}
 
-      <h3 className="mt-6 font-semibold">How often papers use a flagged line</h3>
-      <p className="mt-2 text-sm text-ink-2">
+      <h3 className="mt-10 text-xl font-semibold">How often papers use a flagged line</h3>
+      <p className="mt-2 text-ink-2">
         Out of {c.denominator} general-sample papers with a readable Methods section (open-access journal articles,
         2025-2026, mentioning cell lines or cell culture):
       </p>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-muted">
+        <table className="w-full text-left text-base">
+          <thead className="text-sm uppercase tracking-wide text-muted">
             <tr>
               <th className="pb-2 pr-4 font-medium">Measure</th>
               <th className="pb-2 pr-4 font-medium">Papers</th>
@@ -112,11 +123,11 @@ function Measured({ m }: { m: ValidationMetrics }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-muted">{c.denominator_note}. These are mentions checked by a person, not a count of
+      <p className="mt-2 text-base text-muted">{c.denominator_note}. These are mentions checked by a person, not a count of
         cells actually used in any lab.</p>
 
-      <h3 className="mt-6 font-semibold">Misses and flag errors</h3>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+      <h3 className="mt-10 text-xl font-semibold">Misses and flag errors</h3>
+      <ul className="mt-2 list-disc space-y-3 pl-5 text-ink-2">
         <li>
           A line named outside Methods, not flagged, that a person judged to be a real use:{" "}
           {m.misses.B_name_outside_methods_not_flagged.k} of {m.misses.B_name_outside_methods_not_flagged.n}.
@@ -133,17 +144,17 @@ function Measured({ m }: { m: ValidationMetrics }) {
           &ldquo;Critical&rdquo;.
         </li>
       </ul>
-      <p className="mt-3 text-sm text-ink-2">{m.misses.recall_note}</p>
+      <p className="mt-3 text-ink-2">{m.misses.recall_note}</p>
 
 
-      <h3 id="known-limits" className="mt-6 scroll-mt-8 font-semibold">Known limits of the detection rules: priorities for v3</h3>
-      <p className="mt-2 text-sm text-ink-2">
+      <h3 id="known-limits" className="mt-10 scroll-mt-24 text-xl font-semibold">Known limits of the detection rules: priorities for v3</h3>
+      <p className="mt-2 text-ink-2">
         An internal audit of the detection engine (13 Dec 2026) found six edge cases. The engine was frozen before the
         held-out validation and is left unchanged, so that the precision above still describes the code that produced
         the ledger. Cases 1 to 4 and 6 were shown on short test sentences written for the audit; only case 1 was seen
         in the published scan (1 of its 4 &ldquo;not counted&rdquo; findings). Their effect on recall is not measured.
       </p>
-      <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-ink-2">
+      <ol className="mt-2 list-decimal space-y-3 pl-5 text-ink-2">
         <li>
           <strong className="font-semibold">Weak criticism words.</strong> &ldquo;replaced&rdquo; and
           &ldquo;avoid&rdquo; count as criticism of the line. &ldquo;The medium was replaced every 2 days&rdquo; in the
@@ -174,8 +185,8 @@ function Measured({ m }: { m: ValidationMetrics }) {
         </li>
       </ol>
 
-      <h3 className="mt-6 font-semibold">Caveats of the labelling</h3>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+      <h3 className="mt-10 text-xl font-semibold">Caveats of the labelling</h3>
+      <ul className="mt-2 list-disc space-y-3 pl-5 text-ink-2">
         {m.labelling.caveats.map((x) => <li key={x}>{x}</li>)}
       </ul>
     </section>
@@ -188,28 +199,39 @@ export default function Methodology() {
   const pr = r.state === "ok" ? r.data.meta.honesty?.precision_recall : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Method and limits</h1>
+    <div className="mx-auto max-w-3xl px-5 py-14 text-lg leading-relaxed sm:py-20">
+      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Method and limits</h1>
+      <p className="mt-5 text-xl leading-relaxed text-ink-2">
+        What CellLedger reads, how its flags were checked by a person, and what it cannot tell you.
+      </p>
+      <nav aria-label="On this page" className="mt-8 rounded-xl border border-rule bg-surface px-5 py-4">
+        <p className="text-sm font-medium tracking-wide text-muted uppercase">On this page</p>
+        <ol className="mt-2 grid gap-x-8 gap-y-1.5 text-base sm:grid-cols-2">
+          {TOC.map(([href, label]) => (
+            <li key={href}><a className="link" href={href}>{label}</a></li>
+          ))}
+        </ol>
+      </nav>
 
-      <section aria-labelledby="scope" className="mt-6">
-        <h2 id="scope" className="text-xl font-semibold">What is scanned</h2>
+      <section aria-labelledby="scope" className="mt-12">
+        <h2 id="scope" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">What is scanned</h2>
         <p className="mt-3 text-ink-2">
           Open-access biomedical literature from 2025 to 2026: journal articles and bioRxiv/medRxiv preprints, full text
           from Europe PMC. Only the Methods section is read. A line named in the abstract, the results or the discussion
           is not counted.
         </p>
         {r.state === "ok" && (
-          <p className="mt-2 text-sm text-muted">Data generated {day(r.data.meta.generated_at)}, {flagged(r.data).length} studies flagged.</p>
+          <p className="mt-2 text-base text-muted">Data generated {day(r.data.meta.generated_at)}, {flagged(r.data).length} studies flagged.</p>
         )}
         {r.state !== "ok" && (
-          <p className="mt-2 text-sm text-sev-critical">The scan data could not be loaded{r.state === "invalid" ? `: ${r.reason}` : ""}.</p>
+          <p className="mt-2 text-base text-sev-critical">The scan data could not be loaded{r.state === "invalid" ? `: ${r.reason}` : ""}.</p>
         )}
       </section>
 
       {r.state === "ok" && (
-        <section aria-labelledby="published" className="mt-10">
-          <h2 id="published" className="text-xl font-semibold">{PUBLICATION.title}</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-2">
+        <section aria-labelledby="published" className="mt-16 scroll-mt-24">
+          <h2 id="published" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">{PUBLICATION.title}</h2>
+          <ul className="mt-3 list-disc space-y-3 pl-5 text-ink-2">
             <li>{PUBLICATION.heldOut}</li>
             {!!r.data.meta.human_review?.excluded_false_positives.length && (
               <li>{PUBLICATION.excluded(r.data.meta.human_review.excluded_false_positives.length)}</li>
@@ -224,8 +246,8 @@ export default function Methodology() {
 
       {pr && typeof pr === "object" && <Measured m={pr} />}
       {typeof pr === "string" && (
-        <section aria-labelledby="measured-h" className="mt-10">
-          <h2 id="measured-h" className="text-xl font-semibold">Measured results</h2>
+        <section aria-labelledby="measured-h" className="mt-16 scroll-mt-24">
+          <h2 id="measured-h" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">Measured results</h2>
           <p className="mt-3 text-ink-2">{pr}</p>
         </section>
       )}
@@ -233,18 +255,18 @@ export default function Methodology() {
       {desc.state === "ok" && <CitingFunnel d={desc.data} />}
 
       {r.state === "ok" && (
-        <section aria-labelledby="limits" className="mt-10">
-          <h2 id="limits" className="text-xl font-semibold">Known limits</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-2">
+        <section aria-labelledby="limits" className="mt-16 scroll-mt-24">
+          <h2 id="limits" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">Known limits</h2>
+          <ul className="mt-3 list-disc space-y-3 pl-5 text-ink-2">
             {r.data.meta.limitations.map((l) => <li key={l}>{l}</li>)}
           </ul>
         </section>
       )}
 
-      <section aria-labelledby="sources" className="mt-10">
-        <h2 id="sources" className="text-xl font-semibold">Sources and attribution</h2>
+      <section aria-labelledby="sources" className="mt-16 scroll-mt-24">
+        <h2 id="sources" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">Sources and attribution</h2>
         <p className="mt-3 text-ink-2">{DATA_ATTRIBUTION}</p>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-ink-2">
+        <ul className="mt-3 list-disc space-y-3 pl-5 text-ink-2">
           <li>
             <a className="link" href={SOURCES.iclac.url}>ICLAC Register of Misidentified Cell Lines</a>, version 14.
             Capes-Davis A et al. Check your cultures! A list of cross-contaminated or misidentified cell lines. Int J
@@ -256,14 +278,20 @@ export default function Methodology() {
           </li>
           <li>
             Full text: <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a> REST API (open-access journal
-            articles, bioRxiv and medRxiv preprints). For a paper checked on request, the full text of a journal article is
+            articles, bioRxiv and medRxiv preprints).
+          </li>
+          <li>
+            For a paper checked on request, the full text of a journal article is
             read first from <a className="link" href="https://pmc.ncbi.nlm.nih.gov/tools/developers/">NCBI PMC</a> (E-utilities,
             same PMC XML, much faster) and from Europe PMC if NCBI has no usable text. For a bioRxiv or medRxiv preprint
             with no full text there, the <a className="link" href="https://api.biorxiv.org/">bioRxiv API</a> gives the
             latest version and the published version: a published version in PMC is analysed (labelled &ldquo;Published
             version analyzed&rdquo;), otherwise the preprint&rsquo;s public PDF is read once, in memory, and its Methods text
             extracted automatically (labelled &ldquo;auto-extracted&rdquo;). The precision above was measured on Methods
-            read from XML, not from PDFs. Citation exposure:{" "}
+            read from XML, not from PDFs.
+          </li>
+          <li>
+            Citation exposure:{" "}
             <a className="link" href={SOURCES.openalex.url}>OpenAlex</a> <code>cited_by_count</code> of each paper, a
             dated snapshot of {OPENALEX_LABEL}. Recent papers have had little time to be cited.
             {r.state === "ok" && (() => {
@@ -279,8 +307,8 @@ export default function Methodology() {
         </ul>
       </section>
 
-      <section id="ai" aria-labelledby="ai-h" className="mt-10 scroll-mt-8">
-        <h2 id="ai-h" className="text-xl font-semibold">AI tools used</h2>
+      <section id="ai" aria-labelledby="ai-h" className="mt-16 scroll-mt-24">
+        <h2 id="ai-h" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">AI tools used</h2>
         <p className="mt-3 text-ink-2">
           This project was written with the help of Claude Code (Anthropic), declared as the contest rules require.
           No language model decides a flag: detection is deterministic name matching on the Methods section.

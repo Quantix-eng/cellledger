@@ -311,7 +311,7 @@ export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
                 placeholder={CELL_CHECK.placeholder}
                 autoComplete="off"
                 spellCheck={false}
-                className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] placeholder:text-muted focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[17px] placeholder:text-muted focus:outline-none"
               />
               <button
                 type="submit"
@@ -347,7 +347,7 @@ export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
                       className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${i === active ? "bg-brand-soft" : ""}`}
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium text-ink">{o.title}</span>
+                        <span className="block truncate text-[17px] font-medium text-ink">{o.title}</span>
                         <span className="block truncate text-xs text-muted">{o.sub}</span>
                       </span>
                       <SeverityMark severity={o.badge.severity} label={o.badge.label} />
@@ -360,21 +360,21 @@ export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
         }
         below={
           <div className="mx-auto w-full max-w-2xl">
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[14px] text-muted">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-base text-muted">
               <span>{CELL_CHECK.examples}</span>
               {CELL_CHECK.quick.map((b) => (
                 <button
                   key={b.q}
                   type="button"
                   onClick={() => quick(b.q)}
-                  className="rounded-md border border-rule-strong bg-surface px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
+                  className="rounded-md border border-rule-strong bg-surface px-3 py-1 text-sm text-ink-2 transition-colors hover:border-brand/50 hover:text-brand-strong"
                 >
                   <span className="font-medium text-ink">{b.label}</span> <span className="text-muted">({b.hint})</span>
                 </button>
               ))}
             </div>
 
-            <p aria-live="polite" className="mt-3 text-center text-xs text-muted">
+            <p aria-live="polite" className="mx-auto mt-3 max-w-xl text-center text-sm text-muted">
               {loaded.status === "loading" && CELL_CHECK.loading}
               {data &&
                 (store
@@ -387,7 +387,7 @@ export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
                   : CELL_CHECK.scope(data.lines.length, data.iclac_version, data.cellosaurus_version))}
             </p>
             {cello.status === "error" && data && (
-              <p className="mt-1 text-center text-xs text-sev-medium">{CELL_CHECK.cleanUnavailable}</p>
+              <p className="mt-1 text-center text-sm text-sev-medium">{CELL_CHECK.cleanUnavailable}</p>
             )}
             {loaded.status === "error" && (
               <div role="status" className="card mt-4 px-5 py-4 text-sm text-ink-2">
@@ -418,7 +418,7 @@ export function CellLineCheck({ heading }: { heading: React.ReactNode }) {
         )}
         {data && result?.kind === "several" && (
           <section className="card p-6">
-            <p className="text-[15px] text-ink">{CELL_CHECK.several(result.query)}</p>
+            <p className="text-[17px] text-ink">{CELL_CHECK.several(result.query)}</p>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {result.options.map((o) => (
                 <li key={o.ac}>

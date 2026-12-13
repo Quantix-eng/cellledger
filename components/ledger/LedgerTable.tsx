@@ -263,21 +263,21 @@ export function LedgerTable({ rows }: { rows: TableRow[] }) {
               <tr key={r.id} className="border-b border-rule align-middle hover:bg-surface">
                 <td className="whitespace-nowrap py-3 pr-4 font-mono text-xs text-muted">{formatDate(r.date)}</td>
                 <td className="py-3 pr-4"><SeverityMark severity={r.severity} /></td>
-                <td className="py-3 pr-4 font-mono text-[14px]">{r.lines.join(", ")}</td>
+                <td className="py-3 pr-4 font-mono text-[15px]">{r.lines.join(", ")}</td>
                 <td className="py-3 pr-4">
                   {r.url ? (
                     <a
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group text-[15px] font-medium text-ink hover:text-brand-strong"
+                      className="group text-[17px] font-medium text-ink hover:text-brand-strong"
                     >
                       {r.title}
                       <ExternalLink className="ml-1 inline size-3.5 align-[-2px] text-muted group-hover:text-brand-strong" aria-hidden />
                       <span className="sr-only"> (opens the article in a new tab)</span>
                     </a>
                   ) : (
-                    <span className="text-[15px] font-medium text-ink">{r.title}</span>
+                    <span className="text-[17px] font-medium text-ink">{r.title}</span>
                   )}
                   <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted">
                     <span>{r.source}</span>
@@ -309,7 +309,7 @@ export function LedgerTable({ rows }: { rows: TableRow[] }) {
         </table>
       </div>
       {shown.length === 0 && <p className="py-6 text-sm text-ink-2">No flagged study matches these filters.</p>}
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-3 text-sm text-muted">
         * Cited by: <a href={SOURCES.openalex.url} className="underline hover:text-ink">OpenAlex</a> cited_by_count,{" "}
         {OPENALEX_LABEL}. Retrieved at scan time.
       </p>

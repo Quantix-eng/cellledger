@@ -26,7 +26,7 @@ export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string 
           <Fact label="Published">{formatDate(rep.date)}</Fact>
           {rep.doi && (
             <Fact label="DOI">
-              <a className="link break-all font-mono text-[14px]" href={rep.url ?? `https://doi.org/${rep.doi}`}>{rep.doi}</a>
+              <a className="link break-all font-mono text-[15px]" href={rep.url ?? `https://doi.org/${rep.doi}`}>{rep.doi}</a>
             </Fact>
           )}
           {rep.europepmc_id && (
@@ -37,19 +37,19 @@ export function PaperFacts({ rep, scannedAt }: { rep: Report; scannedAt: string 
           {rep.fulltext_source && <Fact label={ON_DEMAND.textSource}>{pdfServer(rep) ? ON_DEMAND.pdfSourceBadge(pdfServer(rep)!).replace(/^Source: /, "") : rep.fulltext_source}</Fact>}
           {rep.preprint_doi && (
             <Fact label={ON_DEMAND.submittedPreprint}>
-              <a className="link break-all font-mono text-[14px]" href={`https://doi.org/${rep.preprint_doi}`}>{rep.preprint_doi}</a>
+              <a className="link break-all font-mono text-[15px]" href={`https://doi.org/${rep.preprint_doi}`}>{rep.preprint_doi}</a>
             </Fact>
           )}
           {rep.published_doi && (
             <Fact label={ON_DEMAND.publishedVersion}>
-              <a className="link break-all font-mono text-[14px]" href={`https://doi.org/${rep.published_doi}`}>{rep.published_doi}</a>
+              <a className="link break-all font-mono text-[15px]" href={`https://doi.org/${rep.published_doi}`}>{rep.published_doi}</a>
             </Fact>
           )}
           <CitationExposure oa={rep.openalex} />
           {rep.selection && !rep.origin && (
             <Fact label={REPORT.howFound}>
               {targeted ? SELECTION.targeted : SELECTION.general}
-              <span className="block text-xs text-muted">
+              <span className="block text-sm text-muted">
                 {targeted && targetLine ? REPORT.targetedNote(targetLine) : REPORT.generalNote}
               </span>
             </Fact>

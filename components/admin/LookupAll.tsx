@@ -42,7 +42,7 @@ export function LookupAll({ ids, onResult, simulate = false }: { ids: string[]; 
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px] text-muted">
+    <div className="mt-4 flex flex-wrap items-center gap-3 text-[15px] text-muted">
       <button type="button" onClick={run} disabled={running || ids.length === 0} className="btn disabled:opacity-50">
         <Contact aria-hidden className="size-4" />
         {ADMIN.lookupAll}

@@ -54,7 +54,7 @@ export default async function Admin() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{ADMIN.title}</h1>
           <p className="mt-2 max-w-2xl text-ink-2">{ADMIN.intro}</p>
-          {r.state === "ok" && <p className="mt-1 text-[14px] text-muted">Scan of {formatStamp(r.data.meta.generated_at)}</p>}
+          {r.state === "ok" && <p className="mt-1 text-[15px] text-muted">Scan of {formatStamp(r.data.meta.generated_at)}</p>}
         </div>
         <form action={logout}>
           <button type="submit" className="btn">
@@ -65,7 +65,7 @@ export default async function Admin() {
       </div>
       <ul className="mt-6 space-y-2">
         {notices.map((n) => (
-          <li key={n} role="status" className={`rounded-lg border px-3 py-2 text-[14px] ${n === ADMIN.mode.live ? "border-sev-critical/20 bg-sev-critical-soft text-sev-critical" : "border-brand/20 bg-brand-soft text-brand-strong"}`}>
+          <li key={n} role="status" className={`rounded-lg border px-3 py-2 text-[15px] ${n === ADMIN.mode.live ? "border-sev-critical/20 bg-sev-critical-soft text-sev-critical" : "border-brand/20 bg-brand-soft text-brand-strong"}`}>
             {n}
           </li>
         ))}

@@ -251,7 +251,7 @@ export function SendEmailDialog({ row, onClose, sandbox }: { row: AdminRow; onCl
                 <dt className="text-muted">{ADMIN.dialog.subject}</dt>
                 <dd>{data.mail.live ? "" : "[TEST] "}{email.subject}</dd>
               </dl>
-              <pre className="mt-3 max-h-80 overflow-auto rounded-lg border border-rule bg-paper p-3 font-sans text-[14px] leading-relaxed whitespace-pre-wrap text-ink-2">
+              <pre className="mt-3 max-h-80 overflow-auto rounded-lg border border-rule bg-paper p-3 font-sans text-[15px] leading-relaxed whitespace-pre-wrap text-ink-2">
                 {email.text}
               </pre>
             </section>

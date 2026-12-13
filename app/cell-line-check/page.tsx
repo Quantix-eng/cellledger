@@ -16,7 +16,7 @@ export default function CellLineCheckPage() {
         <div className="max-w-2xl">
           <p className="eyebrow text-brand-strong">{CELL_CHECK.eyebrow}</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight sm:text-5xl">{CELL_CHECK.title}</h1>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-2">{CELL_CHECK.lead}</p>
+          <p className="mt-4 text-[18px] leading-relaxed text-ink-2">{CELL_CHECK.lead}</p>
         </div>
       }
     />

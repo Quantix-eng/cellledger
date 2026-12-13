@@ -21,7 +21,7 @@ export function CitationExposure({ oa }: { oa: OpenAlex }) {
             ) : (
               plural(oa.cited_by_count!, "paper")
             )}
-            <span className="block text-xs text-muted">
+            <span className="block text-sm text-muted">
               {OPENALEX_LABEL}{oa.retrieved_at && `. As of ${formatDate(oa.retrieved_at)}`}.
             </span>
           </>

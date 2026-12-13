@@ -19,8 +19,8 @@ export function CitingFunnel({ d }: { d: DescendantsFile }) {
   ];
   const max = Math.max(1, steps[0].n);
   return (
-    <section aria-labelledby="citing-h" className="mt-10">
-      <h2 id="citing-h" className="text-xl font-semibold">{CITING.funnelTitle}</h2>
+    <section aria-labelledby="citing-h" className="mt-16">
+      <h2 id="citing-h" className="scroll-mt-24 text-2xl font-semibold tracking-tight sm:text-3xl">{CITING.funnelTitle}</h2>
       <p className="mt-3 text-ink-2">
         For every published report, <a className="link" href={SOURCES.openalex.url}>OpenAlex</a> lists the papers that
         cite it. When a citing paper has open full text in <a className="link" href={SOURCES.europepmc.url}>Europe PMC</a>,
@@ -30,8 +30,8 @@ export function CitingFunnel({ d }: { d: DescendantsFile }) {
       <ol className="mt-4 space-y-3">
         {steps.map((s) => (
           <li key={s.text}>
-            <p className="text-sm text-ink-2">
-              <span className="tnum mr-1.5 text-lg font-semibold text-ink">{s.n.toLocaleString("en-US")}</span>
+            <p className="text-ink-2">
+              <span className="tnum mr-1.5 text-xl font-semibold text-ink">{s.n.toLocaleString("en-US")}</span>
               {s.text}
             </p>
             <div className="mt-1 h-2 rounded bg-rule/50" aria-hidden>
@@ -43,7 +43,7 @@ export function CitingFunnel({ d }: { d: DescendantsFile }) {
           </li>
         ))}
       </ol>
-      <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+      <ul className="mt-5 list-disc space-y-3 pl-5 text-ink-2">
         {d.limitations.map((l) => <li key={l}>{l}</li>)}
       </ul>
       <SourcesNote>

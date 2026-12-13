@@ -25,10 +25,10 @@ export function CopyDraft({ text }: { text: string }) {
         {state === "copied" ? "Copied" : "Copy a polite draft to the authors"}
       </button>
       <span role="status" className="sr-only">{state === "copied" ? "Draft copied to the clipboard" : ""}</span>
-      {state === "failed" && <p className="mt-2 text-xs text-sev-critical">Copy failed. Select the text in the preview instead.</p>}
+      {state === "failed" && <p className="mt-2 text-sm text-sev-critical">Copy failed. Select the text in the preview instead.</p>}
       <details className="mt-2 text-xs">
         <summary className="cursor-pointer text-muted hover:text-ink">Preview the draft (copy only, nothing is sent)</summary>
-        <pre className="mt-2 max-h-72 overflow-auto rounded-lg border border-rule bg-paper p-3 font-sans text-xs leading-relaxed whitespace-pre-wrap text-ink-2">
+        <pre className="mt-2 max-h-72 overflow-auto rounded-lg border border-rule bg-paper p-3 font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink-2">
           {text}
         </pre>
       </details>

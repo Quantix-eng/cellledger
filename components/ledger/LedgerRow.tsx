@@ -21,7 +21,7 @@ export function LedgerRow({ report, contacted = false }: { report: Report; conta
         <FileText className="size-[18px]" />
       </span>
       <div className="min-w-0 flex-1">
-        <Link href={href} className="block truncate text-[15px] font-medium text-ink hover:text-brand-strong">
+        <Link href={href} className="block truncate text-[17px] font-medium text-ink hover:text-brand-strong">
           {cleanTitle(report.title)}
         </Link>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">

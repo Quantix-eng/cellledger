@@ -76,19 +76,19 @@ export function TrendChart({ data }: { data: TrendFile }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={M.l} x2={M.l + PW} y1={y(t)} y2={y(t)} stroke="var(--color-rule)" strokeWidth={1} />
-            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" className="tnum fill-muted text-[13px]">{t}</text>
+            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" className="tnum fill-muted text-[14px]">{t}</text>
           </g>
         ))}
-        <text x={M.l} y={M.t - 20} className="fill-muted text-[13px]">{TREND.axis}</text>
+        <text x={M.l} y={M.t - 20} className="fill-muted text-[14px]">{TREND.axis}</text>
         {/* x axis */}
         {years.filter((yr) => (y1 - yr) % (narrow ? 4 : 2) === 0).map((yr) => (
-          <text key={yr} x={x(yr)} y={H - 12} textAnchor="middle" className="tnum fill-muted text-[13px]">{yr}</text>
+          <text key={yr} x={x(yr)} y={H - 12} textAnchor="middle" className="tnum fill-muted text-[14px]">{yr}</text>
         ))}
         {/* reference year */}
         {ref.year >= y0 && ref.year <= y1 && (
           <>
             <line x1={x(ref.year)} x2={x(ref.year)} y1={M.t} y2={M.t + PH} stroke="var(--color-ink-2)" strokeWidth={1} strokeDasharray="4 3" />
-            <text x={x(ref.year) + 6} y={M.t + 12} className="fill-ink-2 text-[13px] font-medium">{narrow ? ref.label.split(":")[0] : ref.label}</text>
+            <text x={x(ref.year) + 6} y={M.t + 12} className="fill-ink-2 text-[14px] font-medium">{narrow ? ref.label.split(":")[0] : ref.label}</text>
           </>
         )}
         {/* series */}
@@ -103,7 +103,7 @@ export function TrendChart({ data }: { data: TrendFile }) {
               <path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
               {last && <circle cx={x(last.year)} cy={y(last.per_100k!)} r={4} fill={color} stroke="var(--color-surface)" strokeWidth={2} />}
               {end && (
-                <text x={x(end.year) + 10} y={y(end.per_100k!) + 4} className="fill-ink text-[14px] font-medium">
+                <text x={x(end.year) + 10} y={y(end.per_100k!) + 4} className="fill-ink text-[15px] font-medium">
                   {narrow ? s.name : short(s.label)}
                 </text>
               )}

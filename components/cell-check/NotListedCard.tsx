@@ -31,7 +31,7 @@ export function NotListedCard({
         <h2 id="not-listed" className="mt-4 text-2xl font-semibold tracking-tight">
           {full ? CELL_CHECK.notFoundTitle(query) : CELL_CHECK.notListedTitle(query)}
         </h2>
-        <p className="mt-3 max-w-3xl text-[15px] text-ink-2">
+        <p className="mt-3 max-w-3xl text-[17px] text-ink-2">
           {full ? CELL_CHECK.notFoundScope(total, data.cellosaurus_version) : CELL_CHECK.notListedScope(data.iclac_version, data.cellosaurus_version)}
         </p>
         <p className="mt-2 max-w-3xl text-sm text-muted">{full ? CELL_CHECK.notFoundCaveat : CELL_CHECK.notListedCaveat}</p>

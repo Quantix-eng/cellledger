@@ -44,7 +44,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
               <ExternalLink aria-hidden className="size-3.5 text-muted" />
             </a>
           </div>
-          <p className="mt-4 text-[15px] text-ink-2">{line.warn ? CLEAN.leadWarn : CLEAN.lead}</p>
+          <p className="mt-4 text-[17px] text-ink-2">{line.warn ? CLEAN.leadWarn : CLEAN.lead}</p>
           {record && (
             <p className="mt-2 text-sm text-muted">
               {CLEAN.record(cello)}: <span className="text-ink-2">{record}</span>
@@ -79,7 +79,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
                   {line.warn.pubmed.length > 0 && (
                     <span className="mt-1 flex flex-wrap gap-x-3">
                       {line.warn.pubmed.map((p) => (
-                        <a key={p} className="link font-mono text-[14px]" href={pubmedUrl(p)}>PMID {p}</a>
+                        <a key={p} className="link font-mono text-[15px]" href={pubmedUrl(p)}>PMID {p}</a>
                       ))}
                     </span>
                   )}
@@ -148,7 +148,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
               <p>{CLEAN.noStock}</p>
             )}
             {gone.length > 0 && (
-              <p className="mt-3 text-xs text-muted">
+              <p className="mt-3 text-sm text-muted">
                 {CLEAN.discontinued}: {gone.map((c) => `${bankLabel(data.banks, c.bank)} ${c.id}`).join(", ")}
               </p>
             )}
@@ -156,7 +156,7 @@ export function CleanCard({ line, viaText, data, onPick }: Props) {
         </div>
 
         <aside className="card h-fit px-5 py-5 text-sm">
-          <h3 className="text-[15px] font-semibold">{CELL_CHECK.idsTitle}</h3>
+          <h3 className="text-[17px] font-semibold">{CELL_CHECK.idsTitle}</h3>
           <dl className="mt-3 space-y-3">
             <Row label={CELL_CHECK.cellosaurusAc}>
               <a className="link font-mono" href={cellosaurusUrl(line.ac)}>{line.ac}</a>

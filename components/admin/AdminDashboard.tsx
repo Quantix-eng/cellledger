@@ -235,7 +235,7 @@ function Row({
         <FileText className="size-[18px]" />
       </span>
       <div className="min-w-0 flex-1">
-        <Link href={href} {...external} className="block truncate text-[15px] font-medium text-ink hover:text-brand-strong">{row.title}</Link>
+        <Link href={href} {...external} className="block truncate text-[17px] font-medium text-ink hover:text-brand-strong">{row.title}</Link>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
           <span className="rounded-md border border-rule bg-paper px-1.5 py-0.5 font-mono">{row.source}</span>
           <SeverityMark severity={row.severity} />

@@ -104,7 +104,7 @@ export function DiagnosticCard({ line, via, data, onPick }: Props) {
           <AdviceCol tone="invalid" title={CELL_CHECK.invalidFor} items={advice.invalid} />
           <AdviceCol tone="usable" title={CELL_CHECK.usableFor} items={advice.usable} />
         </div>
-        <p className="mt-2 text-xs text-muted">{CELL_CHECK.usageNote}</p>
+        <p className="mt-2 text-sm text-muted">{CELL_CHECK.usageNote}</p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -144,16 +144,16 @@ function Identity({ line, data }: { line: CellLine; data: CellIndex }) {
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-stretch">
             <div className="min-w-0 flex-1 rounded-lg border border-rule bg-surface px-3.5 py-2.5">
               <p className="text-xs text-muted">{t2 ? CELL_CHECK.t2Claimed : CELL_CHECK.claimed}</p>
-              <p className={`mt-0.5 text-[15px] ${t2 ? "font-semibold text-ink" : "text-ink-2 line-through decoration-muted/60"}`}>
+              <p className={`mt-0.5 text-[17px] ${t2 ? "font-semibold text-ink" : "text-ink-2 line-through decoration-muted/60"}`}>
                 {id.claimed ?? CELL_CHECK.unknown}
               </p>
             </div>
             <ArrowRight aria-hidden className="size-4 shrink-0 rotate-90 self-center text-muted sm:rotate-0" />
             <div className="min-w-0 flex-1 rounded-lg border border-sev-critical/25 bg-sev-critical-soft px-3.5 py-2.5">
               <p className="text-xs text-sev-critical">{t2 ? CELL_CHECK.t2Actual : CELL_CHECK.actual}</p>
-              <p className="mt-0.5 text-[15px] font-semibold text-ink">{id.actual ?? CELL_CHECK.unknown}</p>
+              <p className="mt-0.5 text-[17px] font-semibold text-ink">{id.actual ?? CELL_CHECK.unknown}</p>
               {id.contaminant && (
-                <p className="mt-0.5 text-xs text-ink-2">
+                <p className="mt-0.5 text-sm text-ink-2">
                   {CELL_CHECK.contaminant}:{" "}
                   {id.contaminant.ac ? (
                     <a className="link" href={cellosaurusUrl(id.contaminant.ac)}>
@@ -223,7 +223,7 @@ export function AdviceCol({ tone, title, items }: { tone: "invalid" | "usable"; 
   const Icon = invalid ? XCircle : TriangleAlert;
   return (
     <div className={`card px-5 py-5 ${invalid ? "border-sev-critical/20" : "border-sev-medium/25"}`}>
-      <p className={`flex items-center gap-2 text-[15px] font-semibold ${invalid ? "text-sev-critical" : "text-sev-medium"}`}>
+      <p className={`flex items-center gap-2 text-[17px] font-semibold ${invalid ? "text-sev-critical" : "text-sev-medium"}`}>
         <Icon aria-hidden className="size-[18px]" />
         {title}
       </p>
@@ -242,7 +242,7 @@ export function AdviceCol({ tone, title, items }: { tone: "invalid" | "usable"; 
 export function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <section className="card px-5 py-5 sm:px-6">
-      <h3 className="flex items-center gap-2.5 text-[15px] font-semibold">
+      <h3 className="flex items-center gap-2.5 text-[17px] font-semibold">
         <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-brand-soft text-brand">{icon}</span>
         {title}
       </h3>
@@ -279,7 +279,7 @@ function Stock({ line, via, data, claimedType }: { line: CellLine; via: Via | nu
               );
             })}
           </ul>
-          {line.authentic_stock.some((s) => !linkFor(data, s.bank, s.id)) && <p className="mt-2 text-xs text-muted">{CELL_CHECK.stockNoLink}</p>}
+          {line.authentic_stock.some((s) => !linkFor(data, s.bank, s.id)) && <p className="mt-2 text-sm text-muted">{CELL_CHECK.stockNoLink}</p>}
           <p className="mt-3">{CELL_CHECK.stockOrder}</p>
           {searched && (
             <p className="mt-2 font-medium text-ink">
@@ -317,10 +317,10 @@ function PubmedLinks({ ids, dois = [] }: { ids: string[]; dois?: string[] }) {
   return (
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {ids.map((p) => (
-        <a key={p} className="link font-mono text-[14px]" href={pubmedUrl(p)}>PMID {p}</a>
+        <a key={p} className="link font-mono text-[15px]" href={pubmedUrl(p)}>PMID {p}</a>
       ))}
       {dois.map((d) => (
-        <a key={d} className="link font-mono text-[14px]" href={doiUrl(d)}>doi:{d}</a>
+        <a key={d} className="link font-mono text-[15px]" href={doiUrl(d)}>doi:{d}</a>
       ))}
     </span>
   );
@@ -350,7 +350,7 @@ function Evidence({ line, data }: { line: CellLine; data: CellIndex }) {
                 )}
               </dd>
             </dl>
-            <a className="link mt-1.5 inline-block text-[14px]" href={SOURCES.iclac.url}>{CELL_CHECK.iclacNotes}</a>
+            <a className="link mt-1.5 inline-block text-[15px]" href={SOURCES.iclac.url}>{CELL_CHECK.iclacNotes}</a>
           </div>
         )}
         {line.cellosaurus_evidence && (
@@ -374,7 +374,7 @@ function Exposure({ line, data }: { line: CellLine; data: CellIndex }) {
   const lit = data.literature;
   return (
     <section className="card px-5 py-5 sm:px-6">
-      <h3 className="text-[15px] font-semibold">{CELL_CHECK.exposureTitle}</h3>
+      <h3 className="text-[17px] font-semibold">{CELL_CHECK.exposureTitle}</h3>
       {e && lit ? (
         <>
           <dl className="mt-3 grid grid-cols-2 gap-4">
@@ -412,7 +412,7 @@ function Studies({ studies, data }: { studies: CellIndex["studies"][string]; dat
   const scanDate = data.scan ? formatStamp(data.scan.generated_at) : "not available";
   return (
     <section className="card px-5 py-5 sm:px-6">
-      <h3 className="text-[15px] font-semibold">
+      <h3 className="text-[17px] font-semibold">
         {CELL_CHECK.studiesTitle} <span className="tnum font-normal text-muted">({counted.length})</span>
       </h3>
       {studies.length === 0 ? (
@@ -430,7 +430,7 @@ function Studies({ studies, data }: { studies: CellIndex["studies"][string]; dat
           )}
         </>
       )}
-      <p className="mt-3 text-xs text-muted">
+      <p className="mt-3 text-sm text-muted">
         {CELL_CHECK.studiesCaveat} Last scan: {scanDate}.
       </p>
     </section>
@@ -463,7 +463,7 @@ function Identifiers({ line, data }: { line: CellLine; data: CellIndex }) {
   const synonyms = line.aliases.filter((a) => a !== line.name);
   return (
     <aside className="card h-fit px-5 py-5 text-sm">
-      <h3 className="text-[15px] font-semibold">{CELL_CHECK.idsTitle}</h3>
+      <h3 className="text-[17px] font-semibold">{CELL_CHECK.idsTitle}</h3>
       <dl className="mt-3 space-y-3">
         <Row label={CELL_CHECK.cellosaurusAc}>
           <a className="link font-mono" href={cellosaurusUrl(line.ac)}>{line.ac}</a>
@@ -489,7 +489,7 @@ function Identifiers({ line, data }: { line: CellLine; data: CellIndex }) {
                     ) : (
                       <span className="font-mono">{c.id}</span>
                     )}
-                    {c.discontinued && <span className="text-xs"> ({CELL_CHECK.discontinued})</span>}
+                    {c.discontinued && <span className="text-sm"> ({CELL_CHECK.discontinued})</span>}
                   </li>
                 );
               })}
