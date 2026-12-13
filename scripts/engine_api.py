@@ -11,6 +11,8 @@ Payloads
   {"kind": "doi" | "pmid" | "pmcid" | "ppr", "value": "..."}      audit a paper: NCBI PMC or Europe PMC full text
                                                                    (scripts/paper_fetch.py), + OpenAlex
   {"kind": "blocks", "title": "file.pdf", "blocks": [{"text": "..."}]}   audit Methods text sent by the browser
+  {"kind": "citing", "openalex_id": "W123", "parent_acs": ["CVCL_..."]}  papers citing a report, their Methods
+                                                                   read from NCBI PMC (scripts/citing_api.py)
 Every error is {"error": "clear message", "status": 4xx|5xx, "code": "...", "retryable": bool, "paper_url"?}:
 invalid input is never a raw 500. Codes: invalid_input, not_found, not_indexed, no_open_fulltext, no_methods,
 pdf_unavailable (bioRxiv/medRxiv refused the PDF: paper_url is the direct PDF link for a guided upload),
@@ -121,6 +123,9 @@ def run(payload):
             return 200, audit_paper(kind, payload.get("value"))
         if kind == "blocks":
             return 200, audit_blocks(payload.get("title"), payload.get("blocks"))
+        if kind == "citing":  # papers citing a report (scripts/citing_api.py); imported here, never on the audit path
+            import citing_api
+            return 200, citing_api.citing_entry(payload, matcher())
         raise ap.ApiError(400, "Unknown request kind.")
     except pf.AuditError as e:
         return _err(e.status, e.message, e.code, e.retryable, e.paper_url)

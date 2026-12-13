@@ -86,8 +86,12 @@ def citing_works(work_id):
 
 
 def engine_result(pmcid, matcher):
-    """Methods-only engine output for one PMCID, as a small summary (no full text kept)."""
-    rec = ap.fetch_one({"id": pmcid, "ft_id": pmcid}, matcher)
+    """Methods-only engine output for one PMCID read from Europe PMC (offline run)."""
+    return summarise(ap.fetch_one({"id": pmcid, "ft_id": pmcid}, matcher), matcher)
+
+
+def summarise(rec, matcher):
+    """Small summary of the engine output for one record (no full text kept). Shared with scripts/citing_api.py."""
     if not rec["blocks"]:
         return {"status": rec["status"], "lines": []}
     findings, _ = analyse_blocks(rec["blocks"], matcher)
@@ -101,19 +105,49 @@ def engine_result(pmcid, matcher):
     return {"status": rec["status"], "lines": lines}
 
 
-def classify(parent_acs, result):
+NOT_READ = {
+    "no_methods_section": "no Methods section found",
+    "no_open_body": "no open full text in NCBI PMC",
+    "time_budget": "not read: time limit of the on-request check",
+    "over_limit": "not read: over the number of papers read per on-request check",
+}
+
+
+def classify(parent_acs, result, source="Europe PMC"):
     """Group of one citing link, given the cited report's flagged ACs and the citing paper's engine result."""
     if result is None:
-        return "not_read", "no full text in Europe PMC"
+        return "not_read", f"no full text in {source}"
     if result["status"] != "ok":
-        reason = {"no_methods_section": "no Methods section found"}.get(result["status"], "full text unavailable")
-        return "not_read", reason
+        return "not_read", NOT_READ.get(result["status"], "full text unavailable")
     acs = {x["ac"] for x in result["lines"]}
     if acs & set(parent_acs):
         return "same_line", None
     if acs:
         return "other_line", None
     return "no_listed_line", None
+
+
+def make_child(c, parent_acs, res, review_of=lambda pmcid, ac: "pending", source="Europe PMC"):
+    """One citing paper as published in descendants.json. review_of(pmcid, ac) gives the human review status."""
+    p = pmcid_of(c)
+    group, reason = classify(parent_acs, res, source)
+    lines = (res or {}).get("lines", [])
+    child = {"openalex_id": c.get("id"), "doi": (c.get("doi") or "").replace("https://doi.org/", "") or None,
+             "pmcid": p, "title": c.get("display_name"), "year": c.get("publication_year"), "type": c.get("type"),
+             "group": group, "reason": reason,
+             "europepmc_url": f"https://europepmc.org/article/PMC/{p}" if p else None,
+             "lines": [{**x, "review": review_of(p, x["ac"])} for x in lines
+                       if group == "same_line" and x["ac"] in parent_acs],
+             "other_lines": [x["cell_line"] for x in lines if group == "other_line"]}
+    if group == "same_line" and child["lines"] and all(x["review"] == "rejected" for x in child["lines"]):
+        child["group"], child["reason"] = "no_listed_line", "engine match rejected by human review"
+    return child
+
+
+def sort_children(children):
+    order = {g: i for i, g in enumerate(GROUPS)}
+    children.sort(key=lambda c: (order[c["group"]], -(c["year"] or 0), c["title"] or ""))
+    return children
 
 
 def load_review(path=REVIEW):
@@ -212,29 +246,16 @@ def main():
                  "flagged_lines": sorted(parent_acs.values()), "children": []}
         for c in works or []:
             p = pmcid_of(c)
-            res = cache.get(p) if p else None
-            group, reason = classify(parent_acs, res)
-            shared = [x for x in (res or {}).get("lines", []) if group == "same_line" and x["ac"] in parent_acs]
-            other = [x for x in (res or {}).get("lines", []) if group == "other_line"]
-            child = {"openalex_id": c.get("id"), "doi": (c.get("doi") or "").replace("https://doi.org/", "") or None,
-                     "pmcid": p, "title": c.get("display_name"), "year": c.get("publication_year"),
-                     "type": c.get("type"), "group": group, "reason": reason,
-                     "europepmc_url": f"https://europepmc.org/article/PMC/{p}" if p else None,
-                     "lines": [], "other_lines": [x["cell_line"] for x in other]}
-            for x in shared:
-                key = (r["id"], p, x["ac"])
-                status = review_status(old_review.get(key))
-                child["lines"].append({**x, "review": status})
+            child = make_child(c, parent_acs, cache.get(p) if p else None,
+                               lambda pm, ac, rid=r["id"]: review_status(old_review.get((rid, pm, ac))))
+            for x in child["lines"]:
                 review_rows.append({"parent_report_id": r["id"], "parent_title": r.get("title"),
                                     "cell_line": x["cell_line"], "ac": x["ac"], "citing_pmcid": p,
                                     "citing_doi": child["doi"], "citing_title": child["title"],
                                     "citing_europepmc_url": child["europepmc_url"],
                                     "auto_severity": x["severity"], "auto_sentence": x["sentence"]})
-            if group == "same_line" and child["lines"] and all(x["review"] == "rejected" for x in child["lines"]):
-                child["group"], child["reason"] = "no_listed_line", "engine match rejected by human review"
             entry["children"].append(child)
-        order = {g: i for i, g in enumerate(GROUPS)}
-        entry["children"].sort(key=lambda c: (order[c["group"]], -(c["year"] or 0), c["title"] or ""))
+        sort_children(entry["children"])
         by_report[r["id"]] = entry
     n_review = write_review(review_rows, old_review)
 

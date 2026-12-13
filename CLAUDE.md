@@ -256,6 +256,13 @@ Decided by the user on 2026-12-12 (4 questions). The check bar on `/` now works 
 - **Time budget:** `api/engine.py` and the route have `maxDuration` 60 (`vercel.json`); the engine stops starting requests after 54 s.
 - **Not done:** `/admin` still lists only scan studies (open question D2 in `human-request.md`). The Python function next to Next.js on Vercel is untested until the first deployment (D1).
 
+### 12.4 Papers citing a report (built 2026-12-13)
+
+- Offline: `scripts/citation_descendants.py` -> `public/descendants.json` for every report of the scan (OpenAlex `cites:`, Methods from Europe PMC, frozen engine v2). Human labels in `data/descendants_review.csv` (`human-request.md` B3): only confirmed links are highlighted.
+- On request (user decision 2026-12-13): a report added from the check bar is not in that file. The report page then calls `POST /api/citing/[id]` after it has loaded (`components/evidence/CitingLoader.tsx`). Route -> `lib/audits/citing.ts` -> engine `{"kind": "citing"}` -> `scripts/citing_api.py`: the 200 most recent citing works, Methods of at most 25 with a PMCID read from NCBI PMC (3 workers: NCBI allows 3 requests per second without a key), 48 s budget. Same grouping code as offline (`make_child`). Measured 2026-12-13: 32 citing papers, 20 read, 12.6 s (engine) / 17.4 s (route); cached answer 0.3 s.
+- Guards: same-site POST, report must exist with a counted finding and an OpenAlex id, private PDF reports refused, lock per report, 200 computations per day for the site, answer cached 7 days. Separate from `/api/audit`: it can never slow down or break an audit. `maxDuration` 60 (`vercel.json`).
+- Nothing on request is human-reviewed: every "same line" link there shows "Human review pending".
+
 ### 12.3 Admin sandbox (built 2026-12-13)
 
 Asked by the user on 2026-12-13: "View demo" moved from the header to `/admin/login`, and it opens the post-login dashboard in an isolated sandbox.

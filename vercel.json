@@ -6,6 +6,11 @@
       "includeFiles": "{data/cell_lines_db.json,scripts/*.py}",
       "excludeFiles": "{node_modules/**,.next/**,public/**,app/**,components/**,lib/**,docs/**,tests/**,data/raw/**,*.obo.txt,*.xlsx}"
     },
-    "app/api/audit/route.ts": { "maxDuration": 60 }
+    "app/api/audit/route.ts": {
+      "maxDuration": 60
+    },
+    "app/api/citing/[id]/route.ts": {
+      "maxDuration": 60
+    }
   }
 }

@@ -9,7 +9,8 @@ import path from "node:path";
 
 export type EngineRequest =
   | { kind: "doi" | "pmid" | "pmcid" | "ppr"; value: string }
-  | { kind: "blocks"; title: string; blocks: { text: string }[] };
+  | { kind: "blocks"; title: string; blocks: { text: string }[] }
+  | { kind: "citing"; openalex_id: string; parent_acs: string[] };
 
 export type EngineAnswer = { status: number; body: unknown };
 

@@ -686,7 +686,7 @@ export const PUBLICATION = {
 export const CITING = {
   title: "Papers citing this one",
   intro:
-    "One level of citations, from OpenAlex. When a citing paper has open full text in Europe PMC, the same engine reads its Methods section and checks for the line flagged here.",
+    "One level of citations, from OpenAlex. When a citing paper has open full text, the same engine reads its Methods section and checks for the line flagged here.",
   center: "This paper",
   zero: (year: string | null | undefined) =>
     `0 citations indexed in OpenAlex yet${year ? ` (published in ${year})` : ""}.`,
@@ -695,7 +695,7 @@ export const CITING = {
     same_line: { label: "Names the same line in its Methods", short: "Same line" },
     other_line: { label: "Names a different listed line in its Methods", short: "Other listed line" },
     no_listed_line: { label: "Methods read, no listed line", short: "No listed line" },
-    not_read: { label: "Methods not read (no open full text in Europe PMC, or no Methods section)", short: "Not read" },
+    not_read: { label: "Methods not read (no open full text, or no Methods section)", short: "Not read" },
   } as const,
   review: {
     pending: "Human review pending",
@@ -705,8 +705,15 @@ export const CITING = {
   } as const,
   caveat: "A citation is not a transfer of cells: two labs can buy the same line independently.",
   missing: "Citing papers have not been computed for this report yet.",
-  // On-demand reports are not in the offline citing-papers run (scripts/citation_descendants.py).
-  missingOnDemand: "Citing papers are computed by the offline scan only. This report was added on request, so they have not been read yet.",
+  loading: "Reading the Methods of the papers that cite this one. This takes about 10 to 30 seconds.",
+  nothingFlagged: "No listed line was flagged in this paper, so its citing papers are not checked.",
+  noOpenAlex: "This paper has no OpenAlex record at the time of the check, so its citing papers cannot be listed.",
+  retry: "Try again",
+  onRequest: (e: { listed?: number | null; citing_total?: number | null; read_limit?: number | null; date: string }) =>
+    `Read on request on ${e.date}: OpenAlex lists ${e.citing_total ?? e.listed ?? 0} citing papers` +
+    (e.citing_total && e.listed != null && e.listed < e.citing_total ? ` (the ${e.listed} most recent are shown)` : "") +
+    `; the Methods of up to ${e.read_limit ?? 25} of them were read from NCBI PMC, most recent first. Not reviewed by a person.`,
+  fanCap: (shown: number, total: number) => `The diagram shows ${shown} of ${total} citing papers; every one is listed below.`,
   unavailable: "OpenAlex could not be reached for this report at scan time.",
   invalid: "The citing-papers file could not be read, so nothing is shown.",
   source: (date: string) => `Citations: OpenAlex, retrieved ${date}. Full text: Europe PMC, Methods section only.`,

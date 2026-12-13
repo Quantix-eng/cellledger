@@ -213,13 +213,21 @@ const citingPaper = z.object({
 });
 export type CitingPaper = z.infer<typeof citingPaper>;
 
-const descendantsEntry = z.object({
+export const descendantsEntry = z.object({
   openalex_id: z.string().nullish(),
   published_year: z.string().nullish(),
   status: z.enum(["ok", "unavailable"]),
   note: z.string().nullish(),
   flagged_lines: z.array(z.string()),
   children: z.array(citingPaper),
+  // On-request mode only (scripts/citing_api.py, /api/citing/[id]): read from NCBI PMC, with caps.
+  mode: z.enum(["offline", "on_request"]).nullish(),
+  fulltext_source: z.string().nullish(),
+  citing_total: z.number().nullish(),
+  listed: z.number().nullish(),
+  read_limit: z.number().nullish(),
+  read_attempted: z.number().nullish(),
+  computed_at: z.string().nullish(),
 });
 export type DescendantsEntry = z.infer<typeof descendantsEntry>;
 

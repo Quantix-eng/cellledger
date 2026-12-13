@@ -24,17 +24,41 @@ function describe(c: CitingPaper) {
   return `${g}${lines}${review}${c.reason && c.group === "not_read" ? ` · ${c.reason}` : ""}`;
 }
 
+/** n points spread at equal distances along the upper elliptical arc (equal angles would crowd its two ends). */
+function arcPositions(n: number) {
+  const from = (166 * Math.PI) / 180;
+  const to = (14 * Math.PI) / 180;
+  const at = (t: number) => ({ x: CX + RX * Math.cos(t), y: CY - RY * Math.sin(t) });
+  if (n <= 1) return [{ x: CX, y: CY - RY }];
+  const STEPS = 600;
+  const samples = [at(from)];
+  const len = [0];
+  for (let k = 1; k <= STEPS; k++) {
+    const p = at(from + ((to - from) * k) / STEPS);
+    const q = samples[k - 1];
+    samples.push(p);
+    len.push(len[k - 1] + Math.hypot(p.x - q.x, p.y - q.y));
+  }
+  const total = len[STEPS];
+  const out: { x: number; y: number }[] = [];
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const target = (total * i) / (n - 1);
+    while (k < STEPS && len[k + 1] < target) k++;
+    const p = samples[Math.min(k + 1, STEPS)];
+    // Rounded: Math.sin/cos may differ in the last digit between server and browser (hydration).
+    out.push({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 });
+  }
+  return out;
+}
+
 export function CitingFan({ items }: { items: CitingPaper[] }) {
   const [active, setActive] = useState<number | null>(null);
   const n = items.length;
-  const pts = items.map((c, i) => {
-    const deg = n === 1 ? 90 : 166 - (i * 152) / (n - 1);
-    const t = (deg * Math.PI) / 180;
-    // Rounded: Math.sin/cos may differ in the last digit between server and browser (hydration).
-    return { x: Math.round((CX + RX * Math.cos(t)) * 100) / 100, y: Math.round((CY - RY * Math.sin(t)) * 100) / 100, c };
-  });
+  const arc = arcPositions(n);
+  const pts = items.map((c, i) => ({ ...arc[i], c }));
   const a = active != null ? pts[active] : null;
-  const size = n > 40 ? 6 : n > 20 ? 8 : 10;
+  const size = n > 40 ? 6 : n > 28 ? 7 : n > 20 ? 8 : 10;
 
   return (
     <div className="relative">
