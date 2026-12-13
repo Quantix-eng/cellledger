@@ -879,3 +879,71 @@ export const CENSUS = {
   lowerBound:
     "A lower bound: papers outside the PMC open-access subset, preprints, and lines named only outside the Methods are not counted. A name in Methods is a lead, not proof that the stock used was contaminated.",
 };
+
+// ---------------------------------------------------------------------------------------------
+// For editors & API (/editors, GET /api/v1/check). User decision 2026-12-13.
+export const EDITORS = {
+  nav: "Editors & API",
+  eyebrow: "For editors, reviewers and research-integrity teams",
+  title: "For editors & API",
+  lead:
+    "Check a submitted or published paper for misidentified cell lines in one request, or look up a cell line before it is ordered. The API returns the same diagnostic as the website, with its sources and caveats, as JSON.",
+  tryTitle: "Try it",
+  tryHint: "Runs the request below from this page and shows the JSON answer.",
+  run: "Run",
+  running: "Running…",
+  copyCurl: "Copy curl",
+  copied: "Copied",
+  examples: {
+    cell: "Cell line: SMMC-7721 (ICLAC Table 1)",
+    stock: "Catalogue number: ATCC HTB-19 (BT-20, Table 2)",
+    paper: "Paper already in the ledger (instant)",
+  },
+  refTitle: "Endpoint",
+  params: [
+    ["doi", "A DOI, e.g. 10.1097/cad.0000000000001829"],
+    ["pmid", "A PubMed ID"],
+    ["pmcid", "A PubMed Central ID, e.g. PMC5638414"],
+    ["input", "Any paper link or identifier accepted by the check bar (publisher page with a DOI, Europe PMC, PubMed, bioRxiv)"],
+    ["cell", "A cell line name, synonym, Cellosaurus accession (CVCL_...) or catalogue number (ATCC, DSMZ, ECACC, JCRB, RIKEN)"],
+  ] as [string, string][],
+  paramsNote: "Give exactly one parameter. GET only; any website may call it (CORS open).",
+  fields: [
+    ["verdict", "severity, the one-sentence headline, whether a Methods section was read"],
+    ["findings[]", "line, Cellosaurus accession and link, ICLAC table, authentic stock, flags with their honest label, the exact Methods sentences"],
+    ["report", "link to the Evidence Card, and whether the report was reviewed by a person (on-request and weekly reports are not)"],
+    ["measured_precision", "the human-labelled precision of the engine, with its 95% interval"],
+    ["caveats, sources", "what a detection does not prove; data sources and licences"],
+  ] as [string, string][],
+  limitsTitle: "Limits",
+  limits: [
+    "Papers already in the ledger and cell line look-ups answer at once and use no quota.",
+    "A paper not seen before runs the engine (1-2 s for most PMC papers, up to 60 s for a preprint) and counts against the quotas of the check bar: 10 new analyses per hour per client, 300 per day for the whole site.",
+    "A paper checked through the API is added to the public ledger, labelled \"On request, not human-reviewed\".",
+    "Errors are JSON: {error, code, retryable}. Codes include invalid_input, not_found, not_indexed, no_open_fulltext, no_methods, quota, busy, upstream_slow.",
+  ],
+  honestyTitle: "Read this before you act on a result",
+  honesty: [
+    "A detection means the line is named in the Methods with cell-line evidence. It does not prove the stock used was contaminated: the authors may have authenticated it.",
+    "Recall is not measured: an empty result is not a clean bill of health.",
+    "A \"contradiction to verify\" (Table 1 line + STR claim) was confirmed in 1 of 2 labelled cases. Authors may have used STR to find the problem.",
+    "CellLedger never contacts authors. Any message is yours to write, after reading the paper.",
+  ],
+  dataTitle: "Open data",
+  dataLead: "Download the files the site and the API are built from. Cite the sources below when you reuse them.",
+  downloads: [
+    {
+      href: "/reports.json",
+      file: "reports.json",
+      what: "The ledger of the offline scan (plus weekly additions): every flagged paper with its Methods sentences, and the measured precision.",
+    },
+    {
+      href: "/data/cell_lines_db.json",
+      file: "cell_lines_db.json",
+      what: "The derived register: ICLAC v14 Tables 1 and 2 merged with Cellosaurus v57.0 lines flagged Contaminated or Misidentified, joined on the Cellosaurus accession.",
+    },
+  ],
+  dataChanges:
+    "Changes made: selection of Cellosaurus lines with the status Contaminated, Misidentified or Misidentified/contaminated; ICLAC Table 3 (withdrawn) and the free-text Notes column are not included; alias rules added for matching. The ICLAC-derived fields are factual extracts; the register itself is at iclac.org.",
+  repo: "Source code and history",
+};

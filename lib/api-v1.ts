@@ -81,7 +81,7 @@ export function paperPayload(r: Report, opts: { siteUrl: string; precision: Prec
       authentic_stock: f.authentic_stock ?? [],
       severity: f.severity,
       counted: f.severity !== "info",
-      flags: f.flags.map((code) => ({ code, label: FLAG[code] ?? code })),
+      flags: f.flags.map((code) => ({ code, label: FLAG[code] ?? (code in TIER ? TIER[code as keyof typeof TIER].long : code) })),
       needs_verification: f.needs_verification,
       str_claim: f.str_claim ?? null,
       evidence: f.evidence.slice(0, 3).map((e) => ({

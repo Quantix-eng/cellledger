@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     "/api/admin/**": ["./public/reports.json"],
     "/": ["./public/reports.json", "./public/literature_trend.json"],
     "/dashboard": ["./public/reports.json"],
+    "/editors": ["./public/reports.json"],
     "/report/[id]": ["./public/reports.json", "./public/descendants.json"],
     "/methodology": ["./public/reports.json", "./public/descendants.json"],
     "/api/audit": ["./public/reports.json"],
