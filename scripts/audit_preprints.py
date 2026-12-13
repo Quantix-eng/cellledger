@@ -107,13 +107,21 @@ def ws(text):
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def is_methods_sec(sec):
+# Engine v3 only (decision 2026-12-13, docs/ENGINE_V3.md): of 40 held-out papers with no Methods heading, 38 were
+# reviews, editorials or notices; the 2 experimental papers titled their section "Experimental" and "Protocol".
+# Text outside Methods is still never scanned.
+METHOD_TITLE_V3 = re.compile(r"^\s*(?:[\dIVX]+\.?\s*)?(?:experimental(?:\s+(?:section|part|details))?|protocols?)\s*$",
+                             re.I)
+
+
+def is_methods_sec(sec, extended=False):
     t = sec.find("title")
     title = ws("".join(t.itertext())) if t is not None else ""
     st = (sec.get("sec-type") or "").lower()
     if "result" in title.lower():
         return False, title
-    return bool(re.search(r"method|experimental|materials", st) or METHOD_TITLE.search(title)), title
+    return bool(re.search(r"method|experimental|materials", st) or METHOD_TITLE.search(title)
+                or (extended and METHOD_TITLE_V3.search(title))), title
 
 
 def collect_blocks(el, path, out):
@@ -138,8 +146,8 @@ def collect_blocks(el, path, out):
                 out.append({"section": " > ".join(p for p in path if p), "text": txt, "kind": "p"})
 
 
-def extract_methods(root):
-    """Return (blocks, status). status: ok | no_body | no_methods_section."""
+def extract_methods(root, extended=False):
+    """Return (blocks, status). status: ok | no_body | no_methods_section. extended: engine v3 section titles."""
     body = root.find(".//body")
     if body is None:
         return [], "no_body"
@@ -147,7 +155,7 @@ def extract_methods(root):
 
     def walk(sec_parent):
         for sec in sec_parent.findall("sec"):
-            ok, title = is_methods_sec(sec)
+            ok, title = is_methods_sec(sec, extended)
             if ok:
                 collect_blocks(sec, [title], blocks)
             else:
