@@ -53,7 +53,7 @@ class Pdf(unittest.TestCase):
         self.assertEqual((f["cell_line"], f["tier"]), ("SMMC-7721", "CRITICAL_NO_STOCK"))
         self.assertIn("IMPOSSIBLE_STR_CLAIM", f["flags"])
         self.assertEqual(rep["doc_type"], "uploaded_pdf")
-        self.assertEqual(rep["stats"]["engine"], "2.0")
+        self.assertEqual(rep["stats"]["engine"], E.ap.ENGINE_VERSION)  # follows CELLLEDGER_ENGINE
 
     def test_clean_text_is_clean_not_an_error(self):
         s, rep = E.run(blocks("Mice were housed in groups of five under a 12 h light cycle."))

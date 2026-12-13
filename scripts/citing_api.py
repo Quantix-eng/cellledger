@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 import audit_preprints as ap
 import citation_descendants as cd
 import paper_fetch as pf
-from detector import ENGINE_VERSION
+ENGINE_VERSION = ap.ENGINE_VERSION  # follows CELLLEDGER_ENGINE (audit_preprints)
 
 LIST_LIMIT = 200
 READ_LIMIT = 25

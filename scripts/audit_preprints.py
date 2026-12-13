@@ -86,8 +86,16 @@ def http_get(url, params=None, retries=3, timeout=40, as_json=False):
 
 # ----------------------------------------------------------------------------- database + engine
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from detector import (Detector, analyse_blocks, max_sev, norm_text, split_sentences, tier_base,  # noqa: E402
-                      SEVERITY_ORDER, ENGINE_VERSION)
+# Engine selection (docs/ENGINE_V3.md). v2 is production until the v3 switch rule is met on blind labels.
+# CELLLEDGER_ENGINE=3 switches the offline scan, the on-demand audit and the citing-papers lookup together.
+ENGINE = os.environ.get("CELLLEDGER_ENGINE", "2").strip()
+if ENGINE == "3":
+    from detector_v3 import (Detector, analyse_blocks, max_sev, norm_text, split_sentences, tier_base,  # noqa: E402
+                             SEVERITY_ORDER, ENGINE_VERSION)
+else:
+    from detector import (Detector, analyse_blocks, max_sev, norm_text, split_sentences, tier_base,  # noqa: E402
+                          SEVERITY_ORDER, ENGINE_VERSION)
+EXTENDED_METHODS = ENGINE == "3"  # v3 also reads the headings "Experimental" and "Protocol"
 
 Matcher = Detector  # backwards-compatible name
 
@@ -146,8 +154,10 @@ def collect_blocks(el, path, out):
                 out.append({"section": " > ".join(p for p in path if p), "text": txt, "kind": "p"})
 
 
-def extract_methods(root, extended=False):
-    """Return (blocks, status). status: ok | no_body | no_methods_section. extended: engine v3 section titles."""
+def extract_methods(root, extended=None):
+    """Return (blocks, status). status: ok | no_body | no_methods_section.
+    extended: engine v3 section titles; None follows the selected engine (EXTENDED_METHODS)."""
+    extended = EXTENDED_METHODS if extended is None else extended
     body = root.find(".//body")
     if body is None:
         return [], "no_body"

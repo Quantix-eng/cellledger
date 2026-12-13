@@ -64,10 +64,13 @@ The labelled STR false positive (HL-7702) loses its flag; the other STR flags ar
 
 ## 6. Switch steps (only if the rule of section 5 is met)
 
-1. `scripts/audit_preprints.py`: import the engine from `detector_v3`; `rec_from_xml` calls `extract_methods(root, extended=True)`. The on-demand audit (`engine_api.py`, `paper_fetch.py`) follows, since it goes through `audit_preprints`.
-2. `scripts/citing_api.py` and `scripts/citation_descendants.py`: import `ENGINE_VERSION` / `analyse_blocks` from `detector_v3`.
-3. Re-run `audit_preprints.py scan`. The published precision becomes `data/validation_metrics_v3.json` (fresh set); the v2 numbers stay as history on `/methodology`.
-4. `tests/test_audit.py` keeps testing v2 (history); `tests/test_detector_v3.py` tests production.
+One setting selects the engine everywhere: `CELLLEDGER_ENGINE` (`2` by default, `3` for v3), read by `scripts/audit_preprints.py`. It also switches the Methods headings (`EXTENDED_METHODS`), the on-demand audit (`engine_api.py`, `paper_fetch.py`) and the citing-papers lookup (`citing_api.py`, `citation_descendants.py`). The test suite passes under both values.
+
+1. Offline: `CELLLEDGER_ENGINE=3 python scripts/audit_preprints.py scan`, then the citing-papers job, with the same setting.
+2. Vercel: add `CELLLEDGER_ENGINE=3` to the project environment and redeploy (the engine function bundles `scripts/*.py`).
+3. Published precision: `data/validation_metrics_v3.json` (fresh set) for the engine in production; the v2 numbers stay as history on `/methodology`.
+4. The census (`scripts/census.py`) has human labels drawn from v2 output: run it with `CELLLEDGER_ENGINE=2` until it is re-sampled.
+5. `tests/test_audit.py` keeps testing v2 (history); `tests/test_detector_v3.py` tests v3.
 
 ## 7. Not done yet
 

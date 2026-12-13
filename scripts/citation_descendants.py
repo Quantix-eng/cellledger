@@ -33,7 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_preprints as ap  # noqa: E402
-from detector import ENGINE_VERSION, analyse_blocks  # noqa: E402
+from audit_preprints import ENGINE_VERSION, analyse_blocks  # noqa: E402  (follows CELLLEDGER_ENGINE)
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "public" / "reports.json"

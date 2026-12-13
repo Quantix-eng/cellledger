@@ -85,7 +85,7 @@ def fetch(meta):
         root = ET.fromstring(xml)
     except ET.ParseError:
         return {**meta, "status": "xml_parse_error", "blocks": [], "blocks_v3": []}
-    blocks, status = ap.extract_methods(root)
+    blocks, status = ap.extract_methods(root, extended=False)
     blocks_v3, status_v3 = ap.extract_methods(root, extended=True)
     art = root.find(".//article")
     return {**meta, "status": status, "status_v3": status_v3, "blocks": blocks, "blocks_v3": blocks_v3,
