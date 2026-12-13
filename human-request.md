@@ -48,7 +48,7 @@ Passe maintenant directement à la suite !
 ## A3. Étiqueter en aveugle l'échantillon du moteur v3 (décide la bascule v2 -> v3)
 
 - [ ] **À faire entre 15:00 et 16:30 GMT** (option A, Loïc, 2026-12-13). Priorité A. Durée : environ 1 h (~1 min par ligne).
-- **Fichier.** `data/validation_v3_sample.csv`, ouvert dans un tableur. __ROWS__ lignes, une par couple (papier, lignée).
+- **Fichier.** `data/validation_v3_sample.csv`, ouvert dans un tableur. 68 lignes, une par couple (papier, lignée) : 47 de l'échantillon général, 21 de recherches par nom de lignée.
 - **Aveugle.** La feuille ne dit jamais si v2 ou v3 a accepté la lignée, ni si c'est une détection ou un nom rejeté. Ne lance pas `scripts/eval_engine.py` sur ce jeu et n'ouvre pas `data/raw/heldout_v3_cache.jsonl` avant d'avoir fini.
 - **Ce que tu remplis, ligne par ligne.**
   - `human_label_uses_line (yes/no/unsure)` : `yes` si le papier utilise la lignée de la colonne `cell_line` comme matériel de ses expériences (cultivée, traitée, injectée, achetée...), même s'il dit qu'elle est contaminée. `no` si le nom désigne autre chose : jeu de données, article cité, recherche bibliographique, autre lignée ou mot homonyme. `unsure` si tu ne peux pas trancher.

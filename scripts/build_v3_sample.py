@@ -116,7 +116,7 @@ def main():
             if len(V3.norm_key(span)) < 3:
                 continue
             pools["R"].append((r, line, ac, span, k, sents))
-    chosen = pools["D_general"]
+    chosen = list(pools["D_general"])
     chosen += rnd.sample(pools["D_targeted"], min(a.targeted, len(pools["D_targeted"])))
     chosen += rnd.sample(pools["R"], min(a.misses, len(pools["R"])))
     rnd.shuffle(chosen)

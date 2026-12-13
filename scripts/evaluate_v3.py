@@ -108,7 +108,8 @@ def main():
         "str_flag_precision": {"v2": str_rate("v2"), "v3": str_rate("v3")},
     }
     p, f = out["precision"], out["confirmed_uses_found"]
-    go = (p["v3_all"]["rate"] or 0) >= (p["v2_all"]["rate"] or 0) and f["v3_all"]["k"] >= f["v2_all"]["k"]
+    measured = p["v3_all"]["n"] > 0 and p["v2_all"]["n"] > 0 and f["v3_all"]["n"] > 0
+    go = measured and p["v3_all"]["rate"] >= p["v2_all"]["rate"] and f["v3_all"]["k"] >= f["v2_all"]["k"]
     out["switch_rule_met"] = go
     if not missing:
         OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
