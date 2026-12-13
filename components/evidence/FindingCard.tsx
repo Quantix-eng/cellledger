@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import { SeverityMark } from "@/components/ledger/SeverityMark";
-import { cellosaurusUrl, FLAG, pubmedUrl, STR_SCOPE, TIER, VERIFY } from "@/lib/copy";
+import { cellosaurusUrl, FLAG, notCountedReason, pubmedUrl, STR_SCOPE, TIER, VERIFY } from "@/lib/copy";
 import { parseIdentity } from "@/lib/identity";
 import type { Finding } from "@/lib/schemas";
 import { IdentityCompare } from "./IdentityCompare";
@@ -100,7 +100,7 @@ export function FindingCard({ f, compact = false }: { f: Finding; compact?: bool
           <span className="text-sm"><AcLink ac={f.ac} /></span>
           <span className="ml-auto"><SeverityMark severity={f.severity} /></span>
         </div>
-        <p className="mt-1 text-sm text-muted">{FLAG.FALSE_POSITIVE_AVOIDED}</p>
+        <p className="mt-1 text-sm text-muted">{notCountedReason(f.flags)}</p>
         {first && <div className="mt-3"><Quote sentence={first.sentence} match={first.match} section={first.section} /></div>}
       </article>
     );
@@ -117,6 +117,9 @@ export function FindingCard({ f, compact = false }: { f: Finding; compact?: bool
             <span>· {f.mentions === 1 ? "1 mention" : `${f.mentions} mentions`} in Methods</span>
             {written && <span>· written “{written}” in the paper</span>}
           </p>
+          {f.flags.includes("ACKNOWLEDGED_BY_AUTHORS") && (
+            <p className="mt-2 text-sm text-ink-2">{FLAG.ACKNOWLEDGED_BY_AUTHORS}</p>
+          )}
         </div>
         <span className="ml-auto"><SeverityMark severity={f.severity} /></span>
       </header>

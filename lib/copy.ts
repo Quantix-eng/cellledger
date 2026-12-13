@@ -63,7 +63,17 @@ export const FLAG: Record<string, string> = {
   IMPOSSIBLE_STR_CLAIM: "Contradiction to verify: ICLAC Table 1 line (no authentic stock) + STR authentication claimed",
   HOMONYM_VERIFY_ID: "Name shared with another cell line: verify the Cellosaurus accession",
   FALSE_POSITIVE_AVOIDED: "Named in a critical context (e.g. excluded or known to be misidentified): not counted",
+  // Engine v3 (docs/ENGINE_V3.md). A use stays a use when the authors name the problem (user decision 2026-12-13).
+  ACKNOWLEDGED_BY_AUTHORS: "The authors say this line is misidentified or contaminated, and still use it in this work",
+  DATA_ONLY_MENTION: "Named as data (a dataset, a database or a computational model), not as cells grown in the lab: not counted",
+  STUDIED_NOT_USED: "Named inside a literature search (studied, not used): not counted",
 };
+
+/** Why a finding is not counted: the most specific engine reason first. */
+export const notCountedReason = (flags: string[]) =>
+  flags.includes("DATA_ONLY_MENTION") ? FLAG.DATA_ONLY_MENTION
+    : flags.includes("STUDIED_NOT_USED") ? FLAG.STUDIED_NOT_USED
+    : FLAG.FALSE_POSITIVE_AVOIDED;
 
 export const STR_SCOPE = {
   local: "The claim is within two sentences of the cell line name.",
