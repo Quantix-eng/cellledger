@@ -60,6 +60,16 @@ Passe maintenant directement à la suite !
 - **Ensuite.** Dis-le-moi : je lance `python3 scripts/evaluate_v3.py`. Règle de bascule : v3 remplace v2 seulement si sa précision est au moins égale à celle de v2 et s'il trouve au moins autant d'usages confirmés.
 - **Débloque.** La bascule vers v3 (site, audit à la demande) et les nouveaux chiffres de précision.
 
+## A4. Étiqueter en aveugle les 100 cas du recensement v3 (resserre les intervalles de v3)
+
+- [ ] **À faire après A3** (Loïc, 2026-12-13). Priorité A. Durée : environ 1 h 30 (~1 min par ligne).
+- **Fichier.** `data/validation_v3_census_sample.csv`, mêmes colonnes et mêmes règles que A3. 100 lignes (identifiants `C001`...`C100`), une par couple (papier, lignée), tirées au hasard dans un recensement NCBI PMC (articles en accès libre 2025-2026 qui nomment une lignée de la base). **Aucun papier en commun** avec A3, avec l'échantillon de 50 (A2), avec le jeu de réglage ni avec le held-out v2 qui a servi à écrire v3.
+- **Aveugle.** Comme A3 : la feuille ne dit pas quel moteur a accepté la lignée, ni si la ligne est une détection (85 lignes) ou un nom rejeté par les deux moteurs (15 lignes). Ne lance pas `scripts/census_v3.py score` et n'ouvre pas `data/raw/census_v3_cache.jsonl.gz` avant d'avoir fini.
+- **Ce que tu remplis.** Exactement comme A3 : `human_label_uses_line (yes/no/unsure)`, `human_label_str_contradiction (yes/no/na)` (seulement si `authentication_sentences` est rempli), `human_notes`, `labeller`.
+- **Pourquoi.** 68 lignes (A3) donnent des intervalles larges. Avec ces 100 lignes, la règle de bascule v2 -> v3 et la précision publiée reposent sur environ 170 étiquettes aveugles, sur des papiers que personne n'a vus en écrivant les règles.
+- **Ensuite.** Dis-le-moi : je lance `.venv/bin/python scripts/census_v3.py score` (précision v2 / v3 sur ce recensement, puis regroupée avec A3) -> `data/validation_metrics_v3_census.json`.
+- **Débloque.** Des chiffres de précision v3 avec un intervalle resserré, et une décision de bascule plus solide.
+
 ## B1. Retrouver les sources des chiffres non vérifiés
 
 - [x] Fait (Loïc, 2026-12-12). Reporté dans `CLAUDE.md` section 10. Priorité B (critère "honnêteté").
