@@ -413,6 +413,36 @@
      ]
     }
    }
+  },
+  "weekly_updates": {
+   "what": "Papers published since the frozen scan, checked every week by the unchanged engine v2. Added to the ledger only; never used in statistics; not human-reviewed.",
+   "source": "Europe PMC REST search (journals and bioRxiv/medRxiv preprints, open access, full text); full text from NCBI PMC or Europe PMC",
+   "runs": [
+    {
+     "ran_at": "2026-12-15T02:00:55+00:00",
+     "window": [
+      "2026-12-07",
+      "2026-12-15"
+     ],
+     "engine_version": "2.0",
+     "papers_read": 198,
+     "status": {
+      "ok": 173,
+      "no_methods_section": 25
+     },
+     "papers_added": 7,
+     "added_ids": [
+      "43161291",
+      "43151946",
+      "43161057",
+      "43173507",
+      "43167507",
+      "43173199",
+      "43159497"
+     ]
+    }
+   ],
+   "last_run": "2026-12-15T02:00:55+00:00"
   }
  },
  "reports": [
@@ -625,6 +655,489 @@
    }
   },
   {
+   "id": "43173507",
+   "europepmc_id": "43173507",
+   "doi": "10.1186/s13567-026-01908-6",
+   "pmid": "43173507",
+   "pmcid": "PMC13863238",
+   "title": "Salvianolic acid A restricts lumpy skin disease virus infection by inhibiting viral entry and suppressing the PI3K-AKT signaling pathway.",
+   "server": null,
+   "date": "2026-12-11",
+   "url": "https://doi.org/10.1186/s13567-026-01908-6",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "MARC-145",
+     "ac": "CVCL_4540",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00621",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun",
+      "source"
+     ],
+     "mentions": 2,
+     "evidence": [
+      {
+       "sentence": "MDBK cells (CL-0153), BHK-21 cells (CL-0034), Vero cells (CL-0242), and MARC-145 cells (CL-0566) were purchased from Procell Life Science & Technology Co., Ltd.",
+       "match": [
+        72,
+        80
+       ],
+       "matched_text": "MARC-145",
+       "alias": "MARC-145",
+       "section": "Materials and methods > Cell lines and virus strains",
+       "evidence_type": "source",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "To characterize the broad-spectrum antiviral capacity of SAA, three common animal viruses were tested: PRRSV (MARC-145 cells), PEDV (Vero cells), and BVDV (MDBK cells).",
+       "match": [
+        110,
+        118
+       ],
+       "matched_text": "MARC-145",
+       "alias": "MARC-145",
+       "section": "Materials and methods > Antiviral activity of SAA against other animal viruses",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Misidentified",
+     "via_parent_line": true,
+     "cellosaurus_evidence": "Parent cell line (MA-104) has been shown to be from African Green monkey instead of Rhesus macaque.",
+     "evidence_pubmed": [],
+     "authentic_stock": [],
+     "catalogue": [],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 106,
+    "str_claims": 0,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 29,
+     "no_cell_line_evidence": 8
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 0,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W7250362420",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:54+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "43167507",
+   "europepmc_id": "43167507",
+   "doi": "10.1186/s43556-026-00703-1",
+   "pmid": "43167507",
+   "pmcid": "PMC13855801",
+   "title": "Targeting the ER-Golgi retrieval receptor KDELR2 overcomes radioresistance in glioblastoma by regulating a PERK-ATF4-EZH2 axis.",
+   "server": null,
+   "date": "2026-12-11",
+   "url": "https://doi.org/10.1186/s43556-026-00703-1",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "U-118MG",
+     "ac": "CVCL_0633",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00350",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun",
+      "list_intro"
+     ],
+     "mentions": 2,
+     "evidence": [
+      {
+       "sentence": "Human glioma cell lines T98G, U251MG, LN18, SF126, H4, U87MG, U118MG, SW1088, SW1783, A172, and CCF-STTG1, as well as the human neuroblastoma cell line SH-SY5Y, were obtained from Cellcook (Guangzhou, China).",
+       "match": [
+        62,
+        68
+       ],
+       "matched_text": "U118MG",
+       "alias": "U-118MG",
+       "section": "Materials and methods > Cell culture",
+       "evidence_type": "list_intro",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "U118MG cells (5 × 106 cells suspended in PBS) were injected subcutaneously into the right flank of each mouse.",
+       "match": [
+        0,
+        6
+       ],
+       "matched_text": "U118MG",
+       "alias": "U-118MG",
+       "section": "Materials and methods > Subcutaneous xenograft model",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Contaminated",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "Shown to be a U-138MG derivative (PubMed=20143388).",
+     "evidence_pubmed": [
+      "20143388"
+     ],
+     "authentic_stock": [],
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-15",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": []
+    },
+    {
+     "cell_line": "U-87MG ATCC",
+     "ac": "CVCL_0022",
+     "tier": "ACTIONABLE_REPLACEMENT",
+     "iclac_id": "ICLAC-00535",
+     "candidates": [],
+     "severity": "medium",
+     "confidence": "high",
+     "flags": [
+      "HOMONYM_VERIFY_ID",
+      "ACTIONABLE_REPLACEMENT"
+     ],
+     "needs_verification": true,
+     "evidence_types": [
+      "list_intro"
+     ],
+     "mentions": 1,
+     "evidence": [
+      {
+       "sentence": "Human glioma cell lines T98G, U251MG, LN18, SF126, H4, U87MG, U118MG, SW1088, SW1783, A172, and CCF-STTG1, as well as the human neuroblastoma cell line SH-SY5Y, were obtained from Cellcook (Guangzhou, China).",
+       "match": [
+        55,
+        60
+       ],
+       "matched_text": "U87MG",
+       "alias": "U-87MG",
+       "section": "Materials and methods > Cell culture",
+       "evidence_type": "list_intro",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Misidentified",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "This cell line is not the original glioblastoma cell line established in 1968 at the University of Uppsala. As described in PubMed=27582061 it is most probably also a glioblastoma cell line but whose origin is unknow. See U-87MG Uppsala (Cellosaurus=CVCL_GP63) for the original U-87MG cell line.",
+     "evidence_pubmed": [
+      "27582061"
+     ],
+     "authentic_stock": [],
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-14",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "89081402",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": [
+      "CVCL_GP63"
+     ]
+    }
+   ],
+   "stats": {
+    "sentences": 73,
+    "str_claims": 1,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 28,
+     "no_cell_line_evidence": 1,
+     "species_contradiction": 2
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 0,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W7250199321",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:55+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "43173199",
+   "europepmc_id": "43173199",
+   "doi": "10.1038/s41467-026-79725-w",
+   "pmid": "43173199",
+   "pmcid": "PMC13862615",
+   "title": "TMEM259 alleles modulate respiratory syncytial virus infection and ER-stress-triggered apoptosis.",
+   "server": null,
+   "date": "2026-12-11",
+   "url": "https://doi.org/10.1038/s41467-026-79725-w",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "HEp-2",
+     "ac": "CVCL_1906",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00007",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun",
+      "source"
+     ],
+     "mentions": 2,
+     "evidence": [
+      {
+       "sentence": "HEp-2 cells (ATCC-CCL23) were cultured in Advanced Minimal Essential Medium supplemented with 1% NEAA, 100 U/mL streptomycin, 100 U/mL penicillin, 2 mM L-glutamine and 8% FCS at 37 °C and 5% CO2.",
+       "match": [
+        0,
+        5
+       ],
+       "matched_text": "HEp-2",
+       "alias": "HEp-2",
+       "section": "Methods > Virus production",
+       "evidence_type": "source",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "At 60-80% confluency, HEp-2 cells were inoculated with RSV for 4 h in a total of 10 mL media prior to medium change and incubation at 37 °C.",
+       "match": [
+        22,
+        27
+       ],
+       "matched_text": "HEp-2",
+       "alias": "HEp-2",
+       "section": "Methods > Virus production",
+       "evidence_type": "cell_noun",
+       "confidence": "medium",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Contaminated",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "Shown to be a HeLa derivative (PubMed=4864103; PubMed=5641128; PubMed=566722; PubMed=1246601; PubMed=20143388). Originally thought to originate from a 56 year old male patient with a laryngeal carcinoma.",
+     "evidence_pubmed": [
+      "1246601",
+      "20143388",
+      "4864103",
+      "5641128",
+      "566722"
+     ],
+     "authentic_stock": [],
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "CCL-23",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "86030501",
+       "discontinued": false
+      },
+      {
+       "bank": "RIKEN",
+       "id": "RCB1889",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 174,
+    "str_claims": 0,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 140,
+     "no_cell_line_evidence": 1
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 0,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W7250373805",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:55+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "43161291",
+   "europepmc_id": "43161291",
+   "doi": "10.1038/s41392-026-03014-7",
+   "pmid": "43161291",
+   "pmcid": "PMC13852246",
+   "title": "Dynamic oncogene activity metabolically reprograms the tryptophan-kynurenine-AHR axis driving immune evasion and tumor progression in Ewing sarcoma.",
+   "server": null,
+   "date": "2026-12-10",
+   "url": "https://doi.org/10.1038/s41392-026-03014-7",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "SK-N-MC",
+     "ac": "CVCL_0530",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00267",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "IMPOSSIBLE_STR_CLAIM",
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun",
+      "source"
+     ],
+     "mentions": 3,
+     "evidence": [
+      {
+       "sentence": "The human cell lines A-673, SK-N-MC, and BJ-5-ta were obtained from the American Type Culture Collection (ATCC).",
+       "match": [
+        28,
+        35
+       ],
+       "matched_text": "SK-N-MC",
+       "alias": "SK-N-MC",
+       "section": "Materials and methods > Cell lines and cell culture conditions",
+       "evidence_type": "source",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "(2014) dataset39 (GEO: GSE61944) comprises ChIP-seq profiles for A-673 and SK-N-MC cells under shGFP (EWSR1::FLI1-high) and shFLI1 (EWSR1::FLI1-low) conditions at 48 h and 96 h.",
+       "match": [
+        75,
+        82
+       ],
+       "matched_text": "SK-N-MC",
+       "alias": "SK-N-MC",
+       "section": "Materials and methods > Analysis of publicly available ChIP-seq data > Riggi et al. 2014 dataset",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      },
+      {
+       "sentence": "Similar experiments were carried out in wildtype A-673 and SK-N-MC EwS cells after transient transfection with siRNAs.",
+       "match": [
+        59,
+        66
+       ],
+       "matched_text": "SK-N-MC",
+       "alias": "SK-N-MC",
+       "section": "Materials and methods > Ultra-high-performance LC to measure Kyn",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": {
+      "sentence": "All cell cultures were regularly tested for mycoplasma contamination (Mycoplasma PCR Detection Kit, Applied Biological Materials) and identified by SNP (single nucleotide polymorphism) or STR (short tandem repeat)-profiling (Multiplexion, Heidelberg, Germany).",
+      "scope": "paper_wide"
+     },
+     "cellosaurus_status": "Misclassified",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "Originally thought to be a neuroblastoma cell line but shown to be from an Askin tumor (PubMed=20143388).",
+     "evidence_pubmed": [
+      "20143388"
+     ],
+     "authentic_stock": [],
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-10",
+       "discontinued": false
+      },
+      {
+       "bank": "DSMZ",
+       "id": "ACC-203",
+       "discontinued": false
+      },
+      {
+       "bank": "ECACC",
+       "id": "90022302",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 309,
+    "str_claims": 2,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 171,
+     "lab_vocabulary_stoplist": 2,
+     "no_cell_line_evidence": 1
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 2,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W4410561693",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:54+00:00",
+    "status": "ok"
+   }
+  },
+  {
    "id": "42234855",
    "europepmc_id": "42234855",
    "doi": "10.1097/cad.0000000000001829",
@@ -699,6 +1212,159 @@
     "openalex_id": "https://openalex.org/W7163384808",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:40+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "43159497",
+   "europepmc_id": "43159497",
+   "doi": "10.1126/sciadv.aej3957",
+   "pmid": "43159497",
+   "pmcid": "PMC13850564",
+   "title": "Clinically compatible piezoelectric gauze for self-powered active wound healing.",
+   "server": null,
+   "date": "2026-12-09",
+   "url": "https://doi.org/10.1126/sciadv.aej3957",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "Huker",
+     "ac": "CVCL_9T09",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00636",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun"
+     ],
+     "mentions": 1,
+     "evidence": [
+      {
+       "sentence": "Immortalized human keratinocytes (HaCaT cells, Cytion) were maintained at 37°C and 5% CO2 in glucose (4.5 g/liter), l-glutamine, DMEM (containing sodium pyruvate, Corning), supplemented with 10% FBS and 1% penicillin/streptomycin.",
+       "match": [
+        13,
+        32
+       ],
+       "matched_text": "human keratinocytes",
+       "alias": "Human keratinocytes",
+       "section": "MATERIALS AND METHODS > In vitro cell culture and biocompatibility test",
+       "evidence_type": "cell_noun",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Contaminated",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "Shown to be a HeLa derivative (STR profile). Was originally thought to originate from keratinocytes.",
+     "evidence_pubmed": [],
+     "authentic_stock": [],
+     "catalogue": [],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 85,
+    "str_claims": 0,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 52
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 0,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W7249603921",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:55+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "43151946",
+   "europepmc_id": "43151946",
+   "doi": "10.1002/lio2.70656",
+   "pmid": "43151946",
+   "pmcid": "PMC13844271",
+   "title": "PD-1 Knockdown Inhibits Proliferation, Invasion, and Metastasis and Induces Apoptosis of Laryngeal Cancer Cells by Suppressing the PI3K/AKT Signaling Pathway.",
+   "server": null,
+   "date": "2026-12-07",
+   "url": "https://doi.org/10.1002/lio2.70656",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "high",
+   "findings": [
+    {
+     "cell_line": "Tu 212",
+     "ac": "CVCL_4915",
+     "tier": "CRITICAL_NO_STOCK",
+     "iclac_id": "ICLAC-00433",
+     "candidates": [],
+     "severity": "high",
+     "confidence": "high",
+     "flags": [
+      "CRITICAL_NO_STOCK"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "source"
+     ],
+     "mentions": 1,
+     "evidence": [
+      {
+       "sentence": "Human LC cell lines Tu212 (iCell-h220) and Tu686 (iCell-h216) were obtained from Shanghai Saibai Kang Biotechnology Co.",
+       "match": [
+        20,
+        25
+       ],
+       "matched_text": "Tu212",
+       "alias": "Tu-212",
+       "section": "Materials and Methods > Cells and Reagents",
+       "evidence_type": "source",
+       "confidence": "high",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": "Contaminated",
+     "via_parent_line": false,
+     "cellosaurus_evidence": "T404, T406, Tu 138, Tu 158LN, Tu 159, Tu 182, Tu 212 and Tu 212LN have been shown to be identical (PubMed=21868764).",
+     "evidence_pubmed": [
+      "21868764"
+     ],
+     "authentic_stock": [],
+     "catalogue": [],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 60,
+    "str_claims": 0,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "no_cell_line_evidence": 3,
+     "case_or_spelling": 20
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 0,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W7248862302",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:54+00:00",
     "status": "ok"
    }
   },
@@ -5667,6 +6333,103 @@
     "openalex_id": "https://openalex.org/W4402299321",
     "matched_by": "doi",
     "retrieved_at": "2026-12-12T20:15:47+00:00",
+    "status": "ok"
+   }
+  },
+  {
+   "id": "43161057",
+   "europepmc_id": "43161057",
+   "doi": "10.26508/lsa.202603873",
+   "pmid": "43161057",
+   "pmcid": "PMC13852505",
+   "title": "Chorionic gonadotropin beta 7 is a marker of immune evasion in cancer.",
+   "server": null,
+   "date": "2026-12-09",
+   "url": "https://doi.org/10.26508/lsa.202603873",
+   "selection": "weekly:2026-12-15",
+   "methods_status": "ok",
+   "severity": "medium",
+   "findings": [
+    {
+     "cell_line": "J82",
+     "ac": "CVCL_0359",
+     "tier": "ACTIONABLE_REPLACEMENT",
+     "iclac_id": "ICLAC-00105",
+     "candidates": [],
+     "severity": "medium",
+     "confidence": "medium",
+     "flags": [
+      "ACTIONABLE_REPLACEMENT"
+     ],
+     "needs_verification": false,
+     "evidence_types": [
+      "cell_noun",
+      "list_intro"
+     ],
+     "mentions": 2,
+     "evidence": [
+      {
+       "sentence": "SCaBER, T24, TCCSUP, J82, and UM-UC-3 cell lines were purchased from the ATCC.",
+       "match": [
+        21,
+        24
+       ],
+       "matched_text": "J82",
+       "alias": "J82",
+       "section": "Materials and Methods > Cell lines",
+       "evidence_type": "list_intro",
+       "confidence": "medium",
+       "criticism_context": false
+      },
+      {
+       "sentence": "SCaBER, RT-112, UM-UC-1, UM-UC-3, TCCSUP, and J82 cells were cultured in Eagle’s Minimum Essential Medium (ATCC) supplemented with 10% FBS (Gibco) and 1% Pen/Strep (Gibco).",
+       "match": [
+        46,
+        49
+       ],
+       "matched_text": "J82",
+       "alias": "J82",
+       "section": "Materials and Methods > Cell lines",
+       "evidence_type": "cell_noun",
+       "confidence": "medium",
+       "criticism_context": false
+      }
+     ],
+     "str_claim": null,
+     "cellosaurus_status": null,
+     "via_parent_line": false,
+     "cellosaurus_evidence": null,
+     "evidence_pubmed": [],
+     "authentic_stock": [],
+     "catalogue": [
+      {
+       "bank": "ATCC",
+       "id": "HTB-1",
+       "discontinued": false
+      }
+     ],
+     "shared_with_other_lines": []
+    }
+   ],
+   "stats": {
+    "sentences": 52,
+    "str_claims": 0,
+    "engine": "2.0",
+    "candidates_rejected": {
+     "case_or_spelling": 25,
+     "no_cell_line_evidence": 1,
+     "reagent_or_non_cell_context": 1
+    }
+   },
+   "dataset": "weekly",
+   "doc_type": "journal_article",
+   "openalex": {
+    "cited_by_count": 1,
+    "label": "bibliographic attention, not confirmed reuse",
+    "source": "OpenAlex",
+    "openalex_id": "https://openalex.org/W4410957929",
+    "matched_by": "doi",
+    "retrieved_at": "2026-12-15T02:00:54+00:00",
     "status": "ok"
    }
   },
